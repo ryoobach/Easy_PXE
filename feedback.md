@@ -6,3 +6,7 @@
 - CI: Windows x64, .NET 8 WinForms, portable ZIP artifact.
 - Build result: pending GitHub Actions.
 - PXE boot verification: pending isolated LAN test.
+
+## CI correction
+- Compile error for STAThread namespace fixed; nullable context enabled.
+- Rebuild is triggered by the source correction commit.
