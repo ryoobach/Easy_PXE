@@ -34,7 +34,7 @@ internal sealed class MainForm : Form
     public MainForm()
     {
         Text = "Easy PXE Boot 0.02";
-        MinimumSize = new Size(690, 510);
+        MinimumSize = new Size(740, 510);
         Size = new Size(760, 560);
         StartPosition = FormStartPosition.CenterScreen;
         BackColor = Color.FromArgb(244, 247, 251);
@@ -86,21 +86,21 @@ internal sealed class MainForm : Form
         var serverBadge = MakeBadge("S1", 18, 18, 88, 58);
         var clientBadge = MakeBadge("C1", 120, 18, 58, 58);
         var imageLabel = new Label { Text = "부팅 이미지 선택", AutoSize = true, Location = new Point(194, 15), ForeColor = navy };
-        imagePath.SetBounds(194, 38, 320, 38);
+        imagePath.SetBounds(194, 38, 220, 38);
         imagePath.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         imagePath.ReadOnly = true;
         imagePath.BorderStyle = BorderStyle.FixedSingle;
         imagePath.BackColor = Color.White;
         var browse = MakeButton("찾기", 72, 38, 0, 0, Color.FromArgb(235, 240, 248), navy);
-        browse.Location = new Point(524, 38);
+        browse.Location = new Point(424, 38);
         browse.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         browse.Click += (_, _) => ChooseImage();
         var connect = MakeButton("연결", 72, 38, 0, 0, blue, Color.White);
-        connect.Location = new Point(604, 38);
+        connect.Location = new Point(504, 38);
         connect.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         connect.Click += (_, _) => StartServer();
         var disconnect = MakeButton("연결 해제", 88, 38, 0, 0, navy, Color.White);
-        disconnect.Location = new Point(684, 38);
+        disconnect.Location = new Point(584, 38);
         disconnect.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         disconnect.Click += (_, _) => StopServer();
 
