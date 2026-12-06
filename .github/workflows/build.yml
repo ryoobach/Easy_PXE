@@ -21,7 +21,19 @@ jobs:
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force -Path src/EasyPXE/Resources | Out-Null
           Copy-Item js_choiPD_icon.png src/EasyPXE/Resources/js_choiPD_icon.png
-          $png = [IO.File]::ReadAllBytes((Resolve-Path 'js_choiPD_icon.png'))
+          Add-Type -AssemblyName System.Drawing
+          $source = [System.Drawing.Image]::FromFile((Resolve-Path 'js_choiPD_icon.png'))
+          $bitmap = [System.Drawing.Bitmap]::new(256, 256)
+          $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+          $graphics.Clear([System.Drawing.Color]::Transparent)
+          $side = [Math]::Min($source.Width, $source.Height)
+          $left = [int](($source.Width - $side) / 2)
+          $top = [int](($source.Height - $side) / 2)
+          $graphics.DrawImage($source, [System.Drawing.Rectangle]::new(0,0,256,256), $left, $top, $side, $side, [System.Drawing.GraphicsUnit]::Pixel)
+          $memory = [IO.MemoryStream]::new()
+          $bitmap.Save($memory, [System.Drawing.Imaging.ImageFormat]::Png)
+          $png = $memory.ToArray()
+          $memory.Dispose(); $graphics.Dispose(); $bitmap.Dispose(); $source.Dispose()
           $stream = [IO.File]::Create((Join-Path (Resolve-Path 'src/EasyPXE/Resources').Path 'EasyPXE.ico'))
           $writer = [IO.BinaryWriter]::new($stream)
           $writer.Write([UInt16]0); $writer.Write([UInt16]1); $writer.Write([UInt16]1)
