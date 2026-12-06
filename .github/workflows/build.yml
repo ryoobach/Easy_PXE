@@ -15,6 +15,21 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
+      - name: Prepare branded application icon
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path src/EasyPXE/Resources | Out-Null
+          Copy-Item js_choiPD_icon.png src/EasyPXE/Resources/js_choiPD_icon.png
+          $png = [IO.File]::ReadAllBytes((Resolve-Path 'js_choiPD_icon.png'))
+          $stream = [IO.File]::Create((Join-Path (Resolve-Path 'src/EasyPXE/Resources').Path 'EasyPXE.ico'))
+          $writer = [IO.BinaryWriter]::new($stream)
+          $writer.Write([UInt16]0); $writer.Write([UInt16]1); $writer.Write([UInt16]1)
+          $writer.Write([Byte]0); $writer.Write([Byte]0); $writer.Write([Byte]0); $writer.Write([Byte]0)
+          $writer.Write([UInt16]1); $writer.Write([UInt16]32)
+          $writer.Write([UInt32]$png.Length); $writer.Write([UInt32]22)
+          $writer.Write($png)
+          $writer.Dispose()
       - name: Download Tiny PXE engine
         shell: pwsh
         run: |
@@ -33,17 +48,19 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path EasyPXE-0.01-x64\Server, EasyPXE-0.01-x64\Resources | Out-Null
-          Copy-Item publish\EasyPXE.exe EasyPXE-0.01-x64\EasyPXE.exe
-          Copy-Item Server\* EasyPXE-0.01-x64\Server -Recurse -Force
-          Copy-Item README.md EasyPXE-0.01-x64\Resources\README.txt
-          Copy-Item engine-files.txt EasyPXE-0.01-x64\Resources\engine-files.txt
-          Compress-Archive -Path EasyPXE-0.01-x64\* -DestinationPath EasyPXE-0.01-x64.zip -Force
-          if (-not (Test-Path EasyPXE-0.01-x64\EasyPXE.exe)) { throw 'Launcher missing' }
-          if (-not (Test-Path EasyPXE-0.01-x64\Server\pxesrv.exe)) { throw 'PXE engine missing' }
+          New-Item -ItemType Directory -Force -Path EasyPXE-0.02-x64\Server, EasyPXE-0.02-x64\Resources | Out-Null
+          Copy-Item publish\EasyPXE.exe EasyPXE-0.02-x64\EasyPXE.exe
+          Copy-Item Server\* EasyPXE-0.02-x64\Server -Recurse -Force
+          Copy-Item src/EasyPXE/Resources/js_choiPD_icon.png EasyPXE-0.02-x64\Resources\js_choiPD_icon.png
+          Copy-Item README.md EasyPXE-0.02-x64\Resources\README.txt
+          Copy-Item engine-files.txt EasyPXE-0.02-x64\Resources\engine-files.txt
+          Compress-Archive -Path EasyPXE-0.02-x64\* -DestinationPath EasyPXE-0.02-x64.zip -Force
+          if (-not (Test-Path EasyPXE-0.02-x64\EasyPXE.exe)) { throw 'Launcher missing' }
+          if (-not (Test-Path EasyPXE-0.02-x64\Server\pxesrv.exe)) { throw 'PXE engine missing' }
+          if (-not (Test-Path EasyPXE-0.02-x64\Resources\js_choiPD_icon.png)) { throw 'Brand icon missing' }
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: EasyPXE-0.01-x64
-          path: EasyPXE-0.01-x64.zip
+          name: EasyPXE-0.02-x64
+          path: EasyPXE-0.02-x64.zip
           if-no-files-found: error
