@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <AssemblyName>EasyPXE</AssemblyName>
+    <RootNamespace>EasyPXE</RootNamespace>
+    <Version>0.01</Version>
+    <FileVersion>0.0.1.0</FileVersion>
+    <InformationalVersion>0.01</InformationalVersion>
+    <ApplicationIcon></ApplicationIcon>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+</Project>
