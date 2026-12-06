@@ -1,0 +1,49 @@
+name: Easy PXE x64 Build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Download Tiny PXE engine
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path Server | Out-Null
+          Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/erwan2212/tinypxeserver/main/pxesrv.zip' -OutFile "$env:RUNNER_TEMP\pxesrv.zip"
+          Expand-Archive -Path "$env:RUNNER_TEMP\pxesrv.zip" -DestinationPath "$env:RUNNER_TEMP\pxesrv" -Force
+          $exe = Get-ChildItem "$env:RUNNER_TEMP\pxesrv" -Filter pxesrv.exe -Recurse | Select-Object -First 1
+          if (-not $exe) { throw 'pxesrv.exe not found in upstream archive' }
+          Copy-Item "$($exe.Directory.FullName)\*" Server -Recurse -Force
+          if (-not (Test-Path 'Server\pxesrv.exe')) { throw 'Engine copy validation failed' }
+          Get-ChildItem Server -Recurse | Select-Object FullName,Length | Out-File engine-files.txt
+      - name: Build and publish x64
+        run: dotnet publish src/EasyPXE/EasyPXE.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
+      - name: Assemble portable package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path EasyPXE-0.01-x64\Server, EasyPXE-0.01-x64\Resources | Out-Null
+          Copy-Item publish\EasyPXE.exe EasyPXE-0.01-x64\EasyPXE.exe
+          Copy-Item Server\* EasyPXE-0.01-x64\Server -Recurse -Force
+          Copy-Item README.md EasyPXE-0.01-x64\Resources\README.txt
+          Copy-Item engine-files.txt EasyPXE-0.01-x64\Resources\engine-files.txt
+          Compress-Archive -Path EasyPXE-0.01-x64\* -DestinationPath EasyPXE-0.01-x64.zip -Force
+          if (-not (Test-Path EasyPXE-0.01-x64\EasyPXE.exe)) { throw 'Launcher missing' }
+          if (-not (Test-Path EasyPXE-0.01-x64\Server\pxesrv.exe)) { throw 'PXE engine missing' }
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EasyPXE-0.01-x64
+          path: EasyPXE-0.01-x64.zip
+          if-no-files-found: error
