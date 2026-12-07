@@ -132,6 +132,9 @@ internal sealed class MainForm : Form
             var root=Path.Combine(AppContext.BaseDirectory,"BootFiles");
             foreach(var name in new[]{"ipxe.efi","undionly.kpxe"})if(!File.Exists(Path.Combine(root,name)))throw new FileNotFoundException("PXE 부트 파일이 없습니다: "+name);
             IsoBootFiles.Prepare(imagePath.Text,root,AddActivity);
+            var bootScript="#!ipxe\necho Easy PXE - Zorin OS network boot\ndhcp\necho Loading Zorin kernel...\nkernel http://"+serverAddress+":8080/casper/vmlinuz ip=dhcp boot=casper netboot=url url=http://"+serverAddress+":8080/boot.iso ---\necho Loading Zorin initrd...\ninitrd http://"+serverAddress+":8080/casper/initrd\necho Starting Zorin OS...\nboot\n";
+            File.WriteAllText(Path.Combine(root,"boot.ipxe"),bootScript,new System.Text.UTF8Encoding(false));
+            AddActivity("iPXE 부팅 스크립트 준비 완료 · TFTP boot.ipxe");
             ShowStage("4/5 · PXE 서버 시작 중","DHCP, TFTP, HTTP 서비스를 열고 부트 경로를 준비합니다.",true);Application.DoEvents();
             host=new PxeHost(root,imagePath.Text,serverAddress,subnetMask);
             host.Activity+=OnHostActivity;host.TransferProgress+=OnTransferProgress;host.Start();
