@@ -1,6 +1,8 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -30,7 +32,9 @@ internal sealed class PxeHost : IDisposable
         http = new HttpListener();
         http.Prefixes.Add("http://+:8080/");
         http.Start();
-        Activity?.Invoke("DHCP(UDP 67), TFTP(UDP 69), HTTP(TCP 8080) 대기 시작");
+        Activity?.Invoke("DHCP UDP 67 시작 · 클라이언트 주소 할당 대기");
+        Activity?.Invoke("TFTP UDP 69 시작 · BIOS/UEFI 부트 파일 대기");
+        Activity?.Invoke("HTTP TCP 8080 시작 · 커널/initrd/ISO 제공 대기");
         _ = DhcpLoop(stop.Token); _ = TftpLoop(stop.Token); _ = HttpLoop(stop.Token);
     }
 
@@ -48,29 +52,41 @@ internal sealed class PxeHost : IDisposable
             if(msg==0) continue;
             var mac=BitConverter.ToString(req,28,6).Replace("-",":");
             int arch=options.TryGetValue(93,out var a)&&a.Length>=2?(a[0]<<8)|a[1]:0;
-            bool isIpxe=options.TryGetValue(77,out var u)&&Encoding.ASCII.GetString(u).Contains("iPXE",StringComparison.OrdinalIgnoreCase);
+            string vendor=options.TryGetValue(60,out var v)?Encoding.ASCII.GetString(v):"";
+            string user=options.TryGetValue(77,out var u)?Encoding.ASCII.GetString(u):"";
+            bool isIpxe=vendor.Contains("iPXE",StringComparison.OrdinalIgnoreCase)||user.Contains("iPXE",StringComparison.OrdinalIgnoreCase);
             string boot=isIpxe?"boot.ipxe":(arch==7||arch==9?"ipxe.efi":"undionly.kpxe");
-            var offer=new byte[300]; offer[0]=2;offer[1]=1;offer[2]=6;
+            var offer=new byte[576]; offer[0]=2;offer[1]=1;offer[2]=6;
             Buffer.BlockCopy(req,4,offer,4,4);Buffer.BlockCopy(req,10,offer,10,6);Buffer.BlockCopy(req,28,offer,28,16);
             var client=LeaseAddress();Buffer.BlockCopy(client.GetAddressBytes(),0,offer,16,4);Buffer.BlockCopy(serverIp.GetAddressBytes(),0,offer,20,4);
             offer[236]=99;offer[237]=130;offer[238]=83;offer[239]=99;int p=240;
             Add(offer,ref p,53,new[]{msg});Add(offer,ref p,54,serverIp.GetAddressBytes());
             Add(offer,ref p,51,new byte[]{0,1,0x51,0x80});Add(offer,ref p,1,mask.GetAddressBytes());
-            Add(offer,ref p,3,serverIp.GetAddressBytes());Add(offer,ref p,66,Encoding.ASCII.GetBytes(serverIp.ToString()));
+            Add(offer,ref p,66,Encoding.ASCII.GetBytes(serverIp.ToString()));
             Add(offer,ref p,67,Encoding.ASCII.GetBytes(boot));offer[p]=255;
-            try { await dhcp!.SendAsync(offer.AsMemory(0,p+1),new IPEndPoint(IPAddress.Broadcast,68),ct); Activity?.Invoke($"PXE 요청 수신 · {mac} · {(arch==7||arch==9?"UEFI":"BIOS")} · {boot} 응답"); } catch(Exception ex){Activity?.Invoke("DHCP 응답 오류: "+ex.Message);}
+            try
+            {
+                await dhcp!.SendAsync(offer.AsMemory(0,p+1),new IPEndPoint(IPAddress.Broadcast,68),ct);
+                Activity?.Invoke($"DHCP {(msg==2?"DISCOVER/OFFER":"REQUEST/ACK")} · {mac} · {(arch==7||arch==9?"UEFI":"BIOS")} · {client} · {boot}");
+                if(isIpxe)Activity?.Invoke("iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정");
+            }
+            catch(Exception ex){Activity?.Invoke("DHCP 응답 오류: "+ex.Message);}
         }
     }
 
     private IPAddress LeaseAddress()
     {
         var s=serverIp.GetAddressBytes();var m=mask.GetAddressBytes();
-        for(int i=0;i<4;i++)s[i]=(byte)((s[i]&m[i])|(~m[i]&255));
-        s[3]=(byte)Math.Max(2,Math.Min(250,s[3]-1));return new IPAddress(s);
+        for(int i=0;i<4;i++)s[i]=(byte)(s[i]&m[i]);
+        int host=(s[3]&255)+100;
+        if(host>250)host=Math.Max(2,(s[3]&255)+10);
+        s[3]=(byte)host;
+        return new IPAddress(s);
     }
-    private static System.Collections.Generic.Dictionary<byte,byte[]> ReadOptions(byte[] b)
+
+    private static Dictionary<byte,byte[]> ReadOptions(byte[] b)
     {
-        var d=new System.Collections.Generic.Dictionary<byte,byte[]>();int p=240;
+        var d=new Dictionary<byte,byte[]>();int p=240;
         while(p<b.Length){byte code=b[p++];if(code==255)break;if(code==0)continue;if(p>=b.Length)break;int len=b[p++];if(p+len>b.Length)break;d[code]=b.AsSpan(p,len).ToArray();p+=len;}return d;
     }
     private static void Add(byte[] b,ref int p,byte code,byte[] value)
@@ -89,18 +105,32 @@ internal sealed class PxeHost : IDisposable
             _=SendTftp(path,r.RemoteEndPoint,ct);
         }
     }
+
     private async Task SendTftp(string path,IPEndPoint peer,CancellationToken ct)
     {
         try
         {
-            using var client=new UdpClient(0);await using var file=File.OpenRead(path);ushort block=1;var buffer=new byte[512];long sent=0;
-            while(!ct.IsCancellationRequested)
+            using var client=new UdpClient(0);await using var file=File.OpenRead(path);
+            ushort block=1;var buffer=new byte[512];long sent=0;bool finished=false;
+            while(!ct.IsCancellationRequested&&!finished)
             {
-                int n=await file.ReadAsync(buffer.AsMemory(0,512),ct);var packet=new byte[n+4];packet[1]=3;packet[2]=(byte)(block>>8);packet[3]=(byte)block;
-                Buffer.BlockCopy(buffer,0,packet,4,n);await client.SendAsync(packet,peer,ct);
-                var ack=await client.ReceiveAsync(ct);if(ack.Buffer.Length<4||ack.Buffer[1]!=4||ack.Buffer[2]!=packet[2]||ack.Buffer[3]!=packet[3])throw new IOException("TFTP ACK 불일치");
+                int n=await file.ReadAsync(buffer.AsMemory(0,512),ct);
+                var packet=new byte[n+4];packet[1]=3;packet[2]=(byte)(block>>8);packet[3]=(byte)block;
+                Buffer.BlockCopy(buffer,0,packet,4,n);
+                bool acked=false;
+                for(int retry=0;retry<5&&!acked;retry++)
+                {
+                    await client.SendAsync(packet,peer,ct);
+                    try
+                    {
+                        var ack=await client.ReceiveAsync(ct).AsTask().WaitAsync(TimeSpan.FromSeconds(3),ct);
+                        acked=ack.Buffer.Length>=4&&ack.Buffer[1]==4&&ack.Buffer[2]==packet[2]&&ack.Buffer[3]==packet[3];
+                    }
+                    catch(TimeoutException){Activity?.Invoke($"TFTP 응답 대기 · {Path.GetFileName(path)} · 블록 {block} · 재시도 {retry+1}/5");}
+                }
+                if(!acked)throw new IOException("TFTP ACK 시간 초과 · 블록 "+block);
                 sent+=n;TransferProgress?.Invoke(sent,file.Length);
-                if(n<512)break;block++;
+                if(n<512)finished=true;else block++;
             }
             Activity?.Invoke("TFTP 전송 완료 · "+Path.GetFileName(path));
         }
@@ -112,29 +142,61 @@ internal sealed class PxeHost : IDisposable
         while(!ct.IsCancellationRequested)
         {
             HttpListenerContext c;try{c=await http!.GetContextAsync().WaitAsync(ct);}catch{break;}
-            try
-            {
-                if(c.Request.Url?.AbsolutePath=="/boot.ipxe")
-                {
-                    Activity?.Invoke("iPXE 스크립트 요청 · "+c.Request.RemoteEndPoint?.Address);
-                    var bytes=Encoding.UTF8.GetBytes($"#!ipxe\\nsanboot --no-describe http://{serverIp}:8080/boot.iso || shell\\n");
-                    c.Response.ContentLength64=bytes.Length;await c.Response.OutputStream.WriteAsync(bytes,ct);
-                }
-                else if(c.Request.Url?.AbsolutePath=="/boot.iso")
-                {
-                    var total=new FileInfo(iso).Length;Activity?.Invoke($"ISO 전송 시작 · {Path.GetFileName(iso)} · {total:N0} bytes");
-                    c.Response.ContentType="application/octet-stream";c.Response.ContentLength64=total;
-                    await using var f=File.OpenRead(iso);var buffer=new byte[1024*1024];long sent=0;int n;
-                    while((n=await f.ReadAsync(buffer.AsMemory(0,buffer.Length),ct))>0)
-                    {await c.Response.OutputStream.WriteAsync(buffer.AsMemory(0,n),ct);sent+=n;TransferProgress?.Invoke(sent,total);}
-                    Activity?.Invoke("ISO 전송 완료 · "+Path.GetFileName(iso));
-                }
-                else c.Response.StatusCode=404;
-            }
-            catch(Exception ex){Activity?.Invoke("HTTP 전송 오류: "+ex.Message);try{c.Response.StatusCode=500;}catch{}}
-            finally{try{c.Response.Close();}catch{}}
+            _=HandleHttp(c,ct);
         }
     }
+
+    private async Task HandleHttp(HttpListenerContext c,CancellationToken ct)
+    {
+        try
+        {
+            string path=c.Request.Url?.AbsolutePath??"/";
+            if(path=="/boot.ipxe")
+            {
+                Activity?.Invoke("iPXE 스크립트 요청 · "+c.Request.RemoteEndPoint?.Address);
+                string script=$"#!ipxe\necho Easy PXE - Zorin OS network boot\ndhcp\necho Loading Zorin kernel...\nkernel http://{serverIp}:8080/casper/vmlinuz ip=dhcp boot=casper netboot=url url=http://{serverIp}:8080/boot.iso ---\necho Loading Zorin initrd...\ninitrd http://{serverIp}:8080/casper/initrd\necho Starting Zorin OS...\nboot\n";
+                var bytes=Encoding.UTF8.GetBytes(script);c.Response.ContentType="text/plain";c.Response.ContentLength64=bytes.Length;
+                if(c.Request.HttpMethod!="HEAD")await c.Response.OutputStream.WriteAsync(bytes,ct);
+                return;
+            }
+            string? file=path switch
+            {
+                "/boot.iso"=>iso,
+                "/casper/vmlinuz"=>Path.Combine(root,"casper","vmlinuz"),
+                "/casper/initrd"=>Path.Combine(root,"casper","initrd"),
+                _=>null
+            };
+            if(file is null||!File.Exists(file)){c.Response.StatusCode=404;Activity?.Invoke("HTTP 파일 없음 · "+path);return;}
+            await ServeFile(c,file,ct);
+        }
+        catch(Exception ex){Activity?.Invoke("HTTP 처리 오류: "+ex.Message);try{c.Response.StatusCode=500;}catch{}}
+        finally{try{c.Response.Close();}catch{}}
+    }
+
+    private async Task ServeFile(HttpListenerContext c,string path,CancellationToken ct)
+    {
+        var info=new FileInfo(path);long start=0,length=info.Length;int code=200;
+        string? range=c.Request.Headers["Range"];
+        if(!string.IsNullOrWhiteSpace(range)&&range.StartsWith("bytes=",StringComparison.OrdinalIgnoreCase))
+        {
+            var parts=range[6..].Split('-',2);if(long.TryParse(parts[0],out var s)&&s>=0&&s<info.Length)
+            {start=s;if(parts.Length>1&&long.TryParse(parts[1],out var e)&&e>=s)length=Math.Min(info.Length-s,e-s+1);else length=info.Length-s;code=206;}
+        }
+        c.Response.StatusCode=code;c.Response.ContentType=path.EndsWith(".iso",StringComparison.OrdinalIgnoreCase)?"application/octet-stream":"application/octet-stream";
+        c.Response.ContentLength64=length;c.Response.AddHeader("Accept-Ranges","bytes");
+        if(code==206)c.Response.AddHeader("Content-Range",$"bytes {start}-{start+length-1}/{info.Length}");
+        if(c.Request.HttpMethod=="HEAD")return;
+        Activity?.Invoke(path.EndsWith(".iso",StringComparison.OrdinalIgnoreCase)?"ISO 전송 시작 · "+info.Length.ToString("N0")+" bytes":"HTTP 부트 파일 전송 시작 · "+Path.GetFileName(path));
+        await using var f=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read,1024*1024,FileOptions.Asynchronous|FileOptions.SequentialScan);
+        f.Position=start;var buffer=new byte[1024*1024];long sent=0;int n;
+        while(sent<length&&(n=await f.ReadAsync(buffer.AsMemory(0,(int)Math.Min(buffer.Length,length-sent)),ct))>0)
+        {
+            await c.Response.OutputStream.WriteAsync(buffer.AsMemory(0,n),ct);sent+=n;
+            TransferProgress?.Invoke(sent,length);
+        }
+        Activity?.Invoke("HTTP 전송 완료 · "+Path.GetFileName(path));
+    }
+
     public void Dispose()
     {
         stop.Cancel();try{dhcp?.Close();tftp?.Close();http?.Close();}catch{}stop.Dispose();
