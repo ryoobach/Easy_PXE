@@ -156,3 +156,10 @@
 - Updated window title, About version, assembly/package version and artifact naming to 0.08 (the next build after successful 0.07).
 - Source commit: fe8f0092101847f4b28118edc869626a68d86029; project version commit: 0a22145c2a182da4febe8881c5688d10f060f0a3; workflow commit: 7f5011f5cef91277dee22d7417756bb062940b6f.
 - CI build and package verification pending. Physical PXE boot remains unverified.
+
+
+## 0.08 About dialog wording refinement
+- Removed the phrase “함께 만드는 사람들” from the application information window; kept the team logo and the exact developer credit.
+- Moved the developer credit slightly upward to keep the layout balanced.
+- Source commit: e2b102e8fd621c157609a802753f53e40c2616f0.
+- A fresh CI build is required because the earlier 0.08 run began before this final wording change.
