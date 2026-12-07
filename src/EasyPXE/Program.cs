@@ -33,9 +33,10 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE Boot 0.06";MinimumSize=new Size(780,700);Size=new Size(800,760);
+        Text="Easy PXE Boot 0.07";MinimumSize=new Size(780,700);Size=new Size(800,760);
         StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(244,247,251);
         Font=new Font("Malgun Gothic",9.5F);ForeColor=navy;
+        LoadSavedImagePath();
 
         var logo=new PictureBox{Location=new Point(24,18),Size=new Size(48,48),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
         var logoPath=Path.Combine(AppContext.BaseDirectory,"Resources","js_choiPD_icon.png");
@@ -89,6 +90,34 @@ internal sealed class MainForm : Form
         Resize+=(_,_)=>{transfer.Width=Math.Max(100,transferCard.ClientSize.Width-32);};
     }
 
+    private static string ImageSettingPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"RyooJaesang","EasyPXE","selected-image.txt");
+    private void LoadSavedImagePath()
+    {
+        try
+        {
+            string setting=ImageSettingPath;
+            if(!File.Exists(setting))return;
+            string saved=File.ReadAllText(setting).Trim();
+            if(File.Exists(saved))
+            {
+                imagePath.Text=Path.GetFullPath(saved);
+                AddActivity("이전 부팅 이미지 경로 복원 · "+imagePath.Text);
+            }
+            else AddActivity("이전 부팅 이미지 경로를 찾을 수 없음 · "+saved);
+        }
+        catch(Exception ex){AddActivity("저장된 이미지 경로 읽기 실패 · "+ex.Message);}
+    }
+    private void SaveSelectedImagePath(string path)
+    {
+        try
+        {
+            string setting=ImageSettingPath;
+            Directory.CreateDirectory(Path.GetDirectoryName(setting)!);
+            File.WriteAllText(setting,path,new System.Text.UTF8Encoding(false));
+        }
+        catch(Exception ex){AddActivity("이미지 경로 기억 실패 · "+ex.Message);}
+    }
+
     private Button MakeButton(string text,int width,int height,int x,int y,Color back,Color fore)=>new()
     {Text=text,Size=new Size(width,height),Location=new Point(x,y),BackColor=back,ForeColor=fore,FlatStyle=FlatStyle.Flat,
      FlatAppearance={BorderColor=Color.FromArgb(220,230,243),BorderSize=1},Font=new Font("Malgun Gothic",9.5F,FontStyle.Bold),Cursor=Cursors.Hand};
@@ -104,13 +133,35 @@ internal sealed class MainForm : Form
     private void ChooseImage()
     {
         using var d=new OpenFileDialog{Title="부팅 이미지 선택",Filter="부팅 이미지 (*.iso)|*.iso|모든 파일 (*.*)|*.*",CheckFileExists=true};
-        if(d.ShowDialog(this)==DialogResult.OK){imagePath.Text=d.FileName;AddActivity("부팅 이미지 선택 · "+Path.GetFileName(d.FileName));}
+        if(d.ShowDialog(this)==DialogResult.OK)
+        {
+            string fullPath=Path.GetFullPath(d.FileName);
+            imagePath.Text=fullPath;
+            SaveSelectedImagePath(fullPath);
+            var info=new FileInfo(fullPath);
+            AddActivity("부팅 이미지 선택 · "+fullPath);
+            AddActivity("원본 이미지 확인 · "+info.Length.ToString("N0")+" bytes · 저장 위치에서 직접 읽기");
+        }
     }
 
     private async void StartServer()
     {
         if(routerSelected||host is not null)return;
         if(string.IsNullOrWhiteSpace(imagePath.Text)||!File.Exists(imagePath.Text)){MessageBox.Show("먼저 부팅 ISO를 선택해 주세요.","Easy PXE",MessageBoxButtons.OK,MessageBoxIcon.Information);return;}
+        string selectedIsoPath;
+        try
+        {
+            selectedIsoPath=Path.GetFullPath(imagePath.Text.Trim());
+            var selectedInfo=new FileInfo(selectedIsoPath);
+            using(var probe=new FileStream(selectedIsoPath,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete)) { if(probe.Length<2048) throw new InvalidDataException("선택한 부팅 이미지의 크기가 너무 작습니다."); }
+            AddActivity("원본 부팅 이미지 경로 확정 · "+selectedIsoPath);
+            AddActivity("원본 부팅 이미지 크기 · "+selectedInfo.Length.ToString("N0")+" bytes");
+        }
+        catch(Exception ex)
+        {
+            MessageBox.Show("선택한 부팅 이미지를 실제 저장 위치에서 열 수 없습니다.\r\n"+ex.Message,"Easy PXE",MessageBoxButtons.OK,MessageBoxIcon.Error);
+            AddActivity("원본 이미지 열기 실패 · "+ex.Message);return;
+        }
         try
         {
             ShowStage("1/6 · 네트워크 어댑터 확인 중","이 PC의 유선 랜 연결과 서버 IP를 확인하고 있습니다.",true);Application.DoEvents();
@@ -129,17 +180,28 @@ internal sealed class MainForm : Form
                 RunNetsh("interface ipv4 set dnsservers name="+Quote(nic.Name)+" source=dhcp");serverAddress=IPAddress.Parse("192.168.77.1");subnetMask=IPAddress.Parse("255.255.255.0");
                 await System.Threading.Tasks.Task.Delay(1200);AddActivity("다이렉트 서버 IP 설정 완료 · 192.168.77.1/24");
             }
-            ShowStage("3/6 · ISO 부팅 파일 분석 중","선택한 ISO에서 Zorin Casper 커널과 initrd를 추출합니다.",true);Application.DoEvents();
-            var root=Path.Combine(AppContext.BaseDirectory,"BootFiles");
-            foreach(var name in new[]{"ipxe.efi","undionly.kpxe"})if(!File.Exists(Path.Combine(root,name)))throw new FileNotFoundException("PXE 부트 파일이 없습니다: "+name);
-            await System.Threading.Tasks.Task.Run(()=>IsoBootFiles.Prepare(imagePath.Text,root,message=>BeginInvoke(new Action(()=>AddActivity(message)))));
+            ShowStage("3/6 · 원본 ISO 직접 읽기 및 부팅 파일 준비 중","선택한 위치의 ISO를 열고 별도 부팅 캐시에 필요한 파일을 준비합니다.",true);Application.DoEvents();
+            var packagedRoot=Path.Combine(AppContext.BaseDirectory,"BootFiles");
+            var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"RyooJaesang","EasyPXE","BootFiles");
+            Directory.CreateDirectory(root);
+            foreach(var name in new[]{"ipxe.efi","undionly.kpxe"})
+            {
+                var source=Path.Combine(packagedRoot,name);
+                if(!File.Exists(source))throw new FileNotFoundException("패키지에 PXE 부트 파일이 없습니다: "+source);
+                var target=Path.Combine(root,name);
+                if(!File.Exists(target)||new FileInfo(target).Length!=new FileInfo(source).Length)File.Copy(source,target,true);
+                AddActivity("PXE 펌웨어 파일 준비 · "+name+" · "+new FileInfo(target).Length.ToString("N0")+" bytes");
+            }
+            AddActivity("부팅 파일 캐시 위치 · "+root);
+            await System.Threading.Tasks.Task.Run(()=>IsoBootFiles.Prepare(selectedIsoPath,root,message=>BeginInvoke(new Action(()=>AddActivity(message)))));
             var bootScript="#!ipxe\necho Easy PXE - Zorin OS network boot\ndhcp\necho Loading Zorin kernel...\nkernel http://"+serverAddress+":8080/casper/vmlinuz ip=dhcp boot=casper netboot=url url=http://"+serverAddress+":8080/boot.iso ---\necho Loading Zorin initrd...\ninitrd http://"+serverAddress+":8080/casper/initrd\necho Starting Zorin OS...\nboot\n";
             File.WriteAllText(Path.Combine(root,"boot.ipxe"),bootScript,new System.Text.UTF8Encoding(false));
             AddActivity("iPXE 부팅 스크립트 준비 완료 · TFTP boot.ipxe");
             ShowStage("4/6 · Windows 방화벽 규칙 설정 중","PXE 클라이언트가 DHCP, TFTP, HTTP 포트에 접근할 수 있도록 허용합니다.",true);Application.DoEvents();
             InstallFirewallRules();
             ShowStage("5/6 · PXE 서버 시작 중","DHCP, TFTP, HTTP 서비스를 열고 부트 경로를 준비합니다.",true);Application.DoEvents();
-            host=new PxeHost(root,imagePath.Text,serverAddress,subnetMask);
+            AddActivity("HTTP ISO 원본 연결 · "+selectedIsoPath+" · 실행 파일 폴더로 복사하지 않음");
+            host=new PxeHost(root,selectedIsoPath,serverAddress,subnetMask);
             host.Activity+=OnHostActivity;host.TransferProgress+=OnTransferProgress;host.Start();
             networkId.Text="다이렉트 서버 IP\r\n"+serverAddress;networkId.BackColor=Color.FromArgb(225,246,235);
             transfer.Style=ProgressBarStyle.Blocks;transfer.MarqueeAnimationSpeed=0;transfer.Value=0;
