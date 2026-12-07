@@ -138,9 +138,13 @@ internal sealed class PxeHost : IDisposable
                 }
                 if(!mode.Equals("octet",StringComparison.OrdinalIgnoreCase))
                     throw new InvalidDataException("지원하지 않는 TFTP 전송 모드: "+mode);
-                string safeName=Path.GetFileName(name.Replace('\\','/'));
-                Activity?.Invoke("TFTP RRQ 수신 · 요청="+name+" · 모드="+mode+" · 옵션="+(options.Count==0?"없음":string.Join(", ",options.Select(x=>x.Key+"="+x.Value))));
-                string path=ResolveTftpFile(name,safeName);
+                // Some legacy BIOS PXE ROMs append a bare '?' or query suffix to RRQ filenames.
+                // It is a URI query delimiter, not part of the TFTP file name.
+                string normalizedName=name.Split('?', '#')[0];
+                try{normalizedName=Uri.UnescapeDataString(normalizedName);}catch{}
+                string safeName=Path.GetFileName(normalizedName.Replace('\\','/'));
+                Activity?.Invoke("TFTP RRQ 수신 · 요청="+name+" · 정규화="+safeName+" · 모드="+mode+" · 옵션="+(options.Count==0?"없음":string.Join(", ",options.Select(x=>x.Key+"="+x.Value))));
+                string path=ResolveTftpFile(normalizedName,safeName);
                 if(path is null)
                 {
                     Activity?.Invoke("TFTP 파일 없음 · 요청="+name+" · 검색 위치="+root+" · 요청 PC "+r.RemoteEndPoint.Address);
