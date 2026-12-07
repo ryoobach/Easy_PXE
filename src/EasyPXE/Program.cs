@@ -123,9 +123,9 @@ internal sealed class MainForm : Form
             {
                 if(!nic.GetIPProperties().GetIPv4Properties().IsDhcpEnabled)throw new InvalidOperationException("유선 랜이 169.254.x.x 고정 주소입니다. 자동 복구 가능한 DHCP 어댑터가 아니므로 네트워크 설정을 변경하지 않았습니다.");
                 ShowStage("2/5 · 다이렉트 서버 IP 설정 중","클라이언트 통신용 192.168.77.1 주소를 유선 랜에 설정합니다.",true);Application.DoEvents();
+                adapterToRestore=nic.Name;
                 RunNetsh("interface ipv4 set address name="+Quote(nic.Name)+" source=static address=192.168.77.1 mask=255.255.255.0 gateway=none");
-                RunNetsh("interface ipv4 set dnsservers name="+Quote(nic.Name)+" source=dhcp");
-                adapterToRestore=nic.Name;serverAddress=IPAddress.Parse("192.168.77.1");subnetMask=IPAddress.Parse("255.255.255.0");
+                RunNetsh("interface ipv4 set dnsservers name="+Quote(nic.Name)+" source=dhcp");serverAddress=IPAddress.Parse("192.168.77.1");subnetMask=IPAddress.Parse("255.255.255.0");
                 System.Threading.Thread.Sleep(1200);AddActivity("다이렉트 서버 IP 설정 완료 · 192.168.77.1/24");
             }
             ShowStage("3/5 · ISO 부팅 파일 분석 중","선택한 ISO에서 Zorin Casper 커널과 initrd를 추출합니다.",true);Application.DoEvents();
