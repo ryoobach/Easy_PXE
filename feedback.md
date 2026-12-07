@@ -244,4 +244,5 @@
 - 향후 로그에서 `/boot.iso` HTTP 요청과 ISO 전송 시작/완료 여부를 확인할 것. ISO 다운로드와 실제 라이브 데스크톱 진입은 아직 검증되지 않음.
 - ISO 분석 메시지와 오류 문구에서 Zorin 전용 표현을 제거하고 Casper 기반 Linux 일반 표현으로 수정.
 - 앱 창/정보창/로그/Assembly/File/InformationalVersion/Actions 산출물 표기를 1.05로 통일.
-- CI 빌드 및 패키지 검증 대기. 물리 PXE 재시험 대기.
+- CI 빌드/패키지 검증: SUCCESS (Actions run #150, run ID 47939959655, commit 7cd3e8bc6e58a04dd5e4449e85dfb97b05ef958d). Artifact: `EasyPXE-1.05-x64` (artifact ID 16113858038, 1,171,638 bytes). ZIP 내부 확인: EasyPXE.exe, BootFiles/ipxe.efi, BootFiles/undionly.kpxe, Resources/js_choiPD_icon.png 포함.
+- 물리 PXE 재시험 대기: 새 1.05 패키지에서 `/boot.iso` 요청 및 ISO 전송 완료, 라이브 데스크톱 진입 여부를 확인해야 함.
