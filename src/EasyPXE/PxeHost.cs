@@ -30,7 +30,7 @@ internal sealed class PxeHost : IDisposable
         dhcp = new UdpClient(new IPEndPoint(IPAddress.Any,67)) { EnableBroadcast=true };
         tftp = new UdpClient(new IPEndPoint(IPAddress.Any,69));
         http = new HttpListener();
-        http.Prefixes.Add($"http://{serverIp}:8080/");
+        http.Prefixes.Add("http://+:8080/");
         http.Start();
         Activity?.Invoke("DHCP UDP 67 시작 · 클라이언트 주소 할당 대기");
         Activity?.Invoke("TFTP UDP 69 시작 · BIOS/UEFI 부트 파일 대기");
