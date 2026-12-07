@@ -86,3 +86,12 @@
 - CI verified .NET restore, iPXE payload preparation, x64 compilation, portable ZIP assembly, and artifact upload.
 - IMPORTANT: No physical LAN client test has been performed. DHCP discovery/lease, BIOS/UEFI chainloading, TFTP transfer, kernel/initrd loading, Casper ISO download, and successful Zorin desktop boot remain unverified on the target PC. CI success is not proof of real PXE boot success.
 - Operational note: the app requests administrator permission for direct-link adapter and firewall configuration. Normal disconnect restores DHCP settings; abrupt power loss/process termination may leave the temporary static adapter configuration or firewall rules in place.
+
+
+## 0.06 compact layout and expanded live activity log
+- User requested the top connection/disconnect panel be reduced by about one third, the next status/transfer panels by about one quarter, and more real-time activity entries be visible.
+- Reduced the direct/router connection panel height from 150 to 100 px and tightened its inner controls to fit.
+- Reduced the live status panel from 104 to 78 px and the transfer panel from 76 to 57 px.
+- Moved the activity section upward and expanded its list to fill the newly available vertical space, retaining the bottom status line.
+- Source change: `src/EasyPXE/Program.cs`, commit `0b9005e648c7b9ab9cc75f92f5321155387f4db0`.
+- Previous DHCP compatibility source build #51 completed successfully (run 47782574821). The compact-layout source commit is queued for its own CI validation; no physical PXE boot claim is made.
