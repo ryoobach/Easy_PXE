@@ -133,3 +133,10 @@
 - Move generated kernel/initrd and copied BIOS/UEFI iPXE payloads into a writable per-user LocalAppData boot cache, rather than writing extracted files beside the executable.
 - Log both the original ISO path and the separate boot-cache path so the user can distinguish source image from served boot files.
 - CI compile/package verification pending. Physical PXE boot remains unverified; XP/98 ISO boot methods are not implemented by the Zorin Casper path.
+
+
+## 0.07 branded application information window
+- Added a dedicated information button beside Help.
+- The About window displays the Easy PXE application icon and name, version 0.07, development date (2026-12-07), the project team logo, and the exact credit line "Ryoo Jaesang & 최피디".
+- Windows XP and Windows 98 are not supported by the current Zorin Casper/iPXE Linux boot workflow. Their network installation/boot methods require separate implementations and are not advertised as working.
+- CI build and package verification pending. Physical PXE boot remains unverified.
