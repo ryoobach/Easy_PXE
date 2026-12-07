@@ -19,3 +19,18 @@
 - Package ZIP integrity and required executable/engine/icon entries checked after download.
 - IMPORTANT: The current connect action only starts the TinyPXE engine. Selected-image-to-iPXE configuration and zero-configuration direct-link networking are NOT complete or verified.
 - No isolated LAN test or BIOS/UEFI client boot test has been performed.
+
+
+## 0.03 package size reduction
+- Build attempts #16, #17 and #18 initially failed with NETSDK1176 because single-file compression was enabled for a framework-dependent publish.
+- Fix: removed the unsupported compression option from the project and workflow; kept framework-dependent single-file x64 publishing.
+- Build result: SUCCESS (GitHub Actions run 47767694585).
+- Commit: cfc68c6ec71e644cc6a6f6e9856e790008db2d25.
+- Artifact: EasyPXE-0.03-x64 (artifact ID 16035974762).
+- Portable ZIP size: 5,793,755 bytes (about 5.5 MiB); launcher EXE: 393,794 bytes; packaged team logo: 54,048 bytes.
+- Removed self-contained .NET runtime from the package; .NET 8 Desktop Runtime x64 is required on the target PC.
+- App icon is generated from easy boot icon.png and embedded in the EXE. js_choiPD_icon.png remains the separate team logo and is resized for package use.
+- The interface reference image and build-only files are not included in the portable package.
+- The complete upstream Tiny PXE engine payload is retained to avoid deleting unknown required engine files.
+- Package contents and required launcher/engine/logo entries verified by downloading and inspecting the artifact ZIP.
+- PXE network boot, DHCP/TFTP behavior, and BIOS/UEFI client boot remain unverified on physical machines.
