@@ -33,7 +33,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text = "Easy PXE Boot 0.02";
+        Text = "Easy PXE Boot 0.03";
         MinimumSize = new Size(740, 510);
         Size = new Size(760, 560);
         StartPosition = FormStartPosition.CenterScreen;
