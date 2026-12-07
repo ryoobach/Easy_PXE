@@ -107,7 +107,7 @@ internal sealed class MainForm : Form
         if(d.ShowDialog(this)==DialogResult.OK){imagePath.Text=d.FileName;AddActivity("부팅 이미지 선택 · "+Path.GetFileName(d.FileName));}
     }
 
-    private void StartServer()
+    private async void StartServer()
     {
         if(routerSelected||host is not null)return;
         if(string.IsNullOrWhiteSpace(imagePath.Text)||!File.Exists(imagePath.Text)){MessageBox.Show("먼저 부팅 ISO를 선택해 주세요.","Easy PXE",MessageBoxButtons.OK,MessageBoxIcon.Information);return;}
@@ -127,12 +127,12 @@ internal sealed class MainForm : Form
                 adapterToRestore=nic.Name;
                 RunNetsh("interface ipv4 set address name="+Quote(nic.Name)+" source=static address=192.168.77.1 mask=255.255.255.0 gateway=none");
                 RunNetsh("interface ipv4 set dnsservers name="+Quote(nic.Name)+" source=dhcp");serverAddress=IPAddress.Parse("192.168.77.1");subnetMask=IPAddress.Parse("255.255.255.0");
-                System.Threading.Thread.Sleep(1200);AddActivity("다이렉트 서버 IP 설정 완료 · 192.168.77.1/24");
+                await System.Threading.Tasks.Task.Delay(1200);AddActivity("다이렉트 서버 IP 설정 완료 · 192.168.77.1/24");
             }
             ShowStage("3/6 · ISO 부팅 파일 분석 중","선택한 ISO에서 Zorin Casper 커널과 initrd를 추출합니다.",true);Application.DoEvents();
             var root=Path.Combine(AppContext.BaseDirectory,"BootFiles");
             foreach(var name in new[]{"ipxe.efi","undionly.kpxe"})if(!File.Exists(Path.Combine(root,name)))throw new FileNotFoundException("PXE 부트 파일이 없습니다: "+name);
-            IsoBootFiles.Prepare(imagePath.Text,root,AddActivity);
+            await System.Threading.Tasks.Task.Run(()=>IsoBootFiles.Prepare(imagePath.Text,root,message=>BeginInvoke(new Action(()=>AddActivity(message)))));
             var bootScript="#!ipxe\necho Easy PXE - Zorin OS network boot\ndhcp\necho Loading Zorin kernel...\nkernel http://"+serverAddress+":8080/casper/vmlinuz ip=dhcp boot=casper netboot=url url=http://"+serverAddress+":8080/boot.iso ---\necho Loading Zorin initrd...\ninitrd http://"+serverAddress+":8080/casper/initrd\necho Starting Zorin OS...\nboot\n";
             File.WriteAllText(Path.Combine(root,"boot.ipxe"),bootScript,new System.Text.UTF8Encoding(false));
             AddActivity("iPXE 부팅 스크립트 준비 완료 · TFTP boot.ipxe");
