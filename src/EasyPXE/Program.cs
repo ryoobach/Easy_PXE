@@ -38,7 +38,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE Boot 0.12";MinimumSize=new Size(780,700);Size=new Size(800,760);
+        Text="Easy PXE Boot 0.13";MinimumSize=new Size(780,700);Size=new Size(800,760);
         StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(244,247,251);
         Font=new Font("Malgun Gothic",9.5F);ForeColor=navy;
         LoadSavedImagePath();
@@ -373,7 +373,7 @@ internal sealed class MainForm : Form
             var lines=new System.Collections.Generic.List<string>
             {
                 "Easy PXE diagnostic log",
-                "App version: 0.12",
+                "App version: 0.13",
                 "Captured UTC: "+DateTime.UtcNow.ToString("O"),
                 "OS: "+Environment.OSVersion,
                 "Runtime: "+Environment.Version,
