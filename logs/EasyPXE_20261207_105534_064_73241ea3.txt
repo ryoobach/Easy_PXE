@@ -1,0 +1,11 @@
+Easy PXE diagnostic log
+App version: 0.08
+Captured UTC: 2026-12-07T10:55:34.0673494Z
+OS: Microsoft Windows NT 10.0.18363.0
+Runtime: 8.0.34
+Selected image: Zorin-OS-18.1-Core-64-bit.iso
+Current status: 상태: 대기 중
+
+Activity (newest first):
+19:55:34  GitHub 로그 전송 시작
+19:55:30  이전 부팅 이미지 경로 복원 · D:\recovery\windows backup\Zorin-OS-18.1-Core-64-bit.iso
