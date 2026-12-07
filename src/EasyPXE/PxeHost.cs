@@ -333,12 +333,13 @@ internal sealed class PxeHost : IDisposable
         }
         Activity?.Invoke((isIso?"ISO":"HTTP 부트 파일")+" 전송 시작 · "+Path.GetFileName(path)+" · 클라이언트 "+client+" · 전송 대상 "+length.ToString("N0")+" / 파일 전체 "+info.Length.ToString("N0")+" bytes · 시작 위치 "+start.ToString("N0")+" · HTTP "+code);
         await using var f=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read,1024*1024,FileOptions.Asynchronous|FileOptions.SequentialScan);
-        f.Position=start;var buffer=new byte[256*1024];long sent=0;int n;int lastLoggedPercent=-1;
+        f.Position=start;var buffer=new byte[64*1024];long sent=0;int n;int lastLoggedPercent=-1;
         try
         {
             while(sent<length&&(n=await f.ReadAsync(buffer.AsMemory(0,(int)Math.Min(buffer.Length,length-sent)),ct))>0)
             {
                 await c.Response.OutputStream.WriteAsync(buffer.AsMemory(0,n),ct);
+                await c.Response.OutputStream.FlushAsync(ct);
                 sent+=n;
                 TransferProgress?.Invoke(sent,length);
                 int pct=length<=0?100:(int)(sent*100/length);
