@@ -212,3 +212,9 @@
 - Bound the HTTP listener to the selected direct-link server IP rather than all local interfaces, so Wi-Fi/internet can remain connected while PXE HTTP traffic is served only on the USB Ethernet adapter address.
 - Disabled HTTP keep-alive for file responses and reduced the server write buffer to 256 KiB to avoid large burst writes and simplify client-side transfer behavior.
 - Version advanced to 0.11 for this corrective build. CI compile/package verification pending. Physical Zorin boot is still unverified and must be retested.
+
+
+## 0.12 HttpListener startup regression correction
+- User tested the 0.11 package and uploaded logs/EasyPXE_20261207_121216_326_fd0a9c37.txt. The server configures the direct Ethernet adapter as 192.168.77.1/24 and extracts the Zorin kernel and initrd successfully, but startup fails immediately after preparing the HTTP ISO source with "지정된 네트워크 이름의 형식이 틀립니다."; DHCP/TFTP/HTTP ready messages are never emitted.
+- The 0.11 change from the previously working wildcard HttpListener prefix to an IP-specific prefix is the only new listener startup change and is the likely regression. Restore the wildcard prefix `http://+:8080/`; retain the direct-link server IP in DHCP/iPXE URLs, Casper `iso-url=` handoff, HTTP keep-alive disablement, and 256 KiB response buffer.
+- Advance the next package to 0.12 because 0.11 already built successfully. CI build pending; physical server startup and Zorin boot must be retested.
