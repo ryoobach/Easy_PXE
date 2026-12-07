@@ -140,3 +140,10 @@
 - The About window displays the Easy PXE application icon and name, version 0.07, development date (2026-12-07), the project team logo, and the exact credit line "Ryoo Jaesang & 최피디".
 - Windows XP and Windows 98 are not supported by the current Zorin Casper/iPXE Linux boot workflow. Their network installation/boot methods require separate implementations and are not advertised as working.
 - CI build and package verification pending. Physical PXE boot remains unverified.
+
+
+## 0.07 live activity horizontal scrolling
+- User reported that the activity list had vertical scrolling but no horizontal scrollbar, hiding the ends of long file paths and diagnostic messages.
+- Enabled the ListBox horizontal scrollbar and dynamically recalculated its horizontal extent from the currently retained activity entries, while preserving the existing vertical scrolling and 100-entry limit.
+- Source commit: 4b4318f8853752f06cc161eb4bb4f2982e0745a2.
+- CI build pending; physical PXE behavior unchanged and remains unverified.
