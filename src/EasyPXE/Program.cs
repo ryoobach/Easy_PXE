@@ -83,7 +83,7 @@ internal sealed class MainForm : Form
 
         activityTitle.SetBounds(24,416,300,22);activityTitle.Text="실시간 활동 내역";activityTitle.Font=new Font(Font.FontFamily,10,FontStyle.Bold);
         activity.SetBounds(24,440,ClientSize.Width-48,Math.Max(120,ClientSize.Height-488));activity.Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;
-        activity.BorderStyle=BorderStyle.FixedSingle;activity.BackColor=Color.White;activity.ForeColor=navy;
+        activity.BorderStyle=BorderStyle.FixedSingle;activity.BackColor=Color.White;activity.ForeColor=navy;activity.HorizontalScrollbar=true;
         status.SetBounds(24,ClientSize.Height-32,ClientSize.Width-48,24);status.Anchor=AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;status.Text="상태: 대기 중";status.ForeColor=Color.FromArgb(91,112,143);
         Controls.AddRange([logo,heading,subtitle,about,help,directTab,routerTab,directPanel,routerPanel,liveCard,transferCard,activityTitle,activity,status]);
 
@@ -313,8 +313,13 @@ internal sealed class MainForm : Form
     }
     private void AddActivity(string message)
     {
-        if(IsDisposed)return;activity.Items.Insert(0,DateTime.Now.ToString("HH:mm:ss")+"  "+message);
+        if(IsDisposed)return;
+        activity.Items.Insert(0,DateTime.Now.ToString("HH:mm:ss")+"  "+message);
         while(activity.Items.Count>100)activity.Items.RemoveAt(activity.Items.Count-1);
+        int extent=activity.ClientSize.Width;
+        foreach(var item in activity.Items)
+            extent=Math.Max(extent,TextRenderer.MeasureText(item?.ToString()??string.Empty,activity.Font).Width+SystemInformation.VerticalScrollBarWidth+12);
+        activity.HorizontalExtent=extent;
     }
 
     private void InstallFirewallRules()
