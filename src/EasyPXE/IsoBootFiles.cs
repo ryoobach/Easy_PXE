@@ -25,7 +25,8 @@ internal static class IsoBootFiles
         CopyFromIso(cd,initrd,Path.Combine(casper,"initrd"),report,"초기 RAM 디스크");
         var k=new FileInfo(Path.Combine(casper,"vmlinuz"));var i=new FileInfo(Path.Combine(casper,"initrd"));
         if(k.Length<1024*1024||i.Length<1024*1024)throw new InvalidDataException("추출된 커널 또는 initrd 파일 크기가 비정상적으로 작습니다.");
-        report($"부트 파일 준비 완료 · 커널 {k.Length:N0} bytes · initrd {i.Length:N0} bytes");
+        report("부트 파일 저장 위치 · "+Path.GetFullPath(casper));
+        report($"부트 파일 준비 완료 · 커널 {k.Length:N0} bytes · initrd {i.Length:N0} bytes · 원본 ISO는 이동/복사하지 않음");
     }
 
     private static void CopyFromIso(CDReader cd,string isoPath,string output,Action<string> report,string label)
