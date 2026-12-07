@@ -37,15 +37,20 @@ jobs:
           $scale=[Math]::Min(256.0/$brand.Width,256.0/$brand.Height);$ww=[int]($brand.Width*$scale);$hh=[int]($brand.Height*$scale)
           $bg.DrawImage($brand,[System.Drawing.Rectangle]::new([int]((256-$ww)/2),[int]((256-$hh)/2),$ww,$hh))
           $bb.Save('src/EasyPXE/Resources/js_choiPD_icon.png',[System.Drawing.Imaging.ImageFormat]::Png);$bg.Dispose();$bb.Dispose();$brand.Dispose()
-      - name: Download iPXE client boot files
+      - name: Download official iPXE network boot archive
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force -Path BootFiles | Out-Null
-          Invoke-WebRequest 'https://boot.ipxe.org/undionly.kpxe' -OutFile 'BootFiles/undionly.kpxe'
-          Invoke-WebRequest 'https://boot.ipxe.org/ipxe.efi' -OutFile 'BootFiles/ipxe.efi'
-          if ((Get-Item 'BootFiles/undionly.kpxe').Length -lt 10000) { throw 'BIOS iPXE boot file download is invalid' }
-          if ((Get-Item 'BootFiles/ipxe.efi').Length -lt 10000) { throw 'UEFI iPXE boot file download is invalid' }
+          Invoke-WebRequest 'https://github.com/ipxe/ipxe/releases/download/v2.0.0/ipxeboot.tar.gz' -OutFile "$env:RUNNER_TEMP/ipxeboot.tar.gz"
+          New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP/ipxeboot" | Out-Null
+          tar -xzf "$env:RUNNER_TEMP/ipxeboot.tar.gz" -C "$env:RUNNER_TEMP/ipxeboot"
+          $bios = Get-ChildItem "$env:RUNNER_TEMP/ipxeboot" -Filter undionly.kpxe -Recurse | Select-Object -First 1
+          $uefi = Get-ChildItem "$env:RUNNER_TEMP/ipxeboot" -Filter ipxe.efi -Recurse | Select-Object -First 1
+          if (!$bios -or !$uefi) { throw 'Required BIOS/UEFI iPXE payloads were not found in the official release archive' }
+          Copy-Item $bios.FullName BootFiles/undionly.kpxe
+          Copy-Item $uefi.FullName BootFiles/ipxe.efi
+          if ((Get-Item BootFiles/undionly.kpxe).Length -lt 10000 -or (Get-Item BootFiles/ipxe.efi).Length -lt 10000) { throw 'Downloaded iPXE payload validation failed' }
       - name: Build x64 application
         run: dotnet publish src/EasyPXE/EasyPXE.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false -o publish
       - name: Assemble portable package
