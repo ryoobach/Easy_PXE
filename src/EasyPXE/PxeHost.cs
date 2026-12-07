@@ -57,11 +57,21 @@ internal sealed class PxeHost : IDisposable
             bool isIpxe=vendor.Contains("iPXE",StringComparison.OrdinalIgnoreCase)||user.Contains("iPXE",StringComparison.OrdinalIgnoreCase);
             string boot=isIpxe?"boot.ipxe":(arch==7||arch==9?"ipxe.efi":"undionly.kpxe");
             var offer=new byte[576]; offer[0]=2;offer[1]=1;offer[2]=6;
-            Buffer.BlockCopy(req,4,offer,4,4);Buffer.BlockCopy(req,10,offer,10,6);Buffer.BlockCopy(req,28,offer,28,16);
-            var client=LeaseAddress();Buffer.BlockCopy(client.GetAddressBytes(),0,offer,16,4);Buffer.BlockCopy(serverIp.GetAddressBytes(),0,offer,20,4);
+            Buffer.BlockCopy(req,4,offer,4,4);
+            Buffer.BlockCopy(req,10,offer,10,6); // flags + ciaddr
+            Buffer.BlockCopy(req,24,offer,24,4); // relay-agent address
+            Buffer.BlockCopy(req,28,offer,28,16); // client hardware address
+            var client=LeaseAddress();Buffer.BlockCopy(client.GetAddressBytes(),0,offer,16,4);
+            Buffer.BlockCopy(serverIp.GetAddressBytes(),0,offer,20,4);
+            // Populate legacy BOOTP fields as well as DHCP options for firmware compatibility.
+            var serverName=Encoding.ASCII.GetBytes(serverIp.ToString());
+            Buffer.BlockCopy(serverName,0,offer,44,Math.Min(serverName.Length,63));
+            var bootName=Encoding.ASCII.GetBytes(boot);
+            Buffer.BlockCopy(bootName,0,offer,108,Math.Min(bootName.Length,127));
             offer[236]=99;offer[237]=130;offer[238]=83;offer[239]=99;int p=240;
             Add(offer,ref p,53,new[]{msg});Add(offer,ref p,54,serverIp.GetAddressBytes());
             Add(offer,ref p,51,new byte[]{0,1,0x51,0x80});Add(offer,ref p,1,mask.GetAddressBytes());
+            Add(offer,ref p,58,new byte[]{0,0,0,0xA8});Add(offer,ref p,59,new byte[]{0,0,1,0x2C});
             Add(offer,ref p,66,Encoding.ASCII.GetBytes(serverIp.ToString()));
             Add(offer,ref p,67,Encoding.ASCII.GetBytes(boot));offer[p]=255;
             try
