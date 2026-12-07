@@ -57,17 +57,17 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path EasyPXE-0.10-x64/BootFiles,EasyPXE-0.10-x64/Resources | Out-Null
-          Copy-Item publish/EasyPXE.exe EasyPXE-0.10-x64/EasyPXE.exe
-          Copy-Item BootFiles/* EasyPXE-0.10-x64/BootFiles/
-          Copy-Item src/EasyPXE/Resources/js_choiPD_icon.png EasyPXE-0.10-x64/Resources/
-          if (!(Test-Path EasyPXE-0.10-x64/EasyPXE.exe)) { throw 'Application executable missing' }
-          if (!(Test-Path EasyPXE-0.10-x64/BootFiles/ipxe.efi)) { throw 'UEFI boot file missing' }
-          if (!(Test-Path EasyPXE-0.10-x64/BootFiles/undionly.kpxe)) { throw 'BIOS boot file missing' }
-          Get-ChildItem EasyPXE-0.10-x64 -Recurse -File | ForEach-Object { "{0} {1:N0} bytes" -f $_.FullName,$_.Length } | Out-File package-files.txt
+          New-Item -ItemType Directory -Force -Path EasyPXE-0.11-x64/BootFiles,EasyPXE-0.11-x64/Resources | Out-Null
+          Copy-Item publish/EasyPXE.exe EasyPXE-0.11-x64/EasyPXE.exe
+          Copy-Item BootFiles/* EasyPXE-0.11-x64/BootFiles/
+          Copy-Item src/EasyPXE/Resources/js_choiPD_icon.png EasyPXE-0.11-x64/Resources/
+          if (!(Test-Path EasyPXE-0.11-x64/EasyPXE.exe)) { throw 'Application executable missing' }
+          if (!(Test-Path EasyPXE-0.11-x64/BootFiles/ipxe.efi)) { throw 'UEFI boot file missing' }
+          if (!(Test-Path EasyPXE-0.11-x64/BootFiles/undionly.kpxe)) { throw 'BIOS boot file missing' }
+          Get-ChildItem EasyPXE-0.11-x64 -Recurse -File | ForEach-Object { "{0} {1:N0} bytes" -f $_.FullName,$_.Length } | Out-File package-files.txt
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: EasyPXE-0.10-x64
-          path: EasyPXE-0.10-x64/
+          name: EasyPXE-0.11-x64
+          path: EasyPXE-0.11-x64/
           if-no-files-found: error
