@@ -35,6 +35,8 @@ internal sealed class PxeHost : IDisposable
         Activity?.Invoke("DHCP UDP 67 시작 · 클라이언트 주소 할당 대기");
         Activity?.Invoke("TFTP UDP 69 시작 · BIOS/UEFI 부트 파일 대기");
         Activity?.Invoke("HTTP TCP 8080 시작 · 커널/initrd/ISO 제공 대기");
+        Activity?.Invoke("원본 ISO 실제 서비스 경로 · "+Path.GetFullPath(iso)+" · "+new FileInfo(iso).Length.ToString("N0")+" bytes");
+        Activity?.Invoke("TFTP/커널 캐시 경로 · "+Path.GetFullPath(root));
         if(Directory.Exists(root))
         {
             foreach(string file in Directory.GetFiles(root,"*",SearchOption.TopDirectoryOnly))
