@@ -33,7 +33,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE Boot 0.06";MinimumSize=new Size(760,590);Size=new Size(780,630);
+        Text="Easy PXE Boot 0.06";MinimumSize=new Size(780,700);Size=new Size(800,760);
         StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(244,247,251);
         Font=new Font("Malgun Gothic",9.5F);ForeColor=navy;
 
@@ -79,9 +79,9 @@ internal sealed class MainForm : Form
         transferCard.Controls.AddRange([transferText,transfer]);
 
         activityTitle.SetBounds(24,416,300,22);activityTitle.Text="실시간 활동 내역";activityTitle.Font=new Font(Font.FontFamily,10,FontStyle.Bold);
-        activity.SetBounds(24,440,ClientSize.Width-48,ClientSize.Height-464);activity.Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;
+        activity.SetBounds(24,440,ClientSize.Width-48,Math.Max(120,ClientSize.Height-488));activity.Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;
         activity.BorderStyle=BorderStyle.FixedSingle;activity.BackColor=Color.White;activity.ForeColor=navy;
-        status.SetBounds(24,606,ClientSize.Width-48,24);status.Anchor=AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;status.Text="상태: 대기 중";status.ForeColor=Color.FromArgb(91,112,143);
+        status.SetBounds(24,ClientSize.Height-32,ClientSize.Width-48,24);status.Anchor=AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;status.Text="상태: 대기 중";status.ForeColor=Color.FromArgb(91,112,143);
         Controls.AddRange([logo,heading,subtitle,help,directTab,routerTab,directPanel,routerPanel,liveCard,transferCard,activityTitle,activity,status]);
 
         pulse.Interval=420;pulse.Tick+=(_,_)=>{pulseFrame=(pulseFrame+1)%4;flowArrow.Text="서버  "+new string('─',10)+" "+new string('›',pulseFrame+1)+new string('─',4)+"  클라이언트";};
