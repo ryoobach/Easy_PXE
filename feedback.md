@@ -55,3 +55,12 @@
 - Artifact: EasyPXE-0.04-x64 (artifact ID 16041430165; ZIP size 1,024,629 bytes).
 - iPXE payload download, x64 compilation, portable ZIP assembly and artifact upload all succeeded.
 - Physical direct-LAN PXE boot, DHCP client lease, TFTP transfer and Zorin ISO handoff remain unverified; do not treat CI success as proof of a working physical boot.
+
+## 0.05 live status and APIPA clarification
+- First 0.05 UI build attempts #28, #29 and #30 failed at C# compilation because two WinForms Font constructors used a Font where a FontFamily was required.
+- Corrected both constructors in the subsequent commit.
+- The 0.05 UI now explicitly distinguishes the server's adapter address from a connected PXE client.
+- If the selected adapter has a 169.254.x.x address, the UI labels it as a link-local/APIPA address and warns that this does not prove a client has connected. It also explains that Windows assigns this address when DHCP address acquisition fails.
+- Server-ready state is amber and says client not connected / waiting for PXE request. The traffic arrow animation starts only after an actual DHCP/PXE request is received.
+- DHCP request receipt updates the client status and activity log. Transfer progress remains driven by bytes actually written.
+- Corrected build attempt #31 is queued (commit 991a8dbcdaed437b36217c5c2f2934c6b2f9dd86); compile/package validation pending.
