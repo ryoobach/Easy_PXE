@@ -15,25 +15,28 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
-      - name: Prepare branded application icon
+
+      - name: Prepare small app icon and team logo
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force -Path src/EasyPXE/Resources | Out-Null
-          Copy-Item js_choiPD_icon.png src/EasyPXE/Resources/js_choiPD_icon.png
           Add-Type -AssemblyName System.Drawing
-          $source = [System.Drawing.Image]::FromFile((Resolve-Path 'js_choiPD_icon.png'))
-          $bitmap = [System.Drawing.Bitmap]::new(256, 256)
-          $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
-          $graphics.Clear([System.Drawing.Color]::Transparent)
-          $side = [Math]::Min($source.Width, $source.Height)
-          $left = [int](($source.Width - $side) / 2)
-          $top = [int](($source.Height - $side) / 2)
-          $graphics.DrawImage($source, [System.Drawing.Rectangle]::new(0,0,256,256), $left, $top, $side, $side, [System.Drawing.GraphicsUnit]::Pixel)
-          $memory = [IO.MemoryStream]::new()
-          $bitmap.Save($memory, [System.Drawing.Imaging.ImageFormat]::Png)
-          $png = $memory.ToArray()
-          $memory.Dispose(); $graphics.Dispose(); $bitmap.Dispose(); $source.Dispose()
+
+          # The app icon and the team logo have separate roles.
+          $appIcon = [System.Drawing.Image]::FromFile((Resolve-Path 'easy boot icon.png'))
+          $appBitmap = [System.Drawing.Bitmap]::new(256, 256)
+          $g = [System.Drawing.Graphics]::FromImage($appBitmap)
+          $g.Clear([System.Drawing.Color]::Transparent)
+          $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+          $side = [Math]::Min($appIcon.Width, $appIcon.Height)
+          $left = [int](($appIcon.Width - $side) / 2)
+          $top = [int](($appIcon.Height - $side) / 2)
+          $g.DrawImage($appIcon, [System.Drawing.Rectangle]::new(0,0,256,256), $left, $top, $side, $side, [System.Drawing.GraphicsUnit]::Pixel)
+          $ms = [IO.MemoryStream]::new()
+          $appBitmap.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
+          $png = $ms.ToArray()
+          $ms.Dispose(); $g.Dispose(); $appBitmap.Dispose(); $appIcon.Dispose()
           $stream = [IO.File]::Create((Join-Path (Resolve-Path 'src/EasyPXE/Resources').Path 'EasyPXE.ico'))
           $writer = [IO.BinaryWriter]::new($stream)
           $writer.Write([UInt16]0); $writer.Write([UInt16]1); $writer.Write([UInt16]1)
@@ -42,6 +45,19 @@ jobs:
           $writer.Write([UInt32]$png.Length); $writer.Write([UInt32]22)
           $writer.Write($png)
           $writer.Dispose()
+
+          # Keep the team identity in the window, but ship only a small 256px copy.
+          $brand = [System.Drawing.Image]::FromFile((Resolve-Path 'js_choiPD_icon.png'))
+          $brandBitmap = [System.Drawing.Bitmap]::new(256, 256)
+          $bg = [System.Drawing.Graphics]::FromImage($brandBitmap)
+          $bg.Clear([System.Drawing.Color]::Transparent)
+          $bg.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+          $scale = [Math]::Min(256.0 / $brand.Width, 256.0 / $brand.Height)
+          $w = [int]($brand.Width * $scale); $h = [int]($brand.Height * $scale)
+          $bg.DrawImage($brand, [System.Drawing.Rectangle]::new([int]((256-$w)/2),[int]((256-$h)/2),$w,$h))
+          $brandBitmap.Save('src/EasyPXE/Resources/js_choiPD_icon.png', [System.Drawing.Imaging.ImageFormat]::Png)
+          $bg.Dispose(); $brandBitmap.Dispose(); $brand.Dispose()
+
       - name: Download Tiny PXE engine
         shell: pwsh
         run: |
@@ -51,28 +67,31 @@ jobs:
           Expand-Archive -Path "$env:RUNNER_TEMP\pxesrv.zip" -DestinationPath "$env:RUNNER_TEMP\pxesrv" -Force
           $exe = Get-ChildItem "$env:RUNNER_TEMP\pxesrv" -Filter pxesrv.exe -Recurse | Select-Object -First 1
           if (-not $exe) { throw 'pxesrv.exe not found in upstream archive' }
+          # Preserve the complete engine payload; do not remove unknown runtime/config files.
           Copy-Item "$($exe.Directory.FullName)\*" Server -Recurse -Force
-          if (-not (Test-Path 'Server\pxesrv.exe')) { throw 'Engine copy validation failed' }
-          Get-ChildItem Server -Recurse | Select-Object FullName,Length | Out-File engine-files.txt
-      - name: Build and publish x64
-        run: dotnet publish src/EasyPXE/EasyPXE.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
-      - name: Assemble portable package
+          if (-not (Test-Path 'Server\pxesrv.exe')) { throw 'PXE engine copy validation failed' }
+
+      - name: Build small framework-dependent x64 launcher
+        run: dotnet publish src/EasyPXE/EasyPXE.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -p:DebugSymbols=false -o publish
+
+      - name: Assemble minimal portable package
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path EasyPXE-0.02-x64\Server, EasyPXE-0.02-x64\Resources | Out-Null
-          Copy-Item publish\EasyPXE.exe EasyPXE-0.02-x64\EasyPXE.exe
-          Copy-Item Server\* EasyPXE-0.02-x64\Server -Recurse -Force
-          Copy-Item src/EasyPXE/Resources/js_choiPD_icon.png EasyPXE-0.02-x64\Resources\js_choiPD_icon.png
-          Copy-Item README.md EasyPXE-0.02-x64\Resources\README.txt
-          Copy-Item engine-files.txt EasyPXE-0.02-x64\Resources\engine-files.txt
-          Compress-Archive -Path EasyPXE-0.02-x64\* -DestinationPath EasyPXE-0.02-x64.zip -Force
-          if (-not (Test-Path EasyPXE-0.02-x64\EasyPXE.exe)) { throw 'Launcher missing' }
-          if (-not (Test-Path EasyPXE-0.02-x64\Server\pxesrv.exe)) { throw 'PXE engine missing' }
-          if (-not (Test-Path EasyPXE-0.02-x64\Resources\js_choiPD_icon.png)) { throw 'Brand icon missing' }
+          New-Item -ItemType Directory -Force -Path EasyPXE-0.03-x64\Server, EasyPXE-0.03-x64\Resources | Out-Null
+          Copy-Item publish\EasyPXE.exe EasyPXE-0.03-x64\EasyPXE.exe
+          Copy-Item Server\* EasyPXE-0.03-x64\Server -Recurse -Force
+          Copy-Item src/EasyPXE/Resources/js_choiPD_icon.png EasyPXE-0.03-x64\Resources\js_choiPD_icon.png
+          if (-not (Test-Path EasyPXE-0.03-x64\EasyPXE.exe)) { throw 'Launcher missing' }
+          if (-not (Test-Path EasyPXE-0.03-x64\Server\pxesrv.exe)) { throw 'PXE engine missing' }
+          if (-not (Test-Path EasyPXE-0.03-x64\Resources\js_choiPD_icon.png)) { throw 'Team logo missing' }
+          Get-ChildItem EasyPXE-0.03-x64 -Recurse -File | ForEach-Object { "{0} {1:N0} bytes" -f $_.FullName, $_.Length } | Out-File package-files.txt
+          Compress-Archive -Path EasyPXE-0.03-x64\* -DestinationPath EasyPXE-0.03-x64.zip -Force
+          Get-Item EasyPXE-0.03-x64.zip | Select-Object Name,Length | Format-Table
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: EasyPXE-0.02-x64
-          path: EasyPXE-0.02-x64.zip
+          name: EasyPXE-0.03-x64
+          path: EasyPXE-0.03-x64.zip
           if-no-files-found: error
