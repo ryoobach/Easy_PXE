@@ -33,7 +33,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE Boot 0.07";MinimumSize=new Size(780,700);Size=new Size(800,760);
+        Text="Easy PXE Boot 0.08";MinimumSize=new Size(780,700);Size=new Size(800,760);
         StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(244,247,251);
         Font=new Font("Malgun Gothic",9.5F);ForeColor=navy;
         LoadSavedImagePath();
@@ -43,9 +43,7 @@ internal sealed class MainForm : Form
         if(File.Exists(logoPath)){using var src=Image.FromFile(logoPath);logo.Image=new Bitmap(src);}
         var heading=new Label{Text="Easy PXE Boot",AutoSize=true,Font=new Font("Malgun Gothic",19,FontStyle.Bold),Location=new Point(84,25),ForeColor=navy};
         var subtitle=new Label{Text="네트워크 부팅 서버",AutoSize=true,Location=new Point(86,54),ForeColor=Color.FromArgb(105,122,145)};
-        var help=MakeButton("?",40,40,0,0,navy,Color.White);help.Anchor=AnchorStyles.Top|AnchorStyles.Right;help.Location=new Point(ClientSize.Width-56,20);
-        help.Click+=(_,_)=>MessageBox.Show("연결을 누르면 이 PC에서 PXE 서버가 실행됩니다. 아래 상태 영역에서 서버 대기, 클라이언트 요청, 부트 파일 및 ISO 전송 진행을 확인할 수 있습니다. 실제 부팅 여부는 클라이언트 PC 화면에서 확인해야 합니다.","Easy PXE 도움말",MessageBoxButtons.OK,MessageBoxIcon.Information);
-        var about=MakeButton("ⓘ",40,40,0,0,navy,Color.White);about.Anchor=AnchorStyles.Top|AnchorStyles.Right;about.Location=new Point(ClientSize.Width-104,20);
+        var about=new Label{Text="ⓘ",Size=new Size(28,28),Location=new Point(ClientSize.Width-48,24),Anchor=AnchorStyles.Top|AnchorStyles.Right,BackColor=Color.Transparent,ForeColor=navy,Font=new Font("Malgun Gothic",18,FontStyle.Bold),TextAlign=ContentAlignment.MiddleCenter,Cursor=Cursors.Hand};
         about.Click+=(_,_)=>ShowAbout();
 
         var directTab=MakeButton("↔  다이렉트 연결",340,52,24,82,Color.White,navy);directTab.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
@@ -85,7 +83,7 @@ internal sealed class MainForm : Form
         activity.SetBounds(24,440,ClientSize.Width-48,Math.Max(120,ClientSize.Height-488));activity.Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;
         activity.BorderStyle=BorderStyle.FixedSingle;activity.BackColor=Color.White;activity.ForeColor=navy;activity.HorizontalScrollbar=true;
         status.SetBounds(24,ClientSize.Height-32,ClientSize.Width-48,24);status.Anchor=AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;status.Text="상태: 대기 중";status.ForeColor=Color.FromArgb(91,112,143);
-        Controls.AddRange([logo,heading,subtitle,about,help,directTab,routerTab,directPanel,routerPanel,liveCard,transferCard,activityTitle,activity,status]);
+        Controls.AddRange([logo,heading,subtitle,about,directTab,routerTab,directPanel,routerPanel,liveCard,transferCard,activityTitle,activity,status]);
 
         pulse.Interval=420;pulse.Tick+=(_,_)=>{pulseFrame=(pulseFrame+1)%4;flowArrow.Text="서버  "+new string('─',10)+" "+new string('›',pulseFrame+1)+new string('─',4)+"  클라이언트";};
         FormClosing+=(_,_)=>StopServer();SelectMode(false,directTab,routerTab);
@@ -110,7 +108,7 @@ internal sealed class MainForm : Form
         var appIcon=new PictureBox{Location=new Point(28,24),Size=new Size(72,72),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
         if(Icon is not null)appIcon.Image=Icon.ToBitmap();
         var appName=new Label{Text="Easy PXE",Location=new Point(120,28),Size=new Size(270,34),Font=new Font("Malgun Gothic",19,FontStyle.Bold),ForeColor=navy};
-        var version=new Label{Text="버전  0.07",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
+        var version=new Label{Text="버전  0.08",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
         var date=new Label{Text="개발일  2026년 12월 7일",Location=new Point(122,94),Size=new Size(270,22),ForeColor=Color.FromArgb(91,112,143)};
         var line=new Panel{Location=new Point(28,124),Size=new Size(374,1),BackColor=Color.FromArgb(220,230,243)};
         var teamLogo=new PictureBox{Location=new Point(32,148),Size=new Size(104,104),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
@@ -125,7 +123,7 @@ internal sealed class MainForm : Form
         dialog.ShowDialog(this);
     }
 
-    private static string ImageSettingPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"RyooJaesang","EasyPXE","selected-image.txt");
+    private static string ImageSettingPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"EasyPXE","selected-image.txt");
     private void LoadSavedImagePath()
     {
         try
@@ -217,7 +215,7 @@ internal sealed class MainForm : Form
             }
             ShowStage("3/6 · 원본 ISO 직접 읽기 및 부팅 파일 준비 중","선택한 위치의 ISO를 열고 별도 부팅 캐시에 필요한 파일을 준비합니다.",true);Application.DoEvents();
             var packagedRoot=Path.Combine(AppContext.BaseDirectory,"BootFiles");
-            var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"RyooJaesang","EasyPXE","BootFiles");
+            var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"EasyPXE","BootFiles");
             Directory.CreateDirectory(root);
             foreach(var name in new[]{"ipxe.efi","undionly.kpxe"})
             {
