@@ -38,7 +38,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE Boot 0.09";MinimumSize=new Size(780,700);Size=new Size(800,760);
+        Text="Easy PXE Boot 0.10";MinimumSize=new Size(780,700);Size=new Size(800,760);
         StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(244,247,251);
         Font=new Font("Malgun Gothic",9.5F);ForeColor=navy;
         LoadSavedImagePath();
@@ -114,7 +114,7 @@ internal sealed class MainForm : Form
         var appIcon=new PictureBox{Location=new Point(28,24),Size=new Size(72,72),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
         if(Icon is not null)appIcon.Image=Icon.ToBitmap();
         var appName=new Label{Text="Easy PXE",Location=new Point(120,28),Size=new Size(270,34),Font=new Font("Malgun Gothic",19,FontStyle.Bold),ForeColor=navy};
-        var version=new Label{Text="버전  0.09",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
+        var version=new Label{Text="버전  0.10",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
         var date=new Label{Text="개발일  2026년 12월 7일",Location=new Point(122,94),Size=new Size(270,22),ForeColor=Color.FromArgb(91,112,143)};
         var line=new Panel{Location=new Point(28,124),Size=new Size(374,1),BackColor=Color.FromArgb(220,230,243)};
         var teamLogo=new PictureBox{Location=new Point(32,148),Size=new Size(104,104),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
@@ -279,8 +279,8 @@ internal sealed class MainForm : Form
             else if(message.Contains("TFTP 전송 시작"))
             {
                 transfer.Style=ProgressBarStyle.Marquee;transfer.MarqueeAnimationSpeed=24;
-                transferText.Text="현재 작업: BIOS/UEFI 부트 파일 다운로드 중 · "+message;
-                serverState.Text="부트 파일 다운로드 중";
+                transferText.Text="현재 작업: BIOS/UEFI 부트 파일 전송 중 · "+message;
+                serverState.Text="부트 파일 전송 중";
             }
             else if(message.Contains("iPXE 스크립트 요청"))
             {
@@ -291,8 +291,8 @@ internal sealed class MainForm : Form
             else if(message.Contains("ISO 전송 시작"))
             {
                 transfer.Style=ProgressBarStyle.Marquee;transfer.MarqueeAnimationSpeed=24;
-                transferText.Text="현재 작업: 운영체제 ISO 다운로드 준비 · 실제 전송량을 측정하고 있습니다.";
-                serverState.Text="운영체제 ISO 다운로드 중";
+                transferText.Text="현재 작업: 운영체제 ISO 전송 준비 · 실제 전송량을 측정하고 있습니다.";
+                serverState.Text="운영체제 ISO 전송 중";
             }
             else if(message.Contains("전송 완료"))
             {
@@ -300,7 +300,7 @@ internal sealed class MainForm : Form
                 transferText.Text="현재 작업: "+message;
                 serverState.Text="파일 전송 완료 · 다음 부팅 단계 대기";
             }
-            else if(message.Contains("오류")||message.Contains("파일 없음"))
+            else if(message.Contains("오류")||message.Contains("실패")||message.Contains("연결 종료")||message.Contains("파일 없음"))
             {
                 transfer.Style=ProgressBarStyle.Blocks;transfer.MarqueeAnimationSpeed=0;
                 transferText.Text="현재 작업: 오류 발생 · "+message;
@@ -312,7 +312,7 @@ internal sealed class MainForm : Form
     private void OnTransferProgress(long sent,long total)
     {
         if(IsDisposed||!IsHandleCreated)return;
-        BeginInvoke(new Action(()=>{int pct=total<=0?0:(int)Math.Clamp(sent*100/total,0,100);transfer.Style=ProgressBarStyle.Blocks;transfer.MarqueeAnimationSpeed=0;transfer.Value=pct;transferText.Text=$"현재 작업: 실제 파일 다운로드 중 · {sent:N0} / {total:N0} bytes · {pct}%";serverState.Text="클라이언트로 데이터 다운로드 중 · "+pct+"%";status.Text="상태: 실제 전송 데이터량을 측정 중";}));
+        BeginInvoke(new Action(()=>{int pct=total<=0?0:(int)Math.Clamp(sent*100/total,0,100);transfer.Style=ProgressBarStyle.Blocks;transfer.MarqueeAnimationSpeed=0;transfer.Value=pct;transferText.Text=$"현재 작업: 클라이언트로 파일 전송 중 · {sent:N0} / {total:N0} bytes · {pct}%";serverState.Text="클라이언트로 데이터 전송 중 · "+pct+"%";status.Text="상태: 실제 전송 데이터량을 측정 중";}));
     }
     private void AddActivity(string message)
     {
@@ -373,7 +373,7 @@ internal sealed class MainForm : Form
             var lines=new System.Collections.Generic.List<string>
             {
                 "Easy PXE diagnostic log",
-                "App version: 0.09",
+                "App version: 0.10",
                 "Captured UTC: "+DateTime.UtcNow.ToString("O"),
                 "OS: "+Environment.OSVersion,
                 "Runtime: "+Environment.Version,
