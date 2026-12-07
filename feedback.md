@@ -204,3 +204,11 @@
 - Updated server UI wording from client download perspective to server-side "클라이언트로 파일 전송 중".
 - Corrected artifact packaging: upload the prepared EasyPXE-0.10-x64/ directory directly as the GitHub Actions artifact instead of placing a ZIP inside the artifact ZIP. The downloaded artifact now contains the executable and support folders directly, avoiding the same-name double extraction.
 - Source and packaging changes committed for version 0.10. CI build and artifact inspection pending. Physical ISO transfer and successful Zorin desktop boot remain unverified until the user retests.
+
+
+## 0.11 Zorin Casper URL handoff and direct-interface HTTP delivery
+- Latest 0.10 physical-test log (logs/EasyPXE_20261207_114446_243_86545f77.txt) confirms the BIOS client receives DHCP, chainloads iPXE, and downloads the kernel and initrd completely, but the ISO HTTP transfer is terminated by the client at 981,467,136 / 3,909,091,328 bytes (25%). The server records HttpListenerException: "지정된 네트워크 이름을 더 이상 사용할 수 없습니다."
+- Updated the iPXE kernel command line to use the current Casper spelling `iso-url=` for the live ISO, retaining `ip=dhcp` and enabling `debug=1` to expose more initramfs diagnostics. Removed the redundant explicit `netboot=url`; Casper enables URL netboot from the ISO URL parameter.
+- Bound the HTTP listener to the selected direct-link server IP rather than all local interfaces, so Wi-Fi/internet can remain connected while PXE HTTP traffic is served only on the USB Ethernet adapter address.
+- Disabled HTTP keep-alive for file responses and reduced the server write buffer to 256 KiB to avoid large burst writes and simplify client-side transfer behavior.
+- Version advanced to 0.11 for this corrective build. CI compile/package verification pending. Physical Zorin boot is still unverified and must be retested.
