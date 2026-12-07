@@ -123,3 +123,13 @@
 - Added a UEFI x64 fallback mapping from firmware's standard BOOTX64.EFI request to the packaged ipxe.efi payload; other unknown names still receive a proper TFTP file-not-found response.
 - Source commits: 08f76192a4b9e250a51935e2f01eb7a856c2948b and 12fb16f64c7ac2b9f8b4ca0a61e15c0729d3fe78.
 - Build and physical PXE/TFTP verification: pending. Version remains 0.06 until build and baseline validation succeed.
+
+
+## 0.07 selected ISO path and source-file handling
+- User identified that the boot image is stored outside the application directory (example: D:\Recovery\Windows Backup) and that the visible missing-file behavior made it appear the app searched only beside its executable.
+- Preserve the complete absolute path selected in the file picker and remember it under %LocalAppData%\RyooJaesang\EasyPXE\selected-image.txt.
+- On server start, open and validate the selected ISO at its actual source location; report the full source path and exact byte size in the activity log.
+- Keep the original ISO at its selected location. Do not copy it into the executable folder. Pass the same absolute path to ISO extraction and the HTTP ISO endpoint.
+- Move generated kernel/initrd and copied BIOS/UEFI iPXE payloads into a writable per-user LocalAppData boot cache, rather than writing extracted files beside the executable.
+- Log both the original ISO path and the separate boot-cache path so the user can distinguish source image from served boot files.
+- CI compile/package verification pending. Physical PXE boot remains unverified; XP/98 ISO boot methods are not implemented by the Zorin Casper path.
