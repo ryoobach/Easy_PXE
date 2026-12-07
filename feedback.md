@@ -163,3 +163,14 @@
 - Moved the developer credit slightly upward to keep the layout balanced.
 - Source commit: e2b102e8fd621c157609a802753f53e40c2616f0.
 - A fresh CI build is required because the earlier 0.08 run began before this final wording change.
+
+
+## 0.08 one-click GitHub diagnostic log upload
+- Added a single **GitHub 로그 전송** button beside the real-time activity heading.
+- Each upload creates a uniquely timestamped file under the repository's `logs/` directory; filenames include UTC date/time and a short random suffix to prevent collisions.
+- Captures app/environment details, current status, selected ISO filename (not its full local path), and the latest activity entries.
+- Saves a local copy first under `%LOCALAPPDATA%\\EasyPXE\\Logs`; failed/cancelled uploads do not delete the local copy.
+- First use requires a fine-grained GitHub Personal Access Token restricted to `ryoobach/Easy_PXE` with **Contents: Read and write**. The token is stored encrypted for the current Windows account using DPAPI and is never written into diagnostic logs.
+- Added the Windows DPAPI package dependency for protected token storage.
+- Source commit: 920512e993803c339b756f231bcbff4aa82a367e; project dependency commit: dd67c4ac2eb1c1d37d6382cc54173d3648c4b11f.
+- Build and upload validation pending. Version remains 0.08 until successful build. Physical PXE boot remains unverified.
