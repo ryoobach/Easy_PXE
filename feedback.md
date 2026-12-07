@@ -113,3 +113,13 @@
 - If a requested file is genuinely absent, the server now sends a TFTP ERROR code 1 response rather than silently ignoring the request.
 - Follow-up commits: 63629a6 (lookup/error response), 433c744 (TFTP error packet construction correction).
 - Current follow-up build is not yet confirmed. Re-test only with an artifact built from the latest main commit; do not reuse run #54 artifact as it predates this follow-up.
+
+
+## 0.06 larger activity window and TFTP diagnostics
+- Increased the default window size to 800x760 and minimum size to 780x700 so the live activity list has substantially more vertical room.
+- Corrected the activity/status layout to position the status line relative to the client-area height and let the activity list expand with the window.
+- Added startup inventory entries for files available in the TFTP boot root and Casper directory, including exact sizes.
+- Added a TFTP RRQ log with the exact requested filename, transfer mode, and request options before file resolution.
+- Added a UEFI x64 fallback mapping from firmware's standard BOOTX64.EFI request to the packaged ipxe.efi payload; other unknown names still receive a proper TFTP file-not-found response.
+- Source commits: 08f76192a4b9e250a51935e2f01eb7a856c2948b and 12fb16f64c7ac2b9f8b4ca0a61e15c0729d3fe78.
+- Build and physical PXE/TFTP verification: pending. Version remains 0.06 until build and baseline validation succeed.
