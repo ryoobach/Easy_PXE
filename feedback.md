@@ -95,3 +95,12 @@
 - Moved the activity section upward and expanded its list to fill the newly available vertical space, retaining the bottom status line.
 - Source change: `src/EasyPXE/Program.cs`, commit `0b9005e648c7b9ab9cc75f92f5321155387f4db0`.
 - Previous DHCP compatibility source build #51 completed successfully (run 47782574821). The compact-layout source commit is queued for its own CI validation; no physical PXE boot claim is made.
+
+
+## TFTP file-size-zero / repeated-request diagnosis
+- User's physical PXE test reached TFTP after DHCP assigned a client address, but reported TFTP flashing/repeating, file size 0, and buffer size 540762; PXE then exited.
+- Source review found the TFTP server ignored RRQ transfer options and did not return an OACK with the actual file size for the `tsize` option. It also ignored requested block size and timeout options.
+- Updated `src/EasyPXE/PxeHost.cs` to parse RRQ filename/mode/options, validate octet mode, return OACK with the real file length for `tsize`, negotiate `blksize` (up to 1468 bytes) and timeout, wait for ACK block 0, then transfer DATA blocks and verify ACKs.
+- Added activity entries with the requested filename, actual file size, negotiated block size, retries, bytes sent and completion/error state.
+- Source commit: 1b09162e5e10c879ef5b24e656b40e59a6e2508c.
+- Build and physical PXE verification: pending. Do not claim the TFTP fix or Zorin boot is successful until a new artifact is built and tested on the target PC.
