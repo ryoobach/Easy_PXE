@@ -185,3 +185,12 @@
 - 토큰은 업로드 성공 후에만 DPAPI로 저장하도록 변경. 실패 시 로컬 로그는 계속 보존.
 - Source commit: 5301e35f78a3b2eef039bb33611c7e630c1b981e.
 - CI 빌드 및 실제 GitHub 로그 업로드 검증 대기. 업로드 성공 확인 전까지 기능 완료로 표시하지 않음.
+
+
+## 0.09 BIOS TFTP filename normalization
+- Latest uploaded physical-test log confirms DHCP DISCOVER/OFFER and REQUEST/ACK succeed and assigns client 192.168.77.100.
+- The selected Zorin ISO is read from its original D: path; Casper kernel (16,734,280 bytes) and initrd (86,228,157 bytes) are extracted successfully.
+- The BIOS PXE ROM requests `undionly.kpxe?`; the trailing question mark was treated as part of the filename, causing TFTP file-not-found despite the boot payload being present in the cache.
+- Normalize TFTP RRQ names by removing URI query/fragment suffixes and URL-decoding before resolving the local file. Log both raw request and normalized filename.
+- CI build #84 for the preceding 0.08 authentication/log-uploader fix succeeded; artifact EasyPXE-0.08-x64 was produced. User's latest upload is confirmed in logs/.
+- Version advanced to 0.09 only after successful 0.08 build; this TFTP fix is queued for its own CI build. Physical PXE boot remains unverified until the user retests with the 0.09 package.
