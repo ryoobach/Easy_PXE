@@ -226,3 +226,14 @@
 - HTTP 응답 스트림의 전송 단위를 256 KiB에서 64 KiB로 낮추고 각 청크 기록 후 FlushAsync를 수행해 대용량 파일 전송 시 버퍼링을 줄이고 전송 흐름을 더 자주 네트워크 스택에 전달하도록 변경.
 - 앱 창 제목, Assembly/File/Informational 버전, 진단 로그 버전 및 Actions artifact 이름을 모두 0.13으로 통일.
 - CI 성공 여부 확인 전까지 0.13 성공 빌드로 간주하지 않음. 물리 PXE 재시험은 새 artifact로 별도 확인 필요.
+
+
+## 1.01 새 버전 체계 및 pxesrv 기반 재출발
+- 사용자 결정에 따라 기존 0.xx 버전 흐름을 종료하고 새 버전 체계를 1.01부터 시작한다.
+- 새 기준 버전 1.01을 프로젝트/파일/정보창/배포 폴더 및 GitHub Actions artifact 이름에 반영했다.
+- 작업 브랜치: `pxesrv-windows-port`.
+- 기반 엔진 후보: `DongJeremy/pxesrv` (MIT).
+- 목표: 공개 pxesrv 소스를 기반으로 Easy_PXE 화면을 유지·교체하고, 외부 서버 프로세스 없이 단일 EasyPXE 앱으로 제공한다.
+- Windows x64 호환성 검사는 별도 GitHub Actions에서 진행한다.
+- 1.01은 새 개발 기준 버전이며, 성공적인 빌드 및 기본 검증 전까지 정식 성공 빌드로 간주하지 않는다.
+- 실제 DHCP/TFTP/HTTP, 대용량 ISO 전송, BIOS/UEFI 네트워크 부팅은 별도 실장비 검증이 필요하다.
