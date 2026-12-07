@@ -29,6 +29,7 @@ internal sealed class MainForm : Form
     private int pulseFrame;
     private bool routerSelected;
     private string? adapterToRestore;
+    private bool firewallRulesInstalled;
 
     public MainForm()
     {
@@ -135,17 +136,19 @@ internal sealed class MainForm : Form
             var bootScript="#!ipxe\necho Easy PXE - Zorin OS network boot\ndhcp\necho Loading Zorin kernel...\nkernel http://"+serverAddress+":8080/casper/vmlinuz ip=dhcp boot=casper netboot=url url=http://"+serverAddress+":8080/boot.iso ---\necho Loading Zorin initrd...\ninitrd http://"+serverAddress+":8080/casper/initrd\necho Starting Zorin OS...\nboot\n";
             File.WriteAllText(Path.Combine(root,"boot.ipxe"),bootScript,new System.Text.UTF8Encoding(false));
             AddActivity("iPXE 부팅 스크립트 준비 완료 · TFTP boot.ipxe");
-            ShowStage("4/5 · PXE 서버 시작 중","DHCP, TFTP, HTTP 서비스를 열고 부트 경로를 준비합니다.",true);Application.DoEvents();
+            ShowStage("4/5 · Windows 방화벽 규칙 설정 중","PXE 클라이언트가 DHCP, TFTP, HTTP 포트에 접근할 수 있도록 허용합니다.",true);Application.DoEvents();
+            InstallFirewallRules();
+            ShowStage("5/6 · PXE 서버 시작 중","DHCP, TFTP, HTTP 서비스를 열고 부트 경로를 준비합니다.",true);Application.DoEvents();
             host=new PxeHost(root,imagePath.Text,serverAddress,subnetMask);
             host.Activity+=OnHostActivity;host.TransferProgress+=OnTransferProgress;host.Start();
             networkId.Text="다이렉트 서버 IP\r\n"+serverAddress;networkId.BackColor=Color.FromArgb(225,246,235);
             transfer.Style=ProgressBarStyle.Blocks;transfer.MarqueeAnimationSpeed=0;transfer.Value=0;
-            serverState.Text="5/5 · PXE 서버 실행 완료 · 클라이언트 요청 대기";serverState.ForeColor=Color.FromArgb(174,112,20);stateDot.BackColor=Color.FromArgb(232,166,48);
+            serverState.Text="6/6 · PXE 서버 실행 완료 · 클라이언트 요청 대기";serverState.ForeColor=Color.FromArgb(174,112,20);stateDot.BackColor=Color.FromArgb(232,166,48);
             status.Text="상태: PXE 서버 실행 · 클라이언트 요청 대기 · "+nic.Name;connect.Enabled=false;connect.Text="실행 중";
             flowArrow.ForeColor=Color.FromArgb(150,160,175);flowArrow.Text="서버  ───────────────  클라이언트 (요청 대기)";transferText.Text="전송 대기 · 현재 클라이언트 접속/요청이 확인되지 않았습니다.";
             AddActivity("서버 프로세스 시작 · "+nic.Name+" / 서버 IP "+addr.Address);AddActivity("DHCP 요청 수신 전 · 클라이언트 PXE 부팅 대기");transferText.Text="현재 작업: 클라이언트가 네트워크 부팅을 시작하기를 기다리는 중입니다. 다운로드는 아직 시작되지 않았습니다.";
         }
-        catch(Exception ex){host?.Dispose();host=null;RestoreAdapter();serverState.Text="서버 시작 실패";serverState.ForeColor=Color.Firebrick;stateDot.BackColor=Color.Firebrick;status.Text="상태: 서버 시작 실패";AddActivity("시작 실패 · "+ex.Message);MessageBox.Show(ex.Message,"PXE 서버 시작 실패",MessageBoxButtons.OK,MessageBoxIcon.Error);}
+        catch(Exception ex){host?.Dispose();host=null;RemoveFirewallRules();RestoreAdapter();serverState.Text="서버 시작 실패";serverState.ForeColor=Color.Firebrick;stateDot.BackColor=Color.Firebrick;status.Text="상태: 서버 시작 실패";AddActivity("시작 실패 · "+ex.Message);MessageBox.Show(ex.Message,"PXE 서버 시작 실패",MessageBoxButtons.OK,MessageBoxIcon.Error);}
     }
 
     private void ShowStage(string title,string detail,bool busy)
@@ -217,6 +220,21 @@ internal sealed class MainForm : Form
         while(activity.Items.Count>100)activity.Items.RemoveAt(activity.Items.Count-1);
     }
 
+    private void InstallFirewallRules()
+    {
+        RemoveFirewallRules();
+        RunNetsh("advfirewall firewall add rule name=EasyPXE-Direct-UDP dir=in action=allow protocol=UDP localport=67,69 profile=any");
+        RunNetsh("advfirewall firewall add rule name=EasyPXE-Direct-HTTP dir=in action=allow protocol=TCP localport=8080 profile=any");
+        firewallRulesInstalled=true;AddActivity("Windows 방화벽 허용 규칙 적용 · UDP 67/69, TCP 8080");
+    }
+    private void RemoveFirewallRules()
+    {
+        if(!firewallRulesInstalled)return;
+        try{RunNetsh("advfirewall firewall delete rule name=EasyPXE-Direct-UDP");RunNetsh("advfirewall firewall delete rule name=EasyPXE-Direct-HTTP");AddActivity("Windows 방화벽 임시 허용 규칙 제거");}
+        catch(Exception ex){AddActivity("주의 · 방화벽 규칙 정리 실패 · "+ex.Message);}
+        firewallRulesInstalled=false;
+    }
+
     private static string Quote(string value)=>"\""+value.Replace("\"","\\\"")+"\"";
     private static void RunNetsh(string arguments)
     {
@@ -234,7 +252,7 @@ internal sealed class MainForm : Form
 
     private void StopServer()
     {
-        pulse.Stop();host?.Dispose();host=null;RestoreAdapter();
+        pulse.Stop();host?.Dispose();host=null;RemoveFirewallRules();RestoreAdapter();
         if(IsDisposed)return;
         networkId.Text="네트워크 ID\r\n연결 전";networkId.BackColor=pale;serverState.Text="서버 대기 중";serverState.ForeColor=Color.FromArgb(91,112,143);
         stateDot.BackColor=Color.DarkGray;flowArrow.ForeColor=Color.FromArgb(150,160,175);flowArrow.Text="서버  ───────────────  클라이언트";
