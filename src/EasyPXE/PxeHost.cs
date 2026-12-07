@@ -127,9 +127,20 @@ internal sealed class PxeHost : IDisposable
                 }
                 if(!mode.Equals("octet",StringComparison.OrdinalIgnoreCase))
                     throw new InvalidDataException("지원하지 않는 TFTP 전송 모드: "+mode);
-                string safeName=Path.GetFileName(name);
-                string path=Path.Combine(root,safeName);
-                if(!File.Exists(path)){Activity?.Invoke("TFTP 파일 없음 · "+name+" · 요청 PC "+r.RemoteEndPoint.Address);continue;}
+                string safeName=Path.GetFileName(name.Replace('\\','/'));
+                string path=ResolveTftpFile(name,safeName);
+                if(path is null)
+                {
+                    Activity?.Invoke("TFTP 파일 없음 · 요청="+name+" · 검색 위치="+root+" · 요청 PC "+r.RemoteEndPoint.Address);
+                    // Return a protocol-level file-not-found response instead of leaving PXE firmware waiting.
+                    var message=Encoding.ASCII.GetBytes("File not found: "+safeName);
+                    var error=new byte[message.Length+5];error[1]=5;error[3]=1;
+                    Buffer.BlockCopy(message,0,error,4,message.Length);
+                    using(error.AsSpan(error.Length-1)){}
+                    error[^1]=0;
+                    try{using var reply=new UdpClient(0);await reply.SendAsync(error,r.RemoteEndPoint,ct);}catch{}
+                    continue;
+                }
                 var info=new FileInfo(path);
                 if(name.Equals("boot.ipxe",StringComparison.OrdinalIgnoreCase))Activity?.Invoke("iPXE 스크립트 요청 · "+r.RemoteEndPoint.Address);
                 Activity?.Invoke($"TFTP 요청 수신 · {safeName} · 파일 {info.Length:N0} bytes · {r.RemoteEndPoint.Address}");
@@ -137,6 +148,32 @@ internal sealed class PxeHost : IDisposable
             }
             catch(Exception ex){Activity?.Invoke("TFTP 요청 해석 오류 · "+ex.Message);}
         }
+    }
+
+    private string? ResolveTftpFile(string requestedName,string safeName)
+    {
+        // Firmware may include a leading slash or directory prefix. Resolve only
+        // within the configured boot root, matching file names case-insensitively.
+        string[] candidates =
+        {
+            Path.Combine(root,safeName),
+            Path.Combine(root,"casper",safeName),
+            Path.Combine(AppContext.BaseDirectory,"BootFiles",safeName),
+            Path.Combine(AppContext.BaseDirectory,"BootFiles","casper",safeName)
+        };
+        foreach(string candidate in candidates)
+            if(File.Exists(candidate))return Path.GetFullPath(candidate);
+        try
+        {
+            if(Directory.Exists(root))
+            {
+                string? found=Directory.EnumerateFiles(root,safeName,SearchOption.AllDirectories)
+                    .FirstOrDefault(p=>Path.GetFileName(p).Equals(safeName,StringComparison.OrdinalIgnoreCase));
+                if(found is not null)return Path.GetFullPath(found);
+            }
+        }
+        catch(Exception ex){Activity?.Invoke("TFTP 파일 검색 오류 · "+ex.Message);}
+        return null;
     }
 
     private async Task SendTftp(string path,IPEndPoint peer,Dictionary<string,string> requested,CancellationToken ct)
