@@ -113,7 +113,7 @@ internal sealed class MainForm : Form
         if(string.IsNullOrWhiteSpace(imagePath.Text)||!File.Exists(imagePath.Text)){MessageBox.Show("먼저 부팅 ISO를 선택해 주세요.","Easy PXE",MessageBoxButtons.OK,MessageBoxIcon.Information);return;}
         try
         {
-            ShowStage("1/4 · 네트워크 어댑터 확인 중","이 PC의 유선 랜 연결과 서버 IP를 확인하고 있습니다.",true);Application.DoEvents();
+            ShowStage("1/6 · 네트워크 어댑터 확인 중","이 PC의 유선 랜 연결과 서버 IP를 확인하고 있습니다.",true);Application.DoEvents();
             var nic=NetworkInterface.GetAllNetworkInterfaces().FirstOrDefault(n=>n.NetworkInterfaceType==NetworkInterfaceType.Ethernet&&n.OperationalStatus==OperationalStatus.Up&&n.GetIPProperties().UnicastAddresses.Any(a=>a.Address.AddressFamily==System.Net.Sockets.AddressFamily.InterNetwork&&!IPAddress.IsLoopback(a.Address)));
             if(nic is null)throw new InvalidOperationException("연결된 유선 네트워크 어댑터와 IPv4 주소를 찾지 못했습니다.");
             var addr=nic.GetIPProperties().UnicastAddresses.First(a=>a.Address.AddressFamily==System.Net.Sockets.AddressFamily.InterNetwork&&!IPAddress.IsLoopback(a.Address));
@@ -123,20 +123,20 @@ internal sealed class MainForm : Form
             if(apipa)
             {
                 if(!nic.GetIPProperties().GetIPv4Properties().IsDhcpEnabled)throw new InvalidOperationException("유선 랜이 169.254.x.x 고정 주소입니다. 자동 복구 가능한 DHCP 어댑터가 아니므로 네트워크 설정을 변경하지 않았습니다.");
-                ShowStage("2/5 · 다이렉트 서버 IP 설정 중","클라이언트 통신용 192.168.77.1 주소를 유선 랜에 설정합니다.",true);Application.DoEvents();
+                ShowStage("2/6 · 다이렉트 서버 IP 설정 중","클라이언트 통신용 192.168.77.1 주소를 유선 랜에 설정합니다.",true);Application.DoEvents();
                 adapterToRestore=nic.Name;
                 RunNetsh("interface ipv4 set address name="+Quote(nic.Name)+" source=static address=192.168.77.1 mask=255.255.255.0 gateway=none");
                 RunNetsh("interface ipv4 set dnsservers name="+Quote(nic.Name)+" source=dhcp");serverAddress=IPAddress.Parse("192.168.77.1");subnetMask=IPAddress.Parse("255.255.255.0");
                 System.Threading.Thread.Sleep(1200);AddActivity("다이렉트 서버 IP 설정 완료 · 192.168.77.1/24");
             }
-            ShowStage("3/5 · ISO 부팅 파일 분석 중","선택한 ISO에서 Zorin Casper 커널과 initrd를 추출합니다.",true);Application.DoEvents();
+            ShowStage("3/6 · ISO 부팅 파일 분석 중","선택한 ISO에서 Zorin Casper 커널과 initrd를 추출합니다.",true);Application.DoEvents();
             var root=Path.Combine(AppContext.BaseDirectory,"BootFiles");
             foreach(var name in new[]{"ipxe.efi","undionly.kpxe"})if(!File.Exists(Path.Combine(root,name)))throw new FileNotFoundException("PXE 부트 파일이 없습니다: "+name);
             IsoBootFiles.Prepare(imagePath.Text,root,AddActivity);
             var bootScript="#!ipxe\necho Easy PXE - Zorin OS network boot\ndhcp\necho Loading Zorin kernel...\nkernel http://"+serverAddress+":8080/casper/vmlinuz ip=dhcp boot=casper netboot=url url=http://"+serverAddress+":8080/boot.iso ---\necho Loading Zorin initrd...\ninitrd http://"+serverAddress+":8080/casper/initrd\necho Starting Zorin OS...\nboot\n";
             File.WriteAllText(Path.Combine(root,"boot.ipxe"),bootScript,new System.Text.UTF8Encoding(false));
             AddActivity("iPXE 부팅 스크립트 준비 완료 · TFTP boot.ipxe");
-            ShowStage("4/5 · Windows 방화벽 규칙 설정 중","PXE 클라이언트가 DHCP, TFTP, HTTP 포트에 접근할 수 있도록 허용합니다.",true);Application.DoEvents();
+            ShowStage("4/6 · Windows 방화벽 규칙 설정 중","PXE 클라이언트가 DHCP, TFTP, HTTP 포트에 접근할 수 있도록 허용합니다.",true);Application.DoEvents();
             InstallFirewallRules();
             ShowStage("5/6 · PXE 서버 시작 중","DHCP, TFTP, HTTP 서비스를 열고 부트 경로를 준비합니다.",true);Application.DoEvents();
             host=new PxeHost(root,imagePath.Text,serverAddress,subnetMask);
@@ -146,7 +146,7 @@ internal sealed class MainForm : Form
             serverState.Text="6/6 · PXE 서버 실행 완료 · 클라이언트 요청 대기";serverState.ForeColor=Color.FromArgb(174,112,20);stateDot.BackColor=Color.FromArgb(232,166,48);
             status.Text="상태: PXE 서버 실행 · 클라이언트 요청 대기 · "+nic.Name;connect.Enabled=false;connect.Text="실행 중";
             flowArrow.ForeColor=Color.FromArgb(150,160,175);flowArrow.Text="서버  ───────────────  클라이언트 (요청 대기)";transferText.Text="전송 대기 · 현재 클라이언트 접속/요청이 확인되지 않았습니다.";
-            AddActivity("서버 프로세스 시작 · "+nic.Name+" / 서버 IP "+addr.Address);AddActivity("DHCP 요청 수신 전 · 클라이언트 PXE 부팅 대기");transferText.Text="현재 작업: 클라이언트가 네트워크 부팅을 시작하기를 기다리는 중입니다. 다운로드는 아직 시작되지 않았습니다.";
+            AddActivity("서버 프로세스 시작 · "+nic.Name+" / 서버 IP "+serverAddress);AddActivity("DHCP 요청 수신 전 · 클라이언트 PXE 부팅 대기");transferText.Text="현재 작업: 클라이언트가 네트워크 부팅을 시작하기를 기다리는 중입니다. 다운로드는 아직 시작되지 않았습니다.";
         }
         catch(Exception ex){host?.Dispose();host=null;RemoveFirewallRules();RestoreAdapter();serverState.Text="서버 시작 실패";serverState.ForeColor=Color.Firebrick;stateDot.BackColor=Color.Firebrick;status.Text="상태: 서버 시작 실패";AddActivity("시작 실패 · "+ex.Message);MessageBox.Show(ex.Message,"PXE 서버 시작 실패",MessageBoxButtons.OK,MessageBoxIcon.Error);}
     }
