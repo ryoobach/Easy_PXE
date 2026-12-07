@@ -11,122 +11,146 @@ namespace EasyPXE;
 
 internal static class Program
 {
-    [STAThread]
-    private static void Main()
-    {
-        ApplicationConfiguration.Initialize();
-        Application.Run(new MainForm());
-    }
+    [STAThread] private static void Main(){ApplicationConfiguration.Initialize();Application.Run(new MainForm());}
 }
 
 internal sealed class MainForm : Form
 {
-    private readonly Color navy = Color.FromArgb(21, 39, 62);
-    private readonly Color blue = Color.FromArgb(43, 126, 235);
-    private readonly Color pale = Color.FromArgb(235, 243, 255);
-    private readonly TextBox imagePath = new();
-    private readonly Label status = new();
-    private readonly Label networkId = new();
-    private readonly Button directTab = new();
-    private readonly Button routerTab = new();
-    private readonly Panel directPanel = new();
-    private readonly Panel routerPanel = new();
+    private readonly Color navy=Color.FromArgb(21,39,62),blue=Color.FromArgb(43,126,235),pale=Color.FromArgb(235,243,255);
+    private readonly TextBox imagePath=new();
+    private readonly Label status=new(),networkId=new(),serverState=new(),activityTitle=new(),transferText=new(),flowArrow=new();
+    private readonly Button connect=new(),disconnect=new();
+    private readonly Panel directPanel=new(),routerPanel=new(),stateDot=new();
+    private readonly ListBox activity=new();
+    private readonly ProgressBar transfer=new();
+    private readonly System.Windows.Forms.Timer pulse=new();
     private PxeHost? host;
+    private int pulseFrame;
     private bool routerSelected;
 
     public MainForm()
     {
-        Text = "Easy PXE Boot 0.04";
-        MinimumSize = new Size(740, 510);
-        Size = new Size(760, 560);
-        StartPosition = FormStartPosition.CenterScreen;
-        BackColor = Color.FromArgb(244, 247, 251);
-        Font = new Font("Malgun Gothic", 9.5F);
-        ForeColor = navy;
+        Text="Easy PXE Boot 0.05";MinimumSize=new Size(760,650);Size=new Size(780,700);
+        StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(244,247,251);
+        Font=new Font("Malgun Gothic",9.5F);ForeColor=navy;
 
-        var logo = new PictureBox { Location = new Point(24, 20), Size = new Size(48, 48), SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.Transparent };
-        var logoPath = Path.Combine(AppContext.BaseDirectory, "Resources", "js_choiPD_icon.png");
-        if (File.Exists(logoPath)) { using var source = Image.FromFile(logoPath); logo.Image = new Bitmap(source); }
-        var heading = new Label { Text = "Easy PXE Boot", AutoSize = true, Font = new Font("Malgun Gothic", 19F, FontStyle.Bold), Location = new Point(84, 27), ForeColor = navy };
-        var help = MakeButton("?", 44, 44, 0, 0, navy, Color.White);
-        help.Anchor = AnchorStyles.Top | AnchorStyles.Right; help.Location = new Point(ClientSize.Width - 68, 22);
-        help.Click += (_, _) => MessageBox.Show("다이렉트 연결: 서버 PC와 클라이언트 PC를 랜 케이블로 직접 연결합니다.\\r\\n공유기 연결: 공유기에 연결된 네트워크에서 PXE 부팅합니다.", "Easy PXE 도움말", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        var logo=new PictureBox{Location=new Point(24,18),Size=new Size(48,48),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
+        var logoPath=Path.Combine(AppContext.BaseDirectory,"Resources","js_choiPD_icon.png");
+        if(File.Exists(logoPath)){using var src=Image.FromFile(logoPath);logo.Image=new Bitmap(src);}
+        var heading=new Label{Text="Easy PXE Boot",AutoSize=true,Font=new Font("Malgun Gothic",19,FontStyle.Bold),Location=new Point(84,25),ForeColor=navy};
+        var subtitle=new Label{Text="네트워크 부팅 서버",AutoSize=true,Location=new Point(86,54),ForeColor=Color.FromArgb(105,122,145)};
+        var help=MakeButton("?",44,44,0,0,navy,Color.White);help.Anchor=AnchorStyles.Top|AnchorStyles.Right;help.Location=new Point(ClientSize.Width-68,20);
+        help.Click+=(_,_)=>MessageBox.Show("연결을 누르면 이 PC에서 PXE 서버가 실행됩니다. 아래 상태 영역에서 서버 대기, 클라이언트 요청, 부트 파일 및 ISO 전송 진행을 확인할 수 있습니다. 실제 부팅 여부는 클라이언트 PC 화면에서 확인해야 합니다.","Easy PXE 도움말",MessageBoxButtons.OK,MessageBoxIcon.Information);
 
-        directTab.Text = "  ↔  다이렉트 연결"; directTab.Size = new Size(340, 58); directTab.Location = new Point(24, 88); directTab.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right; directTab.Click += (_, _) => SelectMode(false);
-        routerTab.Text = "  ▣  공유기 연결"; routerTab.Size = new Size(340, 58); routerTab.Location = new Point(376, 88); routerTab.Anchor = AnchorStyles.Top | AnchorStyles.Right; routerTab.Click += (_, _) => SelectMode(true);
+        var directTab=MakeButton("↔  다이렉트 연결",340,52,24,82,Color.White,navy);directTab.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
+        var routerTab=MakeButton("▣  공유기 연결",340,52,376,82,Color.White,navy);routerTab.Anchor=AnchorStyles.Top|AnchorStyles.Right;
+        directTab.Click+=(_,_)=>SelectMode(false,directTab,routerTab);routerTab.Click+=(_,_)=>SelectMode(true,directTab,routerTab);
 
-        directPanel.SetBounds(24, 160, ClientSize.Width - 48, 235); directPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right; directPanel.BackColor = Color.White; directPanel.BorderStyle = BorderStyle.FixedSingle;
-        networkId.SetBounds(18, 18, 150, 58); networkId.Text = "네트워크 ID\\r\\n연결 전"; networkId.TextAlign = ContentAlignment.MiddleCenter; networkId.BackColor = pale; networkId.ForeColor = navy; networkId.Font = new Font("Malgun Gothic", 10F, FontStyle.Bold);
-        var imageLabel = new Label { Text = "부팅 이미지 선택", AutoSize = true, Location = new Point(184, 15), ForeColor = navy };
-        imagePath.SetBounds(184, 38, 230, 38); imagePath.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right; imagePath.ReadOnly = true; imagePath.BorderStyle = BorderStyle.FixedSingle; imagePath.BackColor = Color.White;
-        var browse = MakeButton("찾기", 72, 38, 0, 0, Color.FromArgb(235, 240, 248), navy); browse.Location = new Point(424, 38); browse.Anchor = AnchorStyles.Top | AnchorStyles.Right; browse.Click += (_, _) => ChooseImage();
-        var connect = MakeButton("연결", 72, 38, 0, 0, blue, Color.White); connect.Location = new Point(504, 38); connect.Anchor = AnchorStyles.Top | AnchorStyles.Right; connect.Click += (_, _) => StartServer();
-        var disconnect = MakeButton("연결 해제", 88, 38, 0, 0, navy, Color.White); disconnect.Location = new Point(584, 38); disconnect.Anchor = AnchorStyles.Top | AnchorStyles.Right; disconnect.Click += (_, _) => StopServer();
-        var helpPanel = new Panel { Location = new Point(18, 92), Size = new Size(700, 112), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, BackColor = Color.FromArgb(241, 246, 253), BorderStyle = BorderStyle.FixedSingle };
-        var helpTitle = new Label { Text = "다이렉트 연결", AutoSize = true, Font = new Font(Font, FontStyle.Bold), Location = new Point(14, 12) };
-        var helpText = new Label { Text = "① 두 PC를 랜 케이블로 직접 연결합니다.\\r\\n② 부팅 ISO를 선택하고 ‘연결’을 누릅니다.\\r\\n③ 클라이언트 PC에서 네트워크 부팅을 선택합니다.", AutoSize = true, Location = new Point(14, 38), ForeColor = Color.FromArgb(91, 112, 143) };
-        helpPanel.Controls.AddRange([helpTitle, helpText]);
-        directPanel.Controls.AddRange([networkId, imageLabel, imagePath, browse, connect, disconnect, helpPanel]);
+        directPanel.SetBounds(24,148,ClientSize.Width-48,220);directPanel.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
+        directPanel.BackColor=Color.White;directPanel.BorderStyle=BorderStyle.FixedSingle;
+        networkId.SetBounds(18,18,150,58);networkId.Text="네트워크 ID\r\n연결 전";networkId.TextAlign=ContentAlignment.MiddleCenter;
+        networkId.BackColor=pale;networkId.ForeColor=navy;networkId.Font=new Font(Font.FontFamily,10,FontStyle.Bold);
+        var imageLabel=new Label{Text="부팅 이미지 선택",AutoSize=true,Location=new Point(184,15)};
+        imagePath.SetBounds(184,38,230,36);imagePath.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
+        imagePath.ReadOnly=true;imagePath.BorderStyle=BorderStyle.FixedSingle;imagePath.BackColor=Color.White;
+        var browse=MakeButton("찾기",72,36,424,38,Color.FromArgb(235,240,248),navy);browse.Anchor=AnchorStyles.Top|AnchorStyles.Right;browse.Click+=(_,_)=>ChooseImage();
+        connect.Text="서버 연결";connect.Size=new Size(84,36);connect.Location=new Point(504,38);connect.Anchor=AnchorStyles.Top|AnchorStyles.Right;connect.BackColor=blue;connect.ForeColor=Color.White;connect.Click+=(_,_)=>StartServer();
+        disconnect.Text="연결 해제";disconnect.Size=new Size(88,36);disconnect.Location=new Point(596,38);disconnect.Anchor=AnchorStyles.Top|AnchorStyles.Right;disconnect.BackColor=navy;disconnect.ForeColor=Color.White;disconnect.Click+=(_,_)=>StopServer();
+        var hint=new Label{Text="랜 케이블로 클라이언트 PC를 연결한 뒤, 클라이언트에서 네트워크 부팅을 선택하세요.",AutoSize=true,Location=new Point(18,92),ForeColor=Color.FromArgb(91,112,143)};
+        directPanel.Controls.AddRange([networkId,imageLabel,imagePath,browse,connect,disconnect,hint]);
 
-        routerPanel.SetBounds(24, 160, ClientSize.Width - 48, 235); routerPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right; routerPanel.BackColor = Color.White; routerPanel.BorderStyle = BorderStyle.FixedSingle;
-        routerPanel.Controls.Add(new Label { Text = "공유기 연결 방식은 다음 단계에서 구현합니다.", AutoSize = true, Location = new Point(28, 34), ForeColor = Color.FromArgb(91, 112, 143), Font = new Font(Font, FontStyle.Bold) });
+        routerPanel.SetBounds(24,148,ClientSize.Width-48,220);routerPanel.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
+        routerPanel.BackColor=Color.White;routerPanel.BorderStyle=BorderStyle.FixedSingle;
+        routerPanel.Controls.Add(new Label{Text="공유기 연결은 다음 단계에서 구현합니다.",AutoSize=true,Location=new Point(24,28),ForeColor=Color.FromArgb(91,112,143),Font=new Font(Font,FontStyle.Bold)});
 
-        status.SetBounds(24, 407, ClientSize.Width - 48, 28); status.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right; status.Text = "상태: 대기 중"; status.ForeColor = Color.FromArgb(91, 112, 143);
-        var logs = MakeButton("오류 로그 GitHub 전송", 0, 48, 24, 0, navy, Color.White); logs.Location = new Point(24, 447); logs.Size = new Size(ClientSize.Width - 48, 48); logs.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        logs.Click += (_, _) => MessageBox.Show("로그 전송 기능은 아직 연결되지 않았습니다.", "Easy PXE", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        var liveCard=new Panel{Location=new Point(24,382),Size=new Size(ClientSize.Width-48,104),Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right,BackColor=Color.White,BorderStyle=BorderStyle.FixedSingle};
+        stateDot.SetBounds(18,18,14,14);stateDot.BackColor=Color.DarkGray;
+        serverState.SetBounds(42,12,620,28);serverState.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
+        serverState.Text="서버 대기 중";serverState.Font=new Font(Font,11,FontStyle.Bold);serverState.ForeColor=Color.FromArgb(91,112,143);
+        flowArrow.SetBounds(18,52,500,32);flowArrow.Text="서버  ───────────────  클라이언트";flowArrow.Font=new Font("Consolas",13,FontStyle.Bold);flowArrow.ForeColor=Color.FromArgb(150,160,175);
+        liveCard.Controls.AddRange([stateDot,serverState,flowArrow]);
 
-        Controls.AddRange([logo, heading, help, directTab, routerTab, directPanel, routerPanel, status, logs]);
-        FormClosing += (_, _) => StopServer();
-        SelectMode(false);
+        var transferCard=new Panel{Location=new Point(24,498),Size=new Size(ClientSize.Width-48,76),Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right,BackColor=Color.White,BorderStyle=BorderStyle.FixedSingle};
+        transferText.SetBounds(16,8,650,22);transferText.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;transferText.Text="전송 대기 · 아직 클라이언트 요청이 없습니다.";
+        transfer.SetBounds(16,38,transferCard.Width-32,20);transfer.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;transfer.Minimum=0;transfer.Maximum=100;transfer.Value=0;
+        transferCard.Controls.AddRange([transferText,transfer]);
+
+        activityTitle.SetBounds(24,586,300,22);activityTitle.Text="실시간 활동 내역";activityTitle.Font=new Font(Font,10,FontStyle.Bold);
+        activity.SetBounds(24,610,ClientSize.Width-48,70);activity.Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;
+        activity.BorderStyle=BorderStyle.FixedSingle;activity.BackColor=Color.White;activity.ForeColor=navy;
+        status.SetBounds(24,686,ClientSize.Width-48,24);status.Anchor=AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;status.Text="상태: 대기 중";status.ForeColor=Color.FromArgb(91,112,143);
+        Controls.AddRange([logo,heading,subtitle,help,directTab,routerTab,directPanel,routerPanel,liveCard,transferCard,activityTitle,activity,status]);
+
+        pulse.Interval=420;pulse.Tick+=(_,_)=>{pulseFrame=(pulseFrame+1)%4;flowArrow.Text="서버  "+new string('─',10)+" "+new string('›',pulseFrame+1)+new string('─',4)+"  클라이언트";};
+        FormClosing+=(_,_)=>StopServer();SelectMode(false,directTab,routerTab);
+        Resize+=(_,_)=>{transfer.Width=Math.Max(100,transferCard.ClientSize.Width-32);};
     }
 
-    private Button MakeButton(string text, int width, int height, int x, int y, Color back, Color fore) => new()
-    {
-        Text = text, Size = new Size(width, height), Location = new Point(x, y), BackColor = back, ForeColor = fore,
-        FlatStyle = FlatStyle.Flat, FlatAppearance = { BorderColor = Color.FromArgb(220, 230, 243), BorderSize = 1 },
-        Font = new Font("Malgun Gothic", 9.5F, FontStyle.Bold), Cursor = Cursors.Hand
-    };
+    private Button MakeButton(string text,int width,int height,int x,int y,Color back,Color fore)=>new()
+    {Text=text,Size=new Size(width,height),Location=new Point(x,y),BackColor=back,ForeColor=fore,FlatStyle=FlatStyle.Flat,
+     FlatAppearance={BorderColor=Color.FromArgb(220,230,243),BorderSize=1},Font=new Font("Malgun Gothic",9.5F,FontStyle.Bold),Cursor=Cursors.Hand};
 
-    private void SelectMode(bool router)
+    private void SelectMode(bool router,Button direct,Button net)
     {
-        routerSelected = router; directTab.BackColor = router ? Color.White : pale; routerTab.BackColor = router ? pale : Color.White;
-        directTab.ForeColor = routerTab.ForeColor = navy;
-        directTab.FlatAppearance.BorderColor = router ? Color.FromArgb(220, 230, 243) : blue;
-        routerTab.FlatAppearance.BorderColor = router ? blue : Color.FromArgb(220, 230, 243);
-        directPanel.Visible = !router; routerPanel.Visible = router;
-        if (host is null) status.Text = router ? "상태: 공유기 연결 기능은 다음 단계에서 제공됩니다." : "상태: 대기 중";
+        routerSelected=router;direct.BackColor=router?Color.White:pale;net.BackColor=router?pale:Color.White;
+        direct.FlatAppearance.BorderColor=router?Color.FromArgb(220,230,243):blue;net.FlatAppearance.BorderColor=router?blue:Color.FromArgb(220,230,243);
+        directPanel.Visible=!router;routerPanel.Visible=router;
+        if(host is null)status.Text=router?"상태: 공유기 연결 기능은 다음 단계에서 제공됩니다.":"상태: 대기 중";
     }
 
     private void ChooseImage()
     {
-        using var dialog = new OpenFileDialog { Title = "부팅 이미지 선택", Filter = "부팅 이미지 (*.iso)|*.iso|모든 파일 (*.*)|*.*", CheckFileExists = true };
-        if (dialog.ShowDialog(this) == DialogResult.OK) imagePath.Text = dialog.FileName;
+        using var d=new OpenFileDialog{Title="부팅 이미지 선택",Filter="부팅 이미지 (*.iso)|*.iso|모든 파일 (*.*)|*.*",CheckFileExists=true};
+        if(d.ShowDialog(this)==DialogResult.OK){imagePath.Text=d.FileName;AddActivity("부팅 이미지 선택 · "+Path.GetFileName(d.FileName));}
     }
 
     private void StartServer()
     {
-        if (routerSelected || host is not null) return;
-        if (string.IsNullOrWhiteSpace(imagePath.Text) || !File.Exists(imagePath.Text)) { MessageBox.Show("먼저 부팅 ISO를 선택해 주세요.", "Easy PXE", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+        if(routerSelected||host is not null)return;
+        if(string.IsNullOrWhiteSpace(imagePath.Text)||!File.Exists(imagePath.Text)){MessageBox.Show("먼저 부팅 ISO를 선택해 주세요.","Easy PXE",MessageBoxButtons.OK,MessageBoxIcon.Information);return;}
         try
         {
-            var nic = NetworkInterface.GetAllNetworkInterfaces().FirstOrDefault(n => n.NetworkInterfaceType == NetworkInterfaceType.Ethernet && n.OperationalStatus == OperationalStatus.Up && n.GetIPProperties().UnicastAddresses.Any(a => a.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork && !IPAddress.IsLoopback(a.Address)));
-            if (nic is null) throw new InvalidOperationException("연결된 유선 네트워크 어댑터와 IPv4 주소를 찾지 못했습니다.");
-            var addr = nic.GetIPProperties().UnicastAddresses.First(a => a.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork && !IPAddress.IsLoopback(a.Address));
-            if (addr.IPv4Mask is null) throw new InvalidOperationException("선택한 어댑터의 IPv4 서브넷 마스크를 확인할 수 없습니다.");
-            var bootRoot = Path.Combine(AppContext.BaseDirectory, "BootFiles");
-            foreach (var f in new[] { "ipxe.efi", "undionly.kpxe" }) if (!File.Exists(Path.Combine(bootRoot, f))) throw new FileNotFoundException("PXE 부트 파일이 없습니다: " + f);
-            File.WriteAllText(Path.Combine(bootRoot, "boot.ipxe"), $"#!ipxe\\nsanboot --no-describe http://{addr.Address}:8080/boot.iso || shell\\n");
-            host = new PxeHost(bootRoot, imagePath.Text, addr.Address, addr.IPv4Mask);
-            host.Start();
-            networkId.Text = "네트워크 ID\\r\\n" + addr.Address;
-            status.Text = "상태: 내장 PXE 서버 실행 중 (" + nic.Name + ")";
+            var nic=NetworkInterface.GetAllNetworkInterfaces().FirstOrDefault(n=>n.NetworkInterfaceType==NetworkInterfaceType.Ethernet&&n.OperationalStatus==OperationalStatus.Up&&n.GetIPProperties().UnicastAddresses.Any(a=>a.Address.AddressFamily==System.Net.Sockets.AddressFamily.InterNetwork&&!IPAddress.IsLoopback(a.Address)));
+            if(nic is null)throw new InvalidOperationException("연결된 유선 네트워크 어댑터와 IPv4 주소를 찾지 못했습니다.");
+            var addr=nic.GetIPProperties().UnicastAddresses.First(a=>a.Address.AddressFamily==System.Net.Sockets.AddressFamily.InterNetwork&&!IPAddress.IsLoopback(a.Address));
+            if(addr.IPv4Mask is null)throw new InvalidOperationException("선택한 어댑터의 IPv4 서브넷 마스크를 확인할 수 없습니다.");
+            var root=Path.Combine(AppContext.BaseDirectory,"BootFiles");
+            foreach(var name in new[]{"ipxe.efi","undionly.kpxe"})if(!File.Exists(Path.Combine(root,name)))throw new FileNotFoundException("PXE 부트 파일이 없습니다: "+name);
+            File.WriteAllText(Path.Combine(root,"boot.ipxe"),$"#!ipxe\nsanboot --no-describe http://{addr.Address}:8080/boot.iso || shell\n");
+            host=new PxeHost(root,imagePath.Text,addr.Address,addr.IPv4Mask);
+            host.Activity+=OnHostActivity;host.TransferProgress+=OnTransferProgress;host.Start();
+            networkId.Text="네트워크 ID\r\n"+addr.Address;networkId.BackColor=Color.FromArgb(225,246,235);
+            serverState.Text="서버 실행 중 · 클라이언트 PXE 요청 대기";serverState.ForeColor=Color.FromArgb(24,132,76);stateDot.BackColor=Color.FromArgb(24,175,95);
+            status.Text="상태: 내장 PXE 서버 정상 실행 · "+nic.Name;connect.Enabled=false;connect.Text="실행 중";
+            flowArrow.ForeColor=blue;transferText.Text="전송 대기 · 클라이언트가 네트워크 부팅을 시작하면 여기에 표시됩니다.";
+            pulse.Start();AddActivity("서버 시작 완료 · "+nic.Name+" / "+addr.Address);
         }
-        catch (Exception ex) { host?.Dispose(); host = null; MessageBox.Show(ex.Message, "PXE 서버 시작 실패", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        catch(Exception ex){host?.Dispose();host=null;serverState.Text="서버 시작 실패";serverState.ForeColor=Color.Firebrick;stateDot.BackColor=Color.Firebrick;status.Text="상태: 서버 시작 실패";AddActivity("시작 실패 · "+ex.Message);MessageBox.Show(ex.Message,"PXE 서버 시작 실패",MessageBoxButtons.OK,MessageBoxIcon.Error);}
+    }
+
+    private void OnHostActivity(string message)
+    {
+        if(IsDisposed||!IsHandleCreated)return;
+        BeginInvoke(new Action(()=>{AddActivity(message);if(message.Contains("PXE 요청 수신")){serverState.Text="클라이언트 요청 수신 · 부트 파일 전달 중";serverState.ForeColor=Color.FromArgb(24,132,76);flowArrow.ForeColor=blue;}if(message.Contains("전송 완료")){transferText.Text=message;transfer.Value=100;}}));
+    }
+    private void OnTransferProgress(long sent,long total)
+    {
+        if(IsDisposed||!IsHandleCreated)return;
+        BeginInvoke(new Action(()=>{int pct=total<=0?0:(int)Math.Clamp(sent*100/total,0,100);transfer.Value=pct;transferText.Text=$"파일 전송 중 · {sent:N0} / {total:N0} bytes · {pct}%";serverState.Text="클라이언트로 데이터 전송 중";}));
+    }
+    private void AddActivity(string message)
+    {
+        if(IsDisposed)return;activity.Items.Insert(0,DateTime.Now.ToString("HH:mm:ss")+"  "+message);
+        while(activity.Items.Count>100)activity.Items.RemoveAt(activity.Items.Count-1);
     }
 
     private void StopServer()
     {
-        host?.Dispose(); host = null;
-        if (!IsDisposed) { networkId.Text = "네트워크 ID\\r\\n연결 전"; status.Text = "상태: 대기 중"; }
+        pulse.Stop();host?.Dispose();host=null;
+        if(IsDisposed)return;
+        networkId.Text="네트워크 ID\r\n연결 전";networkId.BackColor=pale;serverState.Text="서버 대기 중";serverState.ForeColor=Color.FromArgb(91,112,143);
+        stateDot.BackColor=Color.DarkGray;flowArrow.ForeColor=Color.FromArgb(150,160,175);flowArrow.Text="서버  ───────────────  클라이언트";
+        transfer.Value=0;transferText.Text="전송 대기 · 서버가 중지되었습니다.";status.Text="상태: 대기 중";
+        connect.Enabled=true;connect.Text="서버 연결";AddActivity("서버 연결 해제");
     }
 }
