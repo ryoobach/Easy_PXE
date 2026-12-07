@@ -97,13 +97,36 @@ internal sealed class PxeHost : IDisposable
 
     private IPAddress LeaseAddress()
     {
-        var s=serverIp.GetAddressBytes();var m=mask.GetAddressBytes();
-        for(int i=0;i<4;i++)s[i]=(byte)(s[i]&m[i]);
-        int host=(s[3]&255)+100;
-        if(host>250)host=Math.Max(2,(s[3]&255)+10);
-        s[3]=(byte)host;
-        return new IPAddress(s);
+        // Never lease the server's own address. The previous fixed +100 rule
+        // collided when the server adapter itself was using .100.
+        byte[] serverBytes=serverIp.GetAddressBytes();
+        byte[] maskBytes=mask.GetAddressBytes();
+        if(serverBytes.Length!=4||maskBytes.Length!=4)
+            throw new InvalidOperationException("IPv4 DHCP 주소만 지원합니다.");
+        uint server=((uint)serverBytes[0]<<24)|((uint)serverBytes[1]<<16)|((uint)serverBytes[2]<<8)|serverBytes[3];
+        uint subnetMask=((uint)maskBytes[0]<<24)|((uint)maskBytes[1]<<16)|((uint)maskBytes[2]<<8)|maskBytes[3];
+        uint network=server&subnetMask;
+        uint broadcast=network|~subnetMask;
+        uint hostRange=broadcast-network;
+        if(hostRange<=2)throw new InvalidOperationException("DHCP 클라이언트에 할당할 수 있는 IPv4 주소가 부족합니다.");
+
+        // Prefer the familiar .100-style lease, then scan the remaining host
+        // range. Always exclude the network, broadcast, and server addresses.
+        for(uint offset=100;offset<hostRange;offset++)
+        {
+            uint candidate=network+offset;
+            if(candidate!=server)return ToIPv4(candidate);
+        }
+        for(uint offset=2;offset<Math.Min(100u,hostRange);offset++)
+        {
+            uint candidate=network+offset;
+            if(candidate!=server)return ToIPv4(candidate);
+        }
+        throw new InvalidOperationException("서버 IP와 충돌하지 않는 DHCP 임대 주소를 찾지 못했습니다.");
     }
+
+    private static IPAddress ToIPv4(uint value) =>
+        new(new byte[]{(byte)(value>>24),(byte)(value>>16),(byte)(value>>8),(byte)value});
 
     private static Dictionary<byte,byte[]> ReadOptions(byte[] b)
     {
@@ -194,11 +217,22 @@ internal sealed class PxeHost : IDisposable
         return null;
     }
 
+    private static void DisableUdpConnectionReset(UdpClient client)
+    {
+        // Windows reports ICMP Port Unreachable for UDP as WSAECONNRESET (10054).
+        // PXE firmware may probe/retry TFTP options; that ICMP notification must
+        // not tear down the server's TFTP transfer socket.
+        if(!OperatingSystem.IsWindows())return;
+        try { client.Client.IOControl(unchecked((int)0x9800000C),new byte[]{0},null); }
+        catch { /* Keep the transfer alive; normal TFTP timeout/retry handles loss. */ }
+    }
+
     private async Task SendTftp(string path,IPEndPoint peer,Dictionary<string,string> requested,CancellationToken ct)
     {
         try
         {
             using var client=new UdpClient(0);
+            DisableUdpConnectionReset(client);
             await using var file=File.OpenRead(path);
             int blockSize=512;
             if(requested.TryGetValue("blksize",out var requestedBlock)&&int.TryParse(requestedBlock,out var parsedBlock))
@@ -222,13 +256,15 @@ internal sealed class PxeHost : IDisposable
                 bool gotAck=false;
                 for(int retry=0;retry<5&&!gotAck;retry++)
                 {
-                    await client.SendAsync(oack,peer,ct);
                     try
                     {
+                        await client.SendAsync(oack,peer,ct);
                         var ack=await client.ReceiveAsync(ct).AsTask().WaitAsync(TimeSpan.FromSeconds(timeoutSeconds),ct);
                         gotAck=ack.RemoteEndPoint.Address.Equals(peer.Address)&&ack.Buffer.Length>=4&&ack.Buffer[0]==0&&ack.Buffer[1]==4&&ack.Buffer[2]==0&&ack.Buffer[3]==0;
                     }
                     catch(TimeoutException){Activity?.Invoke($"TFTP 옵션 응답 대기 · {Path.GetFileName(path)} · 재시도 {retry+1}/5");}
+                    catch(SocketException ex) when(ex.SocketErrorCode==SocketError.ConnectionReset)
+                    {Activity?.Invoke($"TFTP UDP ICMP 오류 무시 · {Path.GetFileName(path)} · 재시도 {retry+1}/5");}
                 }
                 if(!gotAck)throw new IOException("TFTP 옵션 확인(ACK 0) 시간 초과");
             }
@@ -242,13 +278,15 @@ internal sealed class PxeHost : IDisposable
                 bool acked=false;
                 for(int retry=0;retry<5&&!acked;retry++)
                 {
-                    await client.SendAsync(packet,peer,ct);
                     try
                     {
+                        await client.SendAsync(packet,peer,ct);
                         var ack=await client.ReceiveAsync(ct).AsTask().WaitAsync(TimeSpan.FromSeconds(timeoutSeconds),ct);
                         acked=ack.RemoteEndPoint.Address.Equals(peer.Address)&&ack.Buffer.Length>=4&&ack.Buffer[0]==0&&ack.Buffer[1]==4&&ack.Buffer[2]==packet[2]&&ack.Buffer[3]==packet[3];
                     }
                     catch(TimeoutException){Activity?.Invoke($"TFTP ACK 대기 · {Path.GetFileName(path)} · 블록 {block} · 재시도 {retry+1}/5");}
+                    catch(SocketException ex) when(ex.SocketErrorCode==SocketError.ConnectionReset)
+                    {Activity?.Invoke($"TFTP UDP ICMP 오류 무시 · {Path.GetFileName(path)} · 블록 {block} · 재시도 {retry+1}/5");}
                 }
                 if(!acked)throw new IOException("TFTP ACK 시간 초과 · 블록 "+block);
                 sent+=n;TransferProgress?.Invoke(sent,file.Length);
