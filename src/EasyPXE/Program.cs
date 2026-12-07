@@ -110,33 +110,90 @@ internal sealed class MainForm : Form
         if(string.IsNullOrWhiteSpace(imagePath.Text)||!File.Exists(imagePath.Text)){MessageBox.Show("먼저 부팅 ISO를 선택해 주세요.","Easy PXE",MessageBoxButtons.OK,MessageBoxIcon.Information);return;}
         try
         {
+            ShowStage("1/4 · 네트워크 어댑터 확인 중","이 PC의 유선 랜 연결과 서버 IP를 확인하고 있습니다.",true);Application.DoEvents();
             var nic=NetworkInterface.GetAllNetworkInterfaces().FirstOrDefault(n=>n.NetworkInterfaceType==NetworkInterfaceType.Ethernet&&n.OperationalStatus==OperationalStatus.Up&&n.GetIPProperties().UnicastAddresses.Any(a=>a.Address.AddressFamily==System.Net.Sockets.AddressFamily.InterNetwork&&!IPAddress.IsLoopback(a.Address)));
             if(nic is null)throw new InvalidOperationException("연결된 유선 네트워크 어댑터와 IPv4 주소를 찾지 못했습니다.");
             var addr=nic.GetIPProperties().UnicastAddresses.First(a=>a.Address.AddressFamily==System.Net.Sockets.AddressFamily.InterNetwork&&!IPAddress.IsLoopback(a.Address));
             if(addr.IPv4Mask is null)throw new InvalidOperationException("선택한 어댑터의 IPv4 서브넷 마스크를 확인할 수 없습니다.");
+            ShowStage("2/4 · PXE 부트 파일 확인 중","BIOS/UEFI용 iPXE 파일이 준비되어 있는지 검사합니다.",true);Application.DoEvents();
             var root=Path.Combine(AppContext.BaseDirectory,"BootFiles");
             foreach(var name in new[]{"ipxe.efi","undionly.kpxe"})if(!File.Exists(Path.Combine(root,name)))throw new FileNotFoundException("PXE 부트 파일이 없습니다: "+name);
             File.WriteAllText(Path.Combine(root,"boot.ipxe"),$"#!ipxe\nsanboot --no-describe http://{addr.Address}:8080/boot.iso || shell\n");
+            ShowStage("3/4 · PXE 서버 시작 중","DHCP, TFTP, HTTP 통신 서비스를 열고 있습니다.",true);Application.DoEvents();
             host=new PxeHost(root,imagePath.Text,addr.Address,addr.IPv4Mask);
             host.Activity+=OnHostActivity;host.TransferProgress+=OnTransferProgress;host.Start();
             var ipBytes=addr.Address.GetAddressBytes();var apipa=ipBytes[0]==169&&ipBytes[1]==254;networkId.Text=(apipa?"서버 IP · 링크로컬":"서버 IP")+"\r\n"+addr.Address;networkId.BackColor=apipa?Color.FromArgb(255,244,214):Color.FromArgb(225,246,235);
-            serverState.Text="PXE 서버 실행 중 · 클라이언트 미접속 · 요청 대기";serverState.ForeColor=Color.FromArgb(174,112,20);stateDot.BackColor=Color.FromArgb(232,166,48);
+            transfer.Style=ProgressBarStyle.Blocks;transfer.MarqueeAnimationSpeed=0;transfer.Value=0;
+            serverState.Text="4/4 · PXE 서버 실행 완료 · 클라이언트 요청 대기";serverState.ForeColor=Color.FromArgb(174,112,20);stateDot.BackColor=Color.FromArgb(232,166,48);
             status.Text=apipa?"상태: 서버 실행 중. 169.254.x.x 임시 IP이며 클라이언트 요청은 아직 없습니다.":"상태: PXE 서버 실행 · 클라이언트 요청 대기 · "+nic.Name;connect.Enabled=false;connect.Text="실행 중";
             flowArrow.ForeColor=Color.FromArgb(150,160,175);flowArrow.Text="서버  ───────────────  클라이언트 (요청 대기)";transferText.Text="전송 대기 · 현재 클라이언트 접속/요청이 확인되지 않았습니다.";
-            AddActivity("서버 프로세스 시작 · "+nic.Name+" / 서버 IP "+addr.Address);if(apipa)AddActivity("주의: 169.254.x.x는 DHCP 주소를 받지 못했을 때 Windows가 자동 부여하는 링크로컬 임시 주소입니다. 이 주소만으로 클라이언트 연결을 뜻하지 않습니다.");AddActivity("DHCP 요청 수신 전 · 클라이언트 PXE 부팅 대기");
+            AddActivity("서버 프로세스 시작 · "+nic.Name+" / 서버 IP "+addr.Address);if(apipa)AddActivity("주의: 169.254.x.x는 DHCP 주소를 받지 못했을 때 Windows가 자동 부여하는 링크로컬 임시 주소입니다. 이 주소만으로 클라이언트 연결을 뜻하지 않습니다.");AddActivity("DHCP 요청 수신 전 · 클라이언트 PXE 부팅 대기");transferText.Text="현재 작업: 클라이언트가 네트워크 부팅을 시작하기를 기다리는 중입니다. 다운로드는 아직 시작되지 않았습니다.";
         }
         catch(Exception ex){host?.Dispose();host=null;serverState.Text="서버 시작 실패";serverState.ForeColor=Color.Firebrick;stateDot.BackColor=Color.Firebrick;status.Text="상태: 서버 시작 실패";AddActivity("시작 실패 · "+ex.Message);MessageBox.Show(ex.Message,"PXE 서버 시작 실패",MessageBoxButtons.OK,MessageBoxIcon.Error);}
+    }
+
+    private void ShowStage(string title,string detail,bool busy)
+    {
+        serverState.Text=title;serverState.ForeColor=Color.FromArgb(43,100,170);
+        status.Text=detail;stateDot.BackColor=Color.FromArgb(43,126,235);
+        transferText.Text="현재 작업: "+detail;
+        transfer.Style=busy?ProgressBarStyle.Marquee:ProgressBarStyle.Blocks;
+        transfer.MarqueeAnimationSpeed=busy?24:0;
+        AddActivity(title+" · "+detail);
     }
 
     private void OnHostActivity(string message)
     {
         if(IsDisposed||!IsHandleCreated)return;
-        BeginInvoke(new Action(()=>{AddActivity(message);if(message.Contains("PXE 요청 수신")){pulse.Start();serverState.Text="클라이언트 PXE 요청 수신 · 부트 파일 전달 중";serverState.ForeColor=Color.FromArgb(24,132,76);stateDot.BackColor=Color.FromArgb(24,175,95);flowArrow.ForeColor=blue;status.Text="상태: 클라이언트 요청 확인 · "+message;}if(message.Contains("전송 완료")){transferText.Text=message;transfer.Value=100;}}));
+        BeginInvoke(new Action(()=>
+        {
+            AddActivity(message);
+            if(message.Contains("PXE 요청 수신"))
+            {
+                pulse.Start();serverState.Text="클라이언트 요청 수신 · 부트 파일 전달 단계";
+                serverState.ForeColor=Color.FromArgb(24,132,76);stateDot.BackColor=Color.FromArgb(24,175,95);
+                flowArrow.ForeColor=blue;flowArrow.Text="서버  ──────── ››› ────────  클라이언트";
+                transfer.Style=ProgressBarStyle.Marquee;transfer.MarqueeAnimationSpeed=24;
+                transferText.Text="현재 작업: 클라이언트가 PXE 부팅을 요청했습니다. 부트 파일을 준비하고 전달합니다.";
+                status.Text="상태: 클라이언트 PXE 요청 확인";
+            }
+            else if(message.Contains("TFTP 전송 시작"))
+            {
+                transfer.Style=ProgressBarStyle.Marquee;transfer.MarqueeAnimationSpeed=24;
+                transferText.Text="현재 작업: BIOS/UEFI 부트 파일 다운로드 중 · "+message;
+                serverState.Text="부트 파일 다운로드 중";
+            }
+            else if(message.Contains("iPXE 스크립트 요청"))
+            {
+                transfer.Style=ProgressBarStyle.Marquee;transfer.MarqueeAnimationSpeed=24;
+                transferText.Text="현재 작업: 다음 부팅 단계를 안내하는 iPXE 스크립트 전달 중";
+                serverState.Text="부팅 스크립트 전달 중";
+            }
+            else if(message.Contains("ISO 전송 시작"))
+            {
+                transfer.Style=ProgressBarStyle.Marquee;transfer.MarqueeAnimationSpeed=24;
+                transferText.Text="현재 작업: 운영체제 ISO 다운로드 준비 · 실제 전송량을 측정하고 있습니다.";
+                serverState.Text="운영체제 ISO 다운로드 중";
+            }
+            else if(message.Contains("전송 완료"))
+            {
+                transfer.Style=ProgressBarStyle.Blocks;transfer.MarqueeAnimationSpeed=0;transfer.Value=100;
+                transferText.Text="현재 작업: "+message;
+                serverState.Text="파일 전송 완료 · 다음 부팅 단계 대기";
+            }
+            else if(message.Contains("오류")||message.Contains("파일 없음"))
+            {
+                transfer.Style=ProgressBarStyle.Blocks;transfer.MarqueeAnimationSpeed=0;
+                transferText.Text="현재 작업: 오류 발생 · "+message;
+                serverState.Text="PXE 작업 오류";serverState.ForeColor=Color.Firebrick;
+                status.Text="상태: "+message;
+            }
+        }));
     }
     private void OnTransferProgress(long sent,long total)
     {
         if(IsDisposed||!IsHandleCreated)return;
-        BeginInvoke(new Action(()=>{int pct=total<=0?0:(int)Math.Clamp(sent*100/total,0,100);transfer.Value=pct;transferText.Text=$"파일 전송 중 · {sent:N0} / {total:N0} bytes · {pct}%";serverState.Text="클라이언트로 데이터 전송 중";}));
+        BeginInvoke(new Action(()=>{int pct=total<=0?0:(int)Math.Clamp(sent*100/total,0,100);transfer.Style=ProgressBarStyle.Blocks;transfer.MarqueeAnimationSpeed=0;transfer.Value=pct;transferText.Text=$"현재 작업: 실제 파일 다운로드 중 · {sent:N0} / {total:N0} bytes · {pct}%";serverState.Text="클라이언트로 데이터 다운로드 중 · "+pct+"%";status.Text="상태: 실제 전송 데이터량을 측정 중";}));
     }
     private void AddActivity(string message)
     {
@@ -150,7 +207,7 @@ internal sealed class MainForm : Form
         if(IsDisposed)return;
         networkId.Text="네트워크 ID\r\n연결 전";networkId.BackColor=pale;serverState.Text="서버 대기 중";serverState.ForeColor=Color.FromArgb(91,112,143);
         stateDot.BackColor=Color.DarkGray;flowArrow.ForeColor=Color.FromArgb(150,160,175);flowArrow.Text="서버  ───────────────  클라이언트";
-        transfer.Value=0;transferText.Text="전송 대기 · 서버가 중지되었습니다.";status.Text="상태: 대기 중";
+        transfer.Value=0;transfer.Style=ProgressBarStyle.Blocks;transfer.MarqueeAnimationSpeed=0;transferText.Text="현재 작업: 서버가 중지되어 전송이 없습니다.";status.Text="상태: 대기 중";
         connect.Enabled=true;connect.Text="서버 연결";AddActivity("서버 연결 해제");
     }
 }
