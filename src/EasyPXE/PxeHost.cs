@@ -35,6 +35,15 @@ internal sealed class PxeHost : IDisposable
         Activity?.Invoke("DHCP UDP 67 시작 · 클라이언트 주소 할당 대기");
         Activity?.Invoke("TFTP UDP 69 시작 · BIOS/UEFI 부트 파일 대기");
         Activity?.Invoke("HTTP TCP 8080 시작 · 커널/initrd/ISO 제공 대기");
+        if(Directory.Exists(root))
+        {
+            foreach(string file in Directory.GetFiles(root,"*",SearchOption.TopDirectoryOnly))
+                Activity?.Invoke("TFTP 준비 파일 · "+Path.GetFileName(file)+" · "+new FileInfo(file).Length.ToString("N0")+" bytes");
+            string casperRoot=Path.Combine(root,"casper");
+            if(Directory.Exists(casperRoot))
+                foreach(string file in Directory.GetFiles(casperRoot,"*",SearchOption.TopDirectoryOnly))
+                    Activity?.Invoke("Casper 준비 파일 · "+Path.GetFileName(file)+" · "+new FileInfo(file).Length.ToString("N0")+" bytes");
+        }
         _ = DhcpLoop(stop.Token); _ = TftpLoop(stop.Token); _ = HttpLoop(stop.Token);
     }
 
@@ -128,6 +137,7 @@ internal sealed class PxeHost : IDisposable
                 if(!mode.Equals("octet",StringComparison.OrdinalIgnoreCase))
                     throw new InvalidDataException("지원하지 않는 TFTP 전송 모드: "+mode);
                 string safeName=Path.GetFileName(name.Replace('\\','/'));
+                Activity?.Invoke("TFTP RRQ 수신 · 요청="+name+" · 모드="+mode+" · 옵션="+(options.Count==0?"없음":string.Join(", ",options.Select(x=>x.Key+"="+x.Value))));
                 string path=ResolveTftpFile(name,safeName);
                 if(path is null)
                 {
@@ -153,12 +163,15 @@ internal sealed class PxeHost : IDisposable
     {
         // Firmware may include a leading slash or directory prefix. Resolve only
         // within the configured boot root, matching file names case-insensitively.
+        // Some UEFI firmware requests the standard removable-media filename
+        // even though DHCP supplied ipxe.efi. Keep the x64 payload mapping explicit.
+        string lookupName=safeName.Equals("BOOTX64.EFI",StringComparison.OrdinalIgnoreCase)?"ipxe.efi":safeName;
         string[] candidates =
         {
-            Path.Combine(root,safeName),
-            Path.Combine(root,"casper",safeName),
-            Path.Combine(AppContext.BaseDirectory,"BootFiles",safeName),
-            Path.Combine(AppContext.BaseDirectory,"BootFiles","casper",safeName)
+            Path.Combine(root,lookupName),
+            Path.Combine(root,"casper",lookupName),
+            Path.Combine(AppContext.BaseDirectory,"BootFiles",lookupName),
+            Path.Combine(AppContext.BaseDirectory,"BootFiles","casper",lookupName)
         };
         foreach(string candidate in candidates)
             if(File.Exists(candidate))return Path.GetFullPath(candidate);
@@ -166,8 +179,8 @@ internal sealed class PxeHost : IDisposable
         {
             if(Directory.Exists(root))
             {
-                string? found=Directory.EnumerateFiles(root,safeName,SearchOption.AllDirectories)
-                    .FirstOrDefault(p=>Path.GetFileName(p).Equals(safeName,StringComparison.OrdinalIgnoreCase));
+                string? found=Directory.EnumerateFiles(root,"*",SearchOption.AllDirectories)
+                    .FirstOrDefault(p=>Path.GetFileName(p).Equals(lookupName,StringComparison.OrdinalIgnoreCase));
                 if(found is not null)return Path.GetFullPath(found);
             }
         }
