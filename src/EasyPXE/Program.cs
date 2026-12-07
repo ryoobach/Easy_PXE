@@ -49,37 +49,37 @@ internal sealed class MainForm : Form
         var routerTab=MakeButton("▣  공유기 연결",340,52,376,82,Color.White,navy);routerTab.Anchor=AnchorStyles.Top|AnchorStyles.Right;
         directTab.Click+=(_,_)=>SelectMode(false,directTab,routerTab);routerTab.Click+=(_,_)=>SelectMode(true,directTab,routerTab);
 
-        directPanel.SetBounds(24,148,ClientSize.Width-48,150);directPanel.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
+        directPanel.SetBounds(24,148,ClientSize.Width-48,100);directPanel.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
         directPanel.BackColor=Color.White;directPanel.BorderStyle=BorderStyle.FixedSingle;
-        networkId.SetBounds(18,18,150,58);networkId.Text="네트워크 ID\r\n연결 전";networkId.TextAlign=ContentAlignment.MiddleCenter;
+        networkId.SetBounds(18,12,150,54);networkId.Text="네트워크 ID\r\n연결 전";networkId.TextAlign=ContentAlignment.MiddleCenter;
         networkId.BackColor=pale;networkId.ForeColor=navy;networkId.Font=new Font(Font.FontFamily,10,FontStyle.Bold);
-        var imageLabel=new Label{Text="부팅 이미지 선택",AutoSize=true,Location=new Point(184,15)};
-        imagePath.SetBounds(184,38,230,36);imagePath.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
+        var imageLabel=new Label{Text="부팅 이미지 선택",AutoSize=true,Location=new Point(184,8)};
+        imagePath.SetBounds(184,30,230,32);imagePath.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
         imagePath.ReadOnly=true;imagePath.BorderStyle=BorderStyle.FixedSingle;imagePath.BackColor=Color.White;
-        var browse=MakeButton("찾기",72,36,424,38,Color.FromArgb(235,240,248),navy);browse.Anchor=AnchorStyles.Top|AnchorStyles.Right;browse.Click+=(_,_)=>ChooseImage();
-        connect.Text="서버 연결";connect.Size=new Size(84,36);connect.Location=new Point(504,38);connect.Anchor=AnchorStyles.Top|AnchorStyles.Right;connect.BackColor=blue;connect.ForeColor=Color.White;connect.Click+=(_,_)=>StartServer();
-        disconnect.Text="연결 해제";disconnect.Size=new Size(88,36);disconnect.Location=new Point(596,38);disconnect.Anchor=AnchorStyles.Top|AnchorStyles.Right;disconnect.BackColor=navy;disconnect.ForeColor=Color.White;disconnect.Click+=(_,_)=>StopServer();
-        var hint=new Label{Text="랜 케이블로 클라이언트 PC를 연결한 뒤, 클라이언트에서 네트워크 부팅을 선택하세요.",AutoSize=true,Location=new Point(18,92),ForeColor=Color.FromArgb(91,112,143)};
+        var browse=MakeButton("찾기",72,32,424,30,Color.FromArgb(235,240,248),navy);browse.Anchor=AnchorStyles.Top|AnchorStyles.Right;browse.Click+=(_,_)=>ChooseImage();
+        connect.Text="서버 연결";connect.Size=new Size(84,32);connect.Location=new Point(504,30);connect.Anchor=AnchorStyles.Top|AnchorStyles.Right;connect.BackColor=blue;connect.ForeColor=Color.White;connect.Click+=(_,_)=>StartServer();
+        disconnect.Text="연결 해제";disconnect.Size=new Size(88,32);disconnect.Location=new Point(596,30);disconnect.Anchor=AnchorStyles.Top|AnchorStyles.Right;disconnect.BackColor=navy;disconnect.ForeColor=Color.White;disconnect.Click+=(_,_)=>StopServer();
+        var hint=new Label{Text="랜 케이블로 클라이언트 PC를 연결한 뒤, 클라이언트에서 네트워크 부팅을 선택하세요.",AutoSize=true,Location=new Point(18,72),ForeColor=Color.FromArgb(91,112,143)};
         directPanel.Controls.AddRange([networkId,imageLabel,imagePath,browse,connect,disconnect,hint]);
 
-        routerPanel.SetBounds(24,148,ClientSize.Width-48,150);routerPanel.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
+        routerPanel.SetBounds(24,148,ClientSize.Width-48,100);routerPanel.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
         routerPanel.BackColor=Color.White;routerPanel.BorderStyle=BorderStyle.FixedSingle;
         routerPanel.Controls.Add(new Label{Text="공유기 연결은 다음 단계에서 구현합니다.",AutoSize=true,Location=new Point(24,28),ForeColor=Color.FromArgb(91,112,143),Font=new Font(Font.FontFamily,10,FontStyle.Bold)});
 
-        var liveCard=new Panel{Location=new Point(24,312),Size=new Size(ClientSize.Width-48,104),Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right,BackColor=Color.White,BorderStyle=BorderStyle.FixedSingle};
-        stateDot.SetBounds(18,18,14,14);stateDot.BackColor=Color.DarkGray;
-        serverState.SetBounds(42,12,620,28);serverState.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
+        var liveCard=new Panel{Location=new Point(24,260),Size=new Size(ClientSize.Width-48,78),Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right,BackColor=Color.White,BorderStyle=BorderStyle.FixedSingle};
+        stateDot.SetBounds(18,12,14,14);stateDot.BackColor=Color.DarkGray;
+        serverState.SetBounds(42,7,620,24);serverState.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
         serverState.Text="서버 대기 중";serverState.Font=new Font(Font.FontFamily,11,FontStyle.Bold);serverState.ForeColor=Color.FromArgb(91,112,143);
-        flowArrow.SetBounds(18,52,500,32);flowArrow.Text="서버  ───────────────  클라이언트";flowArrow.Font=new Font("Consolas",13,FontStyle.Bold);flowArrow.ForeColor=Color.FromArgb(150,160,175);
+        flowArrow.SetBounds(18,39,500,28);flowArrow.Text="서버  ───────────────  클라이언트";flowArrow.Font=new Font("Consolas",13,FontStyle.Bold);flowArrow.ForeColor=Color.FromArgb(150,160,175);
         liveCard.Controls.AddRange([stateDot,serverState,flowArrow]);
 
-        var transferCard=new Panel{Location=new Point(24,428),Size=new Size(ClientSize.Width-48,76),Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right,BackColor=Color.White,BorderStyle=BorderStyle.FixedSingle};
-        transferText.SetBounds(16,8,650,22);transferText.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;transferText.Text="전송 대기 · 아직 클라이언트 요청이 없습니다.";
-        transfer.SetBounds(16,38,transferCard.Width-32,20);transfer.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;transfer.Minimum=0;transfer.Maximum=100;transfer.Value=0;
+        var transferCard=new Panel{Location=new Point(24,350),Size=new Size(ClientSize.Width-48,57),Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right,BackColor=Color.White,BorderStyle=BorderStyle.FixedSingle};
+        transferText.SetBounds(16,4,650,20);transferText.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;transferText.Text="전송 대기 · 아직 클라이언트 요청이 없습니다.";
+        transfer.SetBounds(16,29,transferCard.Width-32,16);transfer.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;transfer.Minimum=0;transfer.Maximum=100;transfer.Value=0;
         transferCard.Controls.AddRange([transferText,transfer]);
 
-        activityTitle.SetBounds(24,516,300,22);activityTitle.Text="실시간 활동 내역";activityTitle.Font=new Font(Font.FontFamily,10,FontStyle.Bold);
-        activity.SetBounds(24,540,ClientSize.Width-48,60);activity.Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;
+        activityTitle.SetBounds(24,416,300,22);activityTitle.Text="실시간 활동 내역";activityTitle.Font=new Font(Font.FontFamily,10,FontStyle.Bold);
+        activity.SetBounds(24,440,ClientSize.Width-48,ClientSize.Height-464);activity.Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;
         activity.BorderStyle=BorderStyle.FixedSingle;activity.BackColor=Color.White;activity.ForeColor=navy;
         status.SetBounds(24,606,ClientSize.Width-48,24);status.Anchor=AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;status.Text="상태: 대기 중";status.ForeColor=Color.FromArgb(91,112,143);
         Controls.AddRange([logo,heading,subtitle,help,directTab,routerTab,directPanel,routerPanel,liveCard,transferCard,activityTitle,activity,status]);
