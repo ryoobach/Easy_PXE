@@ -107,25 +107,81 @@ internal sealed class PxeHost : IDisposable
         while(!ct.IsCancellationRequested)
         {
             UdpReceiveResult r;try{r=await tftp!.ReceiveAsync(ct);}catch{break;}
-            var data=r.Buffer;if(data.Length<4||data[1]!=1)continue;
-            int end=Array.IndexOf(data,(byte)0,2);if(end<0)continue;
-            var name=Encoding.ASCII.GetString(data,2,end-2);var path=Path.Combine(root,Path.GetFileName(name));
-            if(!File.Exists(path)){Activity?.Invoke("TFTP 파일 없음: "+name);continue;}
-            if(name.Equals("boot.ipxe",StringComparison.OrdinalIgnoreCase))Activity?.Invoke("iPXE 스크립트 요청 · "+r.RemoteEndPoint.Address);
-            Activity?.Invoke($"TFTP 전송 시작 · {name} · {r.RemoteEndPoint.Address}");
-            _=SendTftp(path,r.RemoteEndPoint,ct);
+            var data=r.Buffer;
+            if(data.Length<4||data[0]!=0||data[1]!=1)continue;
+            try
+            {
+                int p=2;
+                string ReadZ()
+                {
+                    int z=Array.IndexOf(data,(byte)0,p);
+                    if(z<0)throw new InvalidDataException("잘못된 TFTP RRQ 문자열");
+                    string value=Encoding.ASCII.GetString(data,p,z-p);p=z+1;return value;
+                }
+                string name=ReadZ();string mode=ReadZ();
+                var options=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+                while(p<data.Length)
+                {
+                    string key=ReadZ();if(p>=data.Length)throw new InvalidDataException("잘못된 TFTP 옵션");
+                    string value=ReadZ();options[key]=value;
+                }
+                if(!mode.Equals("octet",StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException("지원하지 않는 TFTP 전송 모드: "+mode);
+                string safeName=Path.GetFileName(name);
+                string path=Path.Combine(root,safeName);
+                if(!File.Exists(path)){Activity?.Invoke("TFTP 파일 없음 · "+name+" · 요청 PC "+r.RemoteEndPoint.Address);continue;}
+                var info=new FileInfo(path);
+                if(name.Equals("boot.ipxe",StringComparison.OrdinalIgnoreCase))Activity?.Invoke("iPXE 스크립트 요청 · "+r.RemoteEndPoint.Address);
+                Activity?.Invoke($"TFTP 요청 수신 · {safeName} · 파일 {info.Length:N0} bytes · {r.RemoteEndPoint.Address}");
+                _=SendTftp(path,r.RemoteEndPoint,options,ct);
+            }
+            catch(Exception ex){Activity?.Invoke("TFTP 요청 해석 오류 · "+ex.Message);}
         }
     }
 
-    private async Task SendTftp(string path,IPEndPoint peer,CancellationToken ct)
+    private async Task SendTftp(string path,IPEndPoint peer,Dictionary<string,string> requested,CancellationToken ct)
     {
         try
         {
-            using var client=new UdpClient(0);await using var file=File.OpenRead(path);
-            ushort block=1;var buffer=new byte[512];long sent=0;bool finished=false;
+            using var client=new UdpClient(0);
+            await using var file=File.OpenRead(path);
+            int blockSize=512;
+            if(requested.TryGetValue("blksize",out var requestedBlock)&&int.TryParse(requestedBlock,out var parsedBlock))
+                blockSize=Math.Clamp(parsedBlock,8,1468);
+            int timeoutSeconds=3;
+            if(requested.TryGetValue("timeout",out var requestedTimeout)&&int.TryParse(requestedTimeout,out var parsedTimeout))
+                timeoutSeconds=Math.Clamp(parsedTimeout,1,5);
+            bool negotiated=requested.ContainsKey("blksize")||requested.ContainsKey("tsize")||requested.ContainsKey("timeout");
+            if(negotiated)
+            {
+                using var ms=new MemoryStream();
+                void AddOption(string key,string value)
+                {
+                    var k=Encoding.ASCII.GetBytes(key);var v=Encoding.ASCII.GetBytes(value);
+                    ms.Write(k);ms.WriteByte(0);ms.Write(v);ms.WriteByte(0);
+                }
+                if(requested.ContainsKey("blksize"))AddOption("blksize",blockSize.ToString());
+                if(requested.ContainsKey("timeout"))AddOption("timeout",timeoutSeconds.ToString());
+                if(requested.ContainsKey("tsize"))AddOption("tsize",file.Length.ToString());
+                var body=ms.ToArray();var oack=new byte[body.Length+2];oack[1]=6;Buffer.BlockCopy(body,0,oack,2,body.Length);
+                bool gotAck=false;
+                for(int retry=0;retry<5&&!gotAck;retry++)
+                {
+                    await client.SendAsync(oack,peer,ct);
+                    try
+                    {
+                        var ack=await client.ReceiveAsync(ct).AsTask().WaitAsync(TimeSpan.FromSeconds(timeoutSeconds),ct);
+                        gotAck=ack.RemoteEndPoint.Address.Equals(peer.Address)&&ack.Buffer.Length>=4&&ack.Buffer[0]==0&&ack.Buffer[1]==4&&ack.Buffer[2]==0&&ack.Buffer[3]==0;
+                    }
+                    catch(TimeoutException){Activity?.Invoke($"TFTP 옵션 응답 대기 · {Path.GetFileName(path)} · 재시도 {retry+1}/5");}
+                }
+                if(!gotAck)throw new IOException("TFTP 옵션 확인(ACK 0) 시간 초과");
+            }
+            Activity?.Invoke($"TFTP 전송 시작 · {Path.GetFileName(path)} · {file.Length:N0} bytes · 블록 {blockSize} bytes");
+            ushort block=1;long sent=0;bool finished=false;var buffer=new byte[blockSize];
             while(!ct.IsCancellationRequested&&!finished)
             {
-                int n=await file.ReadAsync(buffer.AsMemory(0,512),ct);
+                int n=await file.ReadAsync(buffer.AsMemory(0,blockSize),ct);
                 var packet=new byte[n+4];packet[1]=3;packet[2]=(byte)(block>>8);packet[3]=(byte)block;
                 Buffer.BlockCopy(buffer,0,packet,4,n);
                 bool acked=false;
@@ -134,18 +190,18 @@ internal sealed class PxeHost : IDisposable
                     await client.SendAsync(packet,peer,ct);
                     try
                     {
-                        var ack=await client.ReceiveAsync(ct).AsTask().WaitAsync(TimeSpan.FromSeconds(3),ct);
-                        acked=ack.Buffer.Length>=4&&ack.Buffer[1]==4&&ack.Buffer[2]==packet[2]&&ack.Buffer[3]==packet[3];
+                        var ack=await client.ReceiveAsync(ct).AsTask().WaitAsync(TimeSpan.FromSeconds(timeoutSeconds),ct);
+                        acked=ack.RemoteEndPoint.Address.Equals(peer.Address)&&ack.Buffer.Length>=4&&ack.Buffer[0]==0&&ack.Buffer[1]==4&&ack.Buffer[2]==packet[2]&&ack.Buffer[3]==packet[3];
                     }
-                    catch(TimeoutException){Activity?.Invoke($"TFTP 응답 대기 · {Path.GetFileName(path)} · 블록 {block} · 재시도 {retry+1}/5");}
+                    catch(TimeoutException){Activity?.Invoke($"TFTP ACK 대기 · {Path.GetFileName(path)} · 블록 {block} · 재시도 {retry+1}/5");}
                 }
                 if(!acked)throw new IOException("TFTP ACK 시간 초과 · 블록 "+block);
                 sent+=n;TransferProgress?.Invoke(sent,file.Length);
-                if(n<512)finished=true;else block++;
+                if(n<blockSize)finished=true;else block++;
             }
-            Activity?.Invoke("TFTP 전송 완료 · "+Path.GetFileName(path));
+            Activity?.Invoke($"TFTP 전송 완료 · {Path.GetFileName(path)} · {sent:N0}/{file.Length:N0} bytes");
         }
-        catch(OperationCanceledException){}catch(Exception ex){Activity?.Invoke("TFTP 전송 오류: "+ex.Message);}
+        catch(OperationCanceledException){}catch(Exception ex){Activity?.Invoke("TFTP 전송 오류 · "+Path.GetFileName(path)+" · "+ex.Message);}
     }
 
     private async Task HttpLoop(CancellationToken ct)
