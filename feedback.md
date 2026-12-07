@@ -47,5 +47,11 @@
 - Commit: b8642e7e205d4cfaf8543adb9b5b23e882f0e99f.
 - Artifact: EasyPXE-0.03-x64 (artifact ID 16040382173; ZIP size 1,024,642 bytes).
 - iPXE download step, x64 compile, package assembly and artifact upload all succeeded.
-- Version 0.04 was then assigned because the 0.03 internal-PXE implementation build succeeded; matching app/project/package labels are now queued for the 0.04 build.
+- After the 0.03 internal-PXE implementation build succeeded, matching app/project/package labels were advanced to 0.04 and rebuilt successfully (GitHub Actions run 47777175428, run #24).
 - Important: CI success verifies compilation and packaging only. Actual DHCP/TFTP operation and physical Zorin ISO network boot have not yet been tested.
+
+- 0.04 build result: SUCCESS (GitHub Actions run 47777175428, run #24).
+- Commit: 25eabc579fb00c8a4f55ae9695dee83642bdadde.
+- Artifact: EasyPXE-0.04-x64 (artifact ID 16041430165; ZIP size 1,024,629 bytes).
+- iPXE payload download, x64 compilation, portable ZIP assembly and artifact upload all succeeded.
+- Physical direct-LAN PXE boot, DHCP client lease, TFTP transfer and Zorin ISO handoff remain unverified; do not treat CI success as proof of a working physical boot.
