@@ -64,3 +64,10 @@
 - Server-ready state is amber and says client not connected / waiting for PXE request. The traffic arrow animation starts only after an actual DHCP/PXE request is received.
 - DHCP request receipt updates the client status and activity log. Transfer progress remains driven by bytes actually written.
 - Corrected build attempt #31 is queued (commit 991a8dbcdaed437b36217c5c2f2934c6b2f9dd86); compile/package validation pending.
+
+## 0.05 build follow-up and clearer operation display
+- Build #31/#32 still failed because the earlier font-constructor replacement missed two overloads that included an explicit font size. Both remaining calls now use Font.FontFamily; corrected in commit 7b92f9b384094f25ca3e6407e524806d3e0412c7.
+- Added visible startup stages: network adapter check, BIOS/UEFI boot-file check, PXE service startup, then server ready / waiting for client.
+- Progress bar uses an indeterminate marquee while a task is active but exact byte progress is not yet available. During actual transfer it switches to measured bytes and percentage.
+- Activity labels distinguish client PXE request, TFTP boot-file download, iPXE script delivery, OS ISO download, completion, and errors. While idle, the UI explicitly says no download has started and is waiting for client network boot.
+- Build #34 is queued with the latest source; package validation pending.
