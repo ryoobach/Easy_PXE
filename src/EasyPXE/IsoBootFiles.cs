@@ -18,11 +18,11 @@ internal static class IsoBootFiles
         report("원본 ISO 직접 열기 · "+fullIsoPath+" · "+sourceInfo.Length.ToString("N0")+" bytes");
         using var source=new FileStream(fullIsoPath,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete);
         using var cd=new CDReader(source,true);
-        report("ISO 파일시스템 분석 중 · Zorin Casper 디렉터리 검색");
+        report("ISO 파일시스템 분석 중 · Casper 디렉터리 검색");
         var files=cd.GetFiles(@"\casper");
         string? kernel=files.FirstOrDefault(x=>Path.GetFileName(x).Equals("vmlinuz",StringComparison.OrdinalIgnoreCase));
         string? initrd=files.FirstOrDefault(x=>Path.GetFileName(x).StartsWith("initrd",StringComparison.OrdinalIgnoreCase));
-        if(kernel is null)throw new InvalidDataException("ISO 안에서 casper/vmlinuz 커널을 찾지 못했습니다. Zorin OS 라이브 ISO인지 확인해 주세요.");
+        if(kernel is null)throw new InvalidDataException("ISO 안에서 casper/vmlinuz 커널을 찾지 못했습니다. Ubuntu/Casper 기반 Linux 라이브 ISO인지 확인해 주세요.");
         if(initrd is null)throw new InvalidDataException("ISO 안에서 casper/initrd 초기 RAM 디스크를 찾지 못했습니다.");
         CopyFromIso(cd,kernel,Path.Combine(casper,"vmlinuz"),report,"Linux 커널");
         CopyFromIso(cd,initrd,Path.Combine(casper,"initrd"),report,"초기 RAM 디스크");

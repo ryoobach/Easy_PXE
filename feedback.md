@@ -235,3 +235,13 @@
 - HTTP ISO 전송은 64 KiB 단위로 매번 FlushAsync를 호출하던 방식을 1 MiB 버퍼 쓰기 + 응답 완료 시 flush로 변경. 전송 진행 UI 콜백은 250ms 간격으로 제한해 대량 BeginInvoke 큐 누적 방지. 사용자 에이전트도 전송 시작 로그에 기록.
 - UI: 상태/전송 패널을 단일 카드로 통합. 오류 시 카드 제목은 `PXE 작업 오류`, 상세 오류는 같은 카드 안에 표시. 맨 아래 중복 상태 표시줄 제거. 서버 실행 전 4단계 안내를 표시하고 실행 중 숨김. 서버 실행 중 다이렉트/공유기 탭 비활성화, 종료/시작 실패 시 다시 활성화.
 - 빌드 및 패키지 검증: 대기. 물리 PXE 전송/부팅 검증: 대기. 성공 확인 전 1.04 성공 빌드로 간주하지 않음.
+
+
+## 1.05 Casper ISO 네트워크 부팅 인자 호환성 수정
+- 기준: 1.04 (Actions run #149) 빌드 성공 후 다음 버전 1.05.
+- 사용자 진단 로그 `logs/EasyPXE_20261207_224910_479_f9906099.txt` 확인: HamoniKR Hanla 5.0 ISO 3,405,774,848 bytes. BIOS DHCP가 클라이언트 192.168.77.100에 주소를 할당하고 iPXE가 실행됨. 커널 11,780,352 bytes 및 initrd 50,240,387 bytes HTTP 전송은 모두 100% 완료. 그러나 `/boot.iso` 요청이 기록되지 않아 Casper가 라이브 ISO를 네트워크에서 가져오지 못한 상태로 판단.
+- 1.04의 TFTP 및 HTTP iPXE 스크립트가 모두 `iso-url=`을 전달하고 있었음. HamoniKR 5.0 기반 Ubuntu 22.04 계열 Casper에서는 `url=` 및 `netboot=url` 방식이 호환되므로, 두 스크립트의 인자를 `boot=casper ip=dhcp netboot=url url=http://서버:8080/boot.iso`로 통일.
+- 향후 로그에서 `/boot.iso` HTTP 요청과 ISO 전송 시작/완료 여부를 확인할 것. ISO 다운로드와 실제 라이브 데스크톱 진입은 아직 검증되지 않음.
+- ISO 분석 메시지와 오류 문구에서 Zorin 전용 표현을 제거하고 Casper 기반 Linux 일반 표현으로 수정.
+- 앱 창/정보창/로그/Assembly/File/InformationalVersion/Actions 산출물 표기를 1.05로 통일.
+- CI 빌드 및 패키지 검증 대기. 물리 PXE 재시험 대기.
