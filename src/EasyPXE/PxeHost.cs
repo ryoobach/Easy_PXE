@@ -136,7 +136,6 @@ internal sealed class PxeHost : IDisposable
                     var message=Encoding.ASCII.GetBytes("File not found: "+safeName);
                     var error=new byte[message.Length+5];error[1]=5;error[3]=1;
                     Buffer.BlockCopy(message,0,error,4,message.Length);
-                    using(error.AsSpan(error.Length-1)){}
                     error[^1]=0;
                     try{using var reply=new UdpClient(0);await reply.SendAsync(error,r.RemoteEndPoint,ct);}catch{}
                     continue;
