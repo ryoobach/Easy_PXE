@@ -174,3 +174,14 @@
 - Added the Windows DPAPI package dependency for protected token storage.
 - Source commit: 920512e993803c339b756f231bcbff4aa82a367e; project dependency commit: dd67c4ac2eb1c1d37d6382cc54173d3648c4b11f.
 - Build and upload validation pending. Version remains 0.08 until successful build. Physical PXE boot remains unverified.
+
+
+## 0.08 GitHub 로그 업로드 인증 재시도 및 오류 진단 보완
+- 사용자가 새 Fine-grained PAT를 생성하고도 로그 업로드가 실패한다고 보고함.
+- 코드 점검 결과, 업로드 요청 전에 토큰을 먼저 로컬 저장하고 있어 인증/권한 오류가 나도 잘못된 토큰이 계속 재사용될 수 있었음.
+- HTTP 401/403 응답 시 저장된 토큰 파일을 초기화해 다음 전송 시 새 토큰을 다시 입력하도록 수정.
+- GitHub API 응답 본문을 오류 대화상자에 표시해 실제 거부 사유를 확인할 수 있도록 수정.
+- GitHub API 버전 헤더 `2022-11-28` 추가.
+- 토큰은 업로드 성공 후에만 DPAPI로 저장하도록 변경. 실패 시 로컬 로그는 계속 보존.
+- Source commit: 5301e35f78a3b2eef039bb33611c7e630c1b981e.
+- CI 빌드 및 실제 GitHub 로그 업로드 검증 대기. 업로드 성공 확인 전까지 기능 완료로 표시하지 않음.
