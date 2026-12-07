@@ -7,6 +7,11 @@ using System.Linq;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Windows.Forms;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+using System.Security.Cryptography;
 
 namespace EasyPXE;
 
@@ -20,7 +25,7 @@ internal sealed class MainForm : Form
     private readonly Color navy=Color.FromArgb(21,39,62),blue=Color.FromArgb(43,126,235),pale=Color.FromArgb(235,243,255);
     private readonly TextBox imagePath=new();
     private readonly Label status=new(),networkId=new(),serverState=new(),activityTitle=new(),transferText=new(),flowArrow=new();
-    private readonly Button connect=new(),disconnect=new();
+    private readonly Button connect=new(),disconnect=new(),logsButton=new();
     private readonly Panel directPanel=new(),routerPanel=new(),stateDot=new();
     private readonly ListBox activity=new();
     private readonly ProgressBar transfer=new();
@@ -80,10 +85,11 @@ internal sealed class MainForm : Form
         transferCard.Controls.AddRange([transferText,transfer]);
 
         activityTitle.SetBounds(24,416,300,22);activityTitle.Text="실시간 활동 내역";activityTitle.Font=new Font(Font.FontFamily,10,FontStyle.Bold);
+        logsButton.Text="GitHub 로그 전송";logsButton.SetBounds(ClientSize.Width-174,412,150,28);logsButton.Anchor=AnchorStyles.Top|AnchorStyles.Right;logsButton.BackColor=blue;logsButton.ForeColor=Color.White;logsButton.FlatStyle=FlatStyle.Flat;logsButton.FlatAppearance.BorderSize=0;logsButton.Font=new Font(Font.FontFamily,9,FontStyle.Bold);logsButton.Cursor=Cursors.Hand;logsButton.Click+=async (_,_)=>await UploadLogsToGitHubAsync();
         activity.SetBounds(24,440,ClientSize.Width-48,Math.Max(120,ClientSize.Height-488));activity.Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;
         activity.BorderStyle=BorderStyle.FixedSingle;activity.BackColor=Color.White;activity.ForeColor=navy;activity.HorizontalScrollbar=true;
         status.SetBounds(24,ClientSize.Height-32,ClientSize.Width-48,24);status.Anchor=AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;status.Text="상태: 대기 중";status.ForeColor=Color.FromArgb(91,112,143);
-        Controls.AddRange([logo,heading,subtitle,about,directTab,routerTab,directPanel,routerPanel,liveCard,transferCard,activityTitle,activity,status]);
+        Controls.AddRange([logo,heading,subtitle,about,directTab,routerTab,directPanel,routerPanel,liveCard,transferCard,activityTitle,logsButton,activity,status]);
 
         pulse.Interval=420;pulse.Tick+=(_,_)=>{pulseFrame=(pulseFrame+1)%4;flowArrow.Text="서버  "+new string('─',10)+" "+new string('›',pulseFrame+1)+new string('─',4)+"  클라이언트";};
         FormClosing+=(_,_)=>StopServer();SelectMode(false,directTab,routerTab);
@@ -317,6 +323,102 @@ internal sealed class MainForm : Form
         foreach(var item in activity.Items)
             extent=Math.Max(extent,TextRenderer.MeasureText(item?.ToString()??string.Empty,activity.Font).Width+SystemInformation.VerticalScrollBarWidth+12);
         activity.HorizontalExtent=extent;
+    }
+
+
+    private static string LogDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"EasyPXE","Logs");
+    private static string TokenFile => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"EasyPXE","github-token.dat");
+    private static readonly HttpClient GitHubHttp = new();
+
+    private string? ReadGitHubToken()
+    {
+        try
+        {
+            if(!File.Exists(TokenFile))return null;
+            return Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(TokenFile),null,DataProtectionScope.CurrentUser));
+        }
+        catch(Exception ex){AddActivity("GitHub 인증 정보 복호화 실패 · "+ex.Message);return null;}
+    }
+
+    private void SaveGitHubToken(string token)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(TokenFile)!);
+        File.WriteAllBytes(TokenFile,ProtectedData.Protect(Encoding.UTF8.GetBytes(token),null,DataProtectionScope.CurrentUser));
+    }
+
+    private string? PromptGitHubToken()
+    {
+        using var dialog=new Form{Text="GitHub 로그 전송 설정",FormBorderStyle=FormBorderStyle.FixedDialog,StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(520,190),MaximizeBox=false,MinimizeBox=false,ShowInTaskbar=false,BackColor=Color.White,Font=new Font("Malgun Gothic",9.5F)};
+        var info=new Label{Text="최초 1회 GitHub 인증이 필요합니다. Fine-grained PAT를 만들고\r\n저장소 ryoobach/Easy_PXE에 Contents: Read and write 권한만 부여하세요.\r\n토큰은 이 Windows 계정의 DPAPI로 암호화해 PC 안에 보관합니다.",Location=new Point(18,16),Size=new Size(484,64)};
+        var tokenBox=new TextBox{Location=new Point(18,88),Size=new Size(484,28),UseSystemPasswordChar=true};
+        var save=MakeButton("저장하고 전송",130,34,238,138,blue,Color.White);
+        var cancel=MakeButton("취소",90,34,382,138,Color.FromArgb(235,240,248),navy);
+        string? token=null;
+        save.Click+=(_,_)=>{if(string.IsNullOrWhiteSpace(tokenBox.Text)){MessageBox.Show(dialog,"GitHub 토큰을 입력해 주세요.","Easy PXE",MessageBoxButtons.OK,MessageBoxIcon.Information);return;}token=tokenBox.Text.Trim();dialog.DialogResult=DialogResult.OK;dialog.Close();};
+        cancel.Click+=(_,_)=>{dialog.DialogResult=DialogResult.Cancel;dialog.Close();};
+        dialog.Controls.AddRange([info,tokenBox,save,cancel]);dialog.AcceptButton=save;dialog.CancelButton=cancel;
+        return dialog.ShowDialog(this)==DialogResult.OK?token:null;
+    }
+
+    private async System.Threading.Tasks.Task UploadLogsToGitHubAsync()
+    {
+        logsButton.Enabled=false;logsButton.Text="전송 중...";
+        string localPath="";
+        try
+        {
+            AddActivity("GitHub 로그 전송 시작");
+            string stamp=DateTime.UtcNow.ToString("yyyyMMdd_HHmmss_fff");
+            string fileName=$"EasyPXE_{stamp}_{Guid.NewGuid().ToString("N")[..8]}.txt";
+            Directory.CreateDirectory(LogDirectory);
+            var lines=new System.Collections.Generic.List<string>
+            {
+                "Easy PXE diagnostic log",
+                "App version: 0.08",
+                "Captured UTC: "+DateTime.UtcNow.ToString("O"),
+                "OS: "+Environment.OSVersion,
+                "Runtime: "+Environment.Version,
+                "Selected image: "+(string.IsNullOrWhiteSpace(imagePath.Text)?"(none)":Path.GetFileName(imagePath.Text)),
+                "Current status: "+status.Text,
+                "",
+                "Activity (newest first):"
+            };
+            foreach(var item in activity.Items)lines.Add(item?.ToString()??string.Empty);
+            string logText=string.Join(Environment.NewLine,lines);
+            localPath=Path.Combine(LogDirectory,fileName);
+            await File.WriteAllTextAsync(localPath,logText,new UTF8Encoding(false));
+
+            string? token=ReadGitHubToken();
+            if(string.IsNullOrWhiteSpace(token))
+            {
+                token=PromptGitHubToken();
+                if(string.IsNullOrWhiteSpace(token)){AddActivity("GitHub 로그 전송 취소 · 로컬 로그 보존: "+localPath);return;}
+                SaveGitHubToken(token);
+            }
+
+            string apiUrl="https://api.github.com/repos/ryoobach/Easy_PXE/contents/logs/"+Uri.EscapeDataString(fileName);
+            using var request=new HttpRequestMessage(HttpMethod.Put,apiUrl);
+            request.Headers.Authorization=new AuthenticationHeaderValue("Bearer",token);
+            request.Headers.UserAgent.ParseAdd("EasyPXE-Diagnostic-Uploader/1.0");
+            request.Headers.Accept.ParseAdd("application/vnd.github+json");
+            string payload=JsonSerializer.Serialize(new{message="Add Easy PXE diagnostic log "+fileName,content=Convert.ToBase64String(Encoding.UTF8.GetBytes(logText)),branch="main"});
+            request.Content=new StringContent(payload,Encoding.UTF8,"application/json");
+            using var response=await GitHubHttp.SendAsync(request);
+            string responseBody=await response.Content.ReadAsStringAsync();
+            if(!response.IsSuccessStatusCode)
+            {
+                if(response.StatusCode==System.Net.HttpStatusCode.Unauthorized||response.StatusCode==System.Net.HttpStatusCode.Forbidden)
+                    throw new InvalidOperationException("GitHub 인증 또는 저장소 Contents 쓰기 권한을 확인해 주세요. 로컬 로그는 보존했습니다. HTTP "+(int)response.StatusCode);
+                throw new InvalidOperationException("GitHub 업로드 실패 · HTTP "+(int)response.StatusCode+" · "+responseBody);
+            }
+            AddActivity("GitHub 로그 저장 성공 · logs/"+fileName);
+            MessageBox.Show(this,"로그를 GitHub 저장소의 logs 폴더에 저장했습니다.\r\n파일: "+fileName+"\r\n\r\n로컬 원본도 보관했습니다.","로그 전송 완료",MessageBoxButtons.OK,MessageBoxIcon.Information);
+        }
+        catch(Exception ex)
+        {
+            AddActivity("GitHub 로그 전송 실패 · "+ex.Message+" · 로컬 로그: "+localPath);
+            MessageBox.Show(this,"GitHub 로그 전송에 실패했습니다.\r\n로컬 로그는 보존했습니다.\r\n\r\n"+ex.Message,"로그 전송 실패",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+        }
+        finally{logsButton.Enabled=true;logsButton.Text="GitHub 로그 전송";}
     }
 
     private void InstallFirewallRules()
