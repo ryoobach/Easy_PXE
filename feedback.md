@@ -218,3 +218,11 @@
 - User tested the 0.11 package and uploaded logs/EasyPXE_20261207_121216_326_fd0a9c37.txt. The server configures the direct Ethernet adapter as 192.168.77.1/24 and extracts the Zorin kernel and initrd successfully, but startup fails immediately after preparing the HTTP ISO source with "지정된 네트워크 이름의 형식이 틀립니다."; DHCP/TFTP/HTTP ready messages are never emitted.
 - The 0.11 change from the previously working wildcard HttpListener prefix to an IP-specific prefix is the only new listener startup change and is the likely regression. Restore the wildcard prefix `http://+:8080/`; retain the direct-link server IP in DHCP/iPXE URLs, Casper `iso-url=` handoff, HTTP keep-alive disablement, and 256 KiB response buffer.
 - Advance the next package to 0.12 because 0.11 already built successfully. CI build pending; physical server startup and Zorin boot must be retested.
+
+
+## 0.13 HTTP 대용량 ISO 전송 안정화 시도
+- 0.12 사용자의 최신 로그(logs/EasyPXE_20261207_124329_279_615349ce.txt)에서 Bodhi ISO 1,290,584,064 bytes 전송이 727,973,888 bytes(56%)에서 연결 종료됨을 확인. DHCP 요청/응답, BIOS iPXE 체인로딩, vmlinuz 11,586,408 bytes 및 initrd 117,857,411 bytes 전송은 완료됨.
+- HTTP 전송 예외는 클라이언트 192.168.77.100과의 연결에서 발생했고 Range 헤더는 없었음.
+- HTTP 응답 스트림의 전송 단위를 256 KiB에서 64 KiB로 낮추고 각 청크 기록 후 FlushAsync를 수행해 대용량 파일 전송 시 버퍼링을 줄이고 전송 흐름을 더 자주 네트워크 스택에 전달하도록 변경.
+- 앱 창 제목, Assembly/File/Informational 버전, 진단 로그 버전 및 Actions artifact 이름을 모두 0.13으로 통일.
+- CI 성공 여부 확인 전까지 0.13 성공 빌드로 간주하지 않음. 물리 PXE 재시험은 새 artifact로 별도 확인 필요.
