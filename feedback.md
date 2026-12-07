@@ -246,3 +246,10 @@
 - Hardened Windows TFTP UDP transfer sockets by disabling WSAECONNRESET delivery for ICMP Port Unreachable notifications and handling any remaining UDP connection-reset notifications inside the normal TFTP retry loops.
 - Updated app title, About version, diagnostic version, assembly/file/informational versions, and artifact folder/name to 1.02.
 - Build and package validation pending. No claim of successful physical PXE boot until the user retests the 1.02 package.
+
+
+## 1.03 DHCP/PXE handoff diagnostics
+- User tested 1.02 on an existing Windows XP laptop; the PXE attempt exited and the machine continued to its installed Windows XP, so network boot was not achieved.
+- Retain the 1.02 DHCP lease collision correction and add clearer DHCP request diagnostics for client MAC, DHCP message type, requested IP, requested server identifier, assigned lease IP, architecture, and selected boot filename.
+- Update application title, diagnostic version, assembly/file/informational versions, and artifact name to 1.03.
+- This is a diagnostic follow-up build, not proof that the XP laptop has network-booted. The next physical test log is required to identify whether the firmware receives DHCP, fetches the BIOS iPXE loader, and reaches the iPXE script.
