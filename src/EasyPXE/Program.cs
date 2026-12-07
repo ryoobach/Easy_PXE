@@ -61,7 +61,7 @@ internal sealed class MainForm : Form
 
         routerPanel.SetBounds(24,148,ClientSize.Width-48,220);routerPanel.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
         routerPanel.BackColor=Color.White;routerPanel.BorderStyle=BorderStyle.FixedSingle;
-        routerPanel.Controls.Add(new Label{Text="공유기 연결은 다음 단계에서 구현합니다.",AutoSize=true,Location=new Point(24,28),ForeColor=Color.FromArgb(91,112,143),Font=new Font(Font,FontStyle.Bold)});
+        routerPanel.Controls.Add(new Label{Text="공유기 연결은 다음 단계에서 구현합니다.",AutoSize=true,Location=new Point(24,28),ForeColor=Color.FromArgb(91,112,143),Font=new Font(Font.FontFamily,10,FontStyle.Bold)});
 
         var liveCard=new Panel{Location=new Point(24,382),Size=new Size(ClientSize.Width-48,104),Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right,BackColor=Color.White,BorderStyle=BorderStyle.FixedSingle};
         stateDot.SetBounds(18,18,14,14);stateDot.BackColor=Color.DarkGray;
@@ -119,11 +119,11 @@ internal sealed class MainForm : Form
             File.WriteAllText(Path.Combine(root,"boot.ipxe"),$"#!ipxe\nsanboot --no-describe http://{addr.Address}:8080/boot.iso || shell\n");
             host=new PxeHost(root,imagePath.Text,addr.Address,addr.IPv4Mask);
             host.Activity+=OnHostActivity;host.TransferProgress+=OnTransferProgress;host.Start();
-            networkId.Text="네트워크 ID\r\n"+addr.Address;networkId.BackColor=Color.FromArgb(225,246,235);
-            serverState.Text="서버 실행 중 · 클라이언트 PXE 요청 대기";serverState.ForeColor=Color.FromArgb(24,132,76);stateDot.BackColor=Color.FromArgb(24,175,95);
-            status.Text="상태: 내장 PXE 서버 정상 실행 · "+nic.Name;connect.Enabled=false;connect.Text="실행 중";
-            flowArrow.ForeColor=blue;transferText.Text="전송 대기 · 클라이언트가 네트워크 부팅을 시작하면 여기에 표시됩니다.";
-            pulse.Start();AddActivity("서버 시작 완료 · "+nic.Name+" / "+addr.Address);
+            var ipBytes=addr.Address.GetAddressBytes();var apipa=ipBytes[0]==169&&ipBytes[1]==254;networkId.Text=(apipa?"서버 IP · 링크로컬":"서버 IP")+"\r\n"+addr.Address;networkId.BackColor=apipa?Color.FromArgb(255,244,214):Color.FromArgb(225,246,235);
+            serverState.Text="PXE 서버 실행 중 · 클라이언트 미접속 · 요청 대기";serverState.ForeColor=Color.FromArgb(174,112,20);stateDot.BackColor=Color.FromArgb(232,166,48);
+            status.Text=apipa?"상태: 서버 실행 중. 169.254.x.x 임시 IP이며 클라이언트 요청은 아직 없습니다.":"상태: PXE 서버 실행 · 클라이언트 요청 대기 · "+nic.Name;connect.Enabled=false;connect.Text="실행 중";
+            flowArrow.ForeColor=Color.FromArgb(150,160,175);flowArrow.Text="서버  ───────────────  클라이언트 (요청 대기)";transferText.Text="전송 대기 · 현재 클라이언트 접속/요청이 확인되지 않았습니다.";
+            AddActivity("서버 프로세스 시작 · "+nic.Name+" / 서버 IP "+addr.Address);if(apipa)AddActivity("주의: 169.254.x.x는 DHCP 주소를 받지 못했을 때 Windows가 자동 부여하는 링크로컬 임시 주소입니다. 이 주소만으로 클라이언트 연결을 뜻하지 않습니다.");AddActivity("DHCP 요청 수신 전 · 클라이언트 PXE 부팅 대기");
         }
         catch(Exception ex){host?.Dispose();host=null;serverState.Text="서버 시작 실패";serverState.ForeColor=Color.Firebrick;stateDot.BackColor=Color.Firebrick;status.Text="상태: 서버 시작 실패";AddActivity("시작 실패 · "+ex.Message);MessageBox.Show(ex.Message,"PXE 서버 시작 실패",MessageBoxButtons.OK,MessageBoxIcon.Error);}
     }
@@ -131,7 +131,7 @@ internal sealed class MainForm : Form
     private void OnHostActivity(string message)
     {
         if(IsDisposed||!IsHandleCreated)return;
-        BeginInvoke(new Action(()=>{AddActivity(message);if(message.Contains("PXE 요청 수신")){serverState.Text="클라이언트 요청 수신 · 부트 파일 전달 중";serverState.ForeColor=Color.FromArgb(24,132,76);flowArrow.ForeColor=blue;}if(message.Contains("전송 완료")){transferText.Text=message;transfer.Value=100;}}));
+        BeginInvoke(new Action(()=>{AddActivity(message);if(message.Contains("PXE 요청 수신")){pulse.Start();serverState.Text="클라이언트 PXE 요청 수신 · 부트 파일 전달 중";serverState.ForeColor=Color.FromArgb(24,132,76);stateDot.BackColor=Color.FromArgb(24,175,95);flowArrow.ForeColor=blue;status.Text="상태: 클라이언트 요청 확인 · "+message;}if(message.Contains("전송 완료")){transferText.Text=message;transfer.Value=100;}}));
     }
     private void OnTransferProgress(long sent,long total)
     {
