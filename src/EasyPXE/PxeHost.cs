@@ -30,7 +30,7 @@ internal sealed class PxeHost : IDisposable
         dhcp = new UdpClient(new IPEndPoint(IPAddress.Any,67)) { EnableBroadcast=true };
         tftp = new UdpClient(new IPEndPoint(IPAddress.Any,69));
         http = new HttpListener();
-        http.Prefixes.Add("http://+:8080/");
+        http.Prefixes.Add($"http://{serverIp}:8080/");
         http.Start();
         Activity?.Invoke("DHCP UDP 67 시작 · 클라이언트 주소 할당 대기");
         Activity?.Invoke("TFTP UDP 69 시작 · BIOS/UEFI 부트 파일 대기");
@@ -276,7 +276,7 @@ internal sealed class PxeHost : IDisposable
             if(path=="/boot.ipxe")
             {
                 Activity?.Invoke("iPXE 스크립트 요청 · "+c.Request.RemoteEndPoint?.Address);
-                string script=$"#!ipxe\necho Easy PXE - Zorin OS network boot\ndhcp\necho Loading Zorin kernel...\nkernel http://{serverIp}:8080/casper/vmlinuz ip=dhcp boot=casper netboot=url url=http://{serverIp}:8080/boot.iso ---\necho Loading Zorin initrd...\ninitrd http://{serverIp}:8080/casper/initrd\necho Starting Zorin OS...\nboot\n";
+                string script=$"#!ipxe\necho Easy PXE - Zorin OS network boot\ndhcp\necho Loading Zorin kernel...\nkernel http://{serverIp}:8080/casper/vmlinuz ip=dhcp boot=casper iso-url=http://{serverIp}:8080/boot.iso debug=1 ---\necho Loading Zorin initrd...\ninitrd http://{serverIp}:8080/casper/initrd\necho Starting Zorin OS...\nboot\n";
                 var bytes=Encoding.UTF8.GetBytes(script);c.Response.ContentType="text/plain";c.Response.ContentLength64=bytes.Length;
                 if(c.Request.HttpMethod!="HEAD")await c.Response.OutputStream.WriteAsync(bytes,ct);
                 return;
@@ -323,7 +323,7 @@ internal sealed class PxeHost : IDisposable
         }
         string client=c.Request.RemoteEndPoint?.Address.ToString()??"알 수 없는 클라이언트";
         bool isIso=path.EndsWith(".iso",StringComparison.OrdinalIgnoreCase);
-        c.Response.StatusCode=code;c.Response.ContentType="application/octet-stream";
+        c.Response.StatusCode=code;c.Response.ContentType="application/octet-stream";c.Response.KeepAlive=false;c.Response.SendChunked=false;
         c.Response.ContentLength64=length;c.Response.AddHeader("Accept-Ranges","bytes");
         if(code==206)c.Response.AddHeader("Content-Range",$"bytes {start}-{start+length-1}/{info.Length}");
         if(c.Request.HttpMethod=="HEAD")
@@ -333,7 +333,7 @@ internal sealed class PxeHost : IDisposable
         }
         Activity?.Invoke((isIso?"ISO":"HTTP 부트 파일")+" 전송 시작 · "+Path.GetFileName(path)+" · 클라이언트 "+client+" · 전송 대상 "+length.ToString("N0")+" / 파일 전체 "+info.Length.ToString("N0")+" bytes · 시작 위치 "+start.ToString("N0")+" · HTTP "+code);
         await using var f=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read,1024*1024,FileOptions.Asynchronous|FileOptions.SequentialScan);
-        f.Position=start;var buffer=new byte[1024*1024];long sent=0;int n;int lastLoggedPercent=-1;
+        f.Position=start;var buffer=new byte[256*1024];long sent=0;int n;int lastLoggedPercent=-1;
         try
         {
             while(sent<length&&(n=await f.ReadAsync(buffer.AsMemory(0,(int)Math.Min(buffer.Length,length-sent)),ct))>0)
