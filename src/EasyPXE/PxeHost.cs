@@ -67,7 +67,7 @@ internal sealed class PxeHost : IDisposable
             try
             {
                 await dhcp!.SendAsync(offer.AsMemory(0,p+1),new IPEndPoint(IPAddress.Broadcast,68),ct);
-                Activity?.Invoke($"DHCP {(msg==2?"DISCOVER/OFFER":"REQUEST/ACK")} · {mac} · {(arch==7||arch==9?"UEFI":"BIOS")} · {client} · {boot}");
+                Activity?.Invoke($"PXE 요청 수신 · DHCP {(msg==2?"DISCOVER/OFFER":"REQUEST/ACK")} · {mac} · {(arch==7||arch==9?"UEFI":"BIOS")} · {client} · {boot}");
                 if(isIpxe)Activity?.Invoke("iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정");
             }
             catch(Exception ex){Activity?.Invoke("DHCP 응답 오류: "+ex.Message);}
@@ -101,6 +101,7 @@ internal sealed class PxeHost : IDisposable
             int end=Array.IndexOf(data,(byte)0,2);if(end<0)continue;
             var name=Encoding.ASCII.GetString(data,2,end-2);var path=Path.Combine(root,Path.GetFileName(name));
             if(!File.Exists(path)){Activity?.Invoke("TFTP 파일 없음: "+name);continue;}
+            if(name.Equals("boot.ipxe",StringComparison.OrdinalIgnoreCase))Activity?.Invoke("iPXE 스크립트 요청 · "+r.RemoteEndPoint.Address);
             Activity?.Invoke($"TFTP 전송 시작 · {name} · {r.RemoteEndPoint.Address}");
             _=SendTftp(path,r.RemoteEndPoint,ct);
         }
