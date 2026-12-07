@@ -88,7 +88,12 @@ internal sealed class PxeHost : IDisposable
             try
             {
                 await dhcp!.SendAsync(offer.AsMemory(0,p+1),new IPEndPoint(IPAddress.Broadcast,68),ct);
-                Activity?.Invoke($"PXE 요청 수신 · DHCP {(msg==2?"DISCOVER/OFFER":"REQUEST/ACK")} · {mac} · {(arch==7||arch==9?"UEFI":"BIOS")} · {client} · {boot}");
+                string requestedIp=options.TryGetValue(50,out var requestedAddress)&&requestedAddress.Length==4
+                    ? new IPAddress(requestedAddress).ToString() : "(요청 없음)";
+                string requestedServer=options.TryGetValue(54,out var requestedServerBytes)&&requestedServerBytes.Length==4
+                    ? new IPAddress(requestedServerBytes).ToString() : "(서버 지정 없음)";
+                string dhcpStage=msg==2?"DISCOVER/OFFER":"REQUEST/ACK";
+                Activity?.Invoke($"PXE 요청 수신 · DHCP {dhcpStage} · MAC {mac} · 요청 IP {requestedIp} · 요청 서버 {requestedServer} · 할당 IP {client} · {(arch==7||arch==9?"UEFI":"BIOS")} · 부트 파일 {boot} · 서버 {serverIp}");
                 if(isIpxe)Activity?.Invoke("iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정");
             }
             catch(Exception ex){Activity?.Invoke("DHCP 응답 오류: "+ex.Message);}
