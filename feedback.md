@@ -147,3 +147,12 @@
 - Enabled the ListBox horizontal scrollbar and dynamically recalculated its horizontal extent from the currently retained activity entries, while preserving the existing vertical scrolling and 100-entry limit.
 - Source commit: 4b4318f8853752f06cc161eb4bb4f2982e0745a2.
 - CI build pending; physical PXE behavior unchanged and remains unverified.
+
+
+## 0.08 interface cleanup and per-user data directory
+- Removed the Help button and its help dialog entirely, as requested.
+- Replaced the filled rectangular About button with a small transparent circled-information glyph; it still opens the application information window.
+- Changed selected-image settings and generated BootFiles cache from a developer-name subfolder to %LocalAppData%\\EasyPXE, so the path is independent of the Windows account display name.
+- Updated window title, About version, assembly/package version and artifact naming to 0.08 (the next build after successful 0.07).
+- Source commit: fe8f0092101847f4b28118edc869626a68d86029; project version commit: 0a22145c2a182da4febe8881c5688d10f060f0a3; workflow commit: 7f5011f5cef91277dee22d7417756bb062940b6f.
+- CI build and package verification pending. Physical PXE boot remains unverified.
