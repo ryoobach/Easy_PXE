@@ -194,3 +194,13 @@
 - Normalize TFTP RRQ names by removing URI query/fragment suffixes and URL-decoding before resolving the local file. Log both raw request and normalized filename.
 - CI build #84 for the preceding 0.08 authentication/log-uploader fix succeeded; artifact EasyPXE-0.08-x64 was produced. User's latest upload is confirmed in logs/.
 - Version advanced to 0.09 only after successful 0.08 build; this TFTP fix is queued for its own CI build. Physical PXE boot remains unverified until the user retests with the 0.09 package.
+
+
+## 0.10 HTTP ISO transfer diagnostics and single-extraction artifact
+- New physical-test log logs/EasyPXE_20261207_111246_934_9705ac7d.txt confirms BIOS DHCP assignment, successful TFTP chainload, successful HTTP kernel/initrd delivery, then an HTTP failure while serving the 3,909,091,328-byte Zorin ISO: "지정된 네트워크 이름을 더 이상 사용할 수 없습니다."
+- Added per-request client IP, requested path, HTTP method/status, Range start, requested transfer length, and full file size to server activity.
+- Added measured HTTP transfer progress entries at 5% intervals with sent bytes, transfer target bytes, full file size, and percentage.
+- On client disconnect/write failure, record exact bytes sent, percentage, client IP, Range header, exception type, and exception message; treat it as a client-side transfer interruption rather than implying the server process itself failed.
+- Updated server UI wording from client download perspective to server-side "클라이언트로 파일 전송 중".
+- Corrected artifact packaging: upload the prepared EasyPXE-0.10-x64/ directory directly as the GitHub Actions artifact instead of placing a ZIP inside the artifact ZIP. The downloaded artifact now contains the executable and support folders directly, avoiding the same-name double extraction.
+- Source and packaging changes committed for version 0.10. CI build and artifact inspection pending. Physical ISO transfer and successful Zorin desktop boot remain unverified until the user retests.
