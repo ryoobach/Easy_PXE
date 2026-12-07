@@ -43,8 +43,10 @@ internal sealed class MainForm : Form
         if(File.Exists(logoPath)){using var src=Image.FromFile(logoPath);logo.Image=new Bitmap(src);}
         var heading=new Label{Text="Easy PXE Boot",AutoSize=true,Font=new Font("Malgun Gothic",19,FontStyle.Bold),Location=new Point(84,25),ForeColor=navy};
         var subtitle=new Label{Text="네트워크 부팅 서버",AutoSize=true,Location=new Point(86,54),ForeColor=Color.FromArgb(105,122,145)};
-        var help=MakeButton("?",44,44,0,0,navy,Color.White);help.Anchor=AnchorStyles.Top|AnchorStyles.Right;help.Location=new Point(ClientSize.Width-68,20);
+        var help=MakeButton("?",40,40,0,0,navy,Color.White);help.Anchor=AnchorStyles.Top|AnchorStyles.Right;help.Location=new Point(ClientSize.Width-56,20);
         help.Click+=(_,_)=>MessageBox.Show("연결을 누르면 이 PC에서 PXE 서버가 실행됩니다. 아래 상태 영역에서 서버 대기, 클라이언트 요청, 부트 파일 및 ISO 전송 진행을 확인할 수 있습니다. 실제 부팅 여부는 클라이언트 PC 화면에서 확인해야 합니다.","Easy PXE 도움말",MessageBoxButtons.OK,MessageBoxIcon.Information);
+        var about=MakeButton("ⓘ",40,40,0,0,navy,Color.White);about.Anchor=AnchorStyles.Top|AnchorStyles.Right;about.Location=new Point(ClientSize.Width-104,20);
+        about.Click+=(_,_)=>ShowAbout();
 
         var directTab=MakeButton("↔  다이렉트 연결",340,52,24,82,Color.White,navy);directTab.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
         var routerTab=MakeButton("▣  공유기 연결",340,52,376,82,Color.White,navy);routerTab.Anchor=AnchorStyles.Top|AnchorStyles.Right;
@@ -83,11 +85,44 @@ internal sealed class MainForm : Form
         activity.SetBounds(24,440,ClientSize.Width-48,Math.Max(120,ClientSize.Height-488));activity.Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;
         activity.BorderStyle=BorderStyle.FixedSingle;activity.BackColor=Color.White;activity.ForeColor=navy;
         status.SetBounds(24,ClientSize.Height-32,ClientSize.Width-48,24);status.Anchor=AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;status.Text="상태: 대기 중";status.ForeColor=Color.FromArgb(91,112,143);
-        Controls.AddRange([logo,heading,subtitle,help,directTab,routerTab,directPanel,routerPanel,liveCard,transferCard,activityTitle,activity,status]);
+        Controls.AddRange([logo,heading,subtitle,about,help,directTab,routerTab,directPanel,routerPanel,liveCard,transferCard,activityTitle,activity,status]);
 
         pulse.Interval=420;pulse.Tick+=(_,_)=>{pulseFrame=(pulseFrame+1)%4;flowArrow.Text="서버  "+new string('─',10)+" "+new string('›',pulseFrame+1)+new string('─',4)+"  클라이언트";};
         FormClosing+=(_,_)=>StopServer();SelectMode(false,directTab,routerTab);
         Resize+=(_,_)=>{transfer.Width=Math.Max(100,transferCard.ClientSize.Width-32);};
+    }
+
+    private void ShowAbout()
+    {
+        using var dialog=new Form
+        {
+            Text="Easy PXE 정보",
+            FormBorderStyle=FormBorderStyle.FixedDialog,
+            StartPosition=FormStartPosition.CenterParent,
+            ClientSize=new Size(430,300),
+            MaximizeBox=false,
+            MinimizeBox=false,
+            ShowInTaskbar=false,
+            BackColor=Color.White,
+            Font=new Font("Malgun Gothic",9.5F)
+        };
+        if(Icon is not null)dialog.Icon=Icon;
+        var appIcon=new PictureBox{Location=new Point(28,24),Size=new Size(72,72),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
+        if(Icon is not null)appIcon.Image=Icon.ToBitmap();
+        var appName=new Label{Text="Easy PXE",Location=new Point(120,28),Size=new Size(270,34),Font=new Font("Malgun Gothic",19,FontStyle.Bold),ForeColor=navy};
+        var version=new Label{Text="버전  0.07",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
+        var date=new Label{Text="개발일  2026년 12월 7일",Location=new Point(122,94),Size=new Size(270,22),ForeColor=Color.FromArgb(91,112,143)};
+        var line=new Panel{Location=new Point(28,124),Size=new Size(374,1),BackColor=Color.FromArgb(220,230,243)};
+        var teamLogo=new PictureBox{Location=new Point(32,148),Size=new Size(104,104),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
+        var teamPath=Path.Combine(AppContext.BaseDirectory,"Resources","js_choiPD_icon.png");
+        if(File.Exists(teamPath)){using var src=Image.FromFile(teamPath);teamLogo.Image=new Bitmap(src);}
+        var teamCaption=new Label{Text="함께 만드는 사람들",Location=new Point(154,154),Size=new Size(230,24),ForeColor=Color.FromArgb(91,112,143)};
+        var names=new Label{Text="Ryoo Jaesang  &  최피디",Location=new Point(154,184),Size=new Size(240,34),Font=new Font("Malgun Gothic",13,FontStyle.Bold),ForeColor=navy};
+        var close=MakeButton("닫기",86,32,316,252,blue,Color.White);
+        close.Click+=(_,_)=>dialog.Close();
+        dialog.Controls.AddRange([appIcon,appName,version,date,line,teamLogo,teamCaption,names,close]);
+        dialog.AcceptButton=close;
+        dialog.ShowDialog(this);
     }
 
     private static string ImageSettingPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"RyooJaesang","EasyPXE","selected-image.txt");
