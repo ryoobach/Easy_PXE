@@ -223,9 +223,9 @@ internal sealed class MainForm : Form
     private void InstallFirewallRules()
     {
         RemoveFirewallRules();
+        firewallRulesInstalled=true;
         RunNetsh("advfirewall firewall add rule name=EasyPXE-Direct-UDP dir=in action=allow protocol=UDP localport=67,69 profile=any");
-        RunNetsh("advfirewall firewall add rule name=EasyPXE-Direct-HTTP dir=in action=allow protocol=TCP localport=8080 profile=any");
-        firewallRulesInstalled=true;AddActivity("Windows 방화벽 허용 규칙 적용 · UDP 67/69, TCP 8080");
+        RunNetsh("advfirewall firewall add rule name=EasyPXE-Direct-HTTP dir=in action=allow protocol=TCP localport=8080 profile=any");AddActivity("Windows 방화벽 허용 규칙 적용 · UDP 67/69, TCP 8080");
     }
     private void RemoveFirewallRules()
     {
