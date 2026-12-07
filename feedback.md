@@ -226,3 +226,12 @@
 - HTTP 응답 스트림의 전송 단위를 256 KiB에서 64 KiB로 낮추고 각 청크 기록 후 FlushAsync를 수행해 대용량 파일 전송 시 버퍼링을 줄이고 전송 흐름을 더 자주 네트워크 스택에 전달하도록 변경.
 - 앱 창 제목, Assembly/File/Informational 버전, 진단 로그 버전 및 Actions artifact 이름을 모두 0.13으로 통일.
 - CI 성공 여부 확인 전까지 0.13 성공 빌드로 간주하지 않음. 물리 PXE 재시험은 새 artifact로 별도 확인 필요.
+
+
+## 1.04 HTTP 전송 및 Casper 인자 일치화 / UI 정리
+- 기준: 사용자가 지정한 다음 버전 1.04. 버전 표기는 앱 창, 정보창, 진단 로그, Assembly/File/InformationalVersion, Actions 산출물 이름을 1.04로 통일.
+- 최신 사용자 로그 `logs/EasyPXE_20261207_214652_717_3ad6dc98.txt` 확인: BIOS DHCP 및 iPXE 체인로딩 정상, vmlinuz 11,586,408 bytes 및 initrd 117,857,411 bytes HTTP 전송 완료. Bodhi ISO 1,290,584,064 bytes는 728,039,424 bytes(56%)에서 클라이언트 192.168.77.100 연결이 종료되었고 Range 요청은 없었음.
+- 소스 점검에서 TFTP로 실제 배포되는 `boot.ipxe`는 `netboot=url url=...`를 사용하지만 HTTP의 `/boot.ipxe` 응답은 `iso-url=...`를 사용해 Casper 부팅 인자가 서로 달랐음. 두 경로를 `boot=casper ip=dhcp iso-url=...`로 일치.
+- HTTP ISO 전송은 64 KiB 단위로 매번 FlushAsync를 호출하던 방식을 1 MiB 버퍼 쓰기 + 응답 완료 시 flush로 변경. 전송 진행 UI 콜백은 250ms 간격으로 제한해 대량 BeginInvoke 큐 누적 방지. 사용자 에이전트도 전송 시작 로그에 기록.
+- UI: 상태/전송 패널을 단일 카드로 통합. 오류 시 카드 제목은 `PXE 작업 오류`, 상세 오류는 같은 카드 안에 표시. 맨 아래 중복 상태 표시줄 제거. 서버 실행 전 4단계 안내를 표시하고 실행 중 숨김. 서버 실행 중 다이렉트/공유기 탭 비활성화, 종료/시작 실패 시 다시 활성화.
+- 빌드 및 패키지 검증: 대기. 물리 PXE 전송/부팅 검증: 대기. 성공 확인 전 1.04 성공 빌드로 간주하지 않음.
