@@ -104,3 +104,12 @@
 - Added activity entries with the requested filename, actual file size, negotiated block size, retries, bytes sent and completion/error state.
 - Source commit: 1b09162e5e10c879ef5b24e656b40e59a6e2508c.
 - Build and physical PXE verification: pending. Do not claim the TFTP fix or Zorin boot is successful until a new artifact is built and tested on the target PC.
+
+
+## Follow-up: repeated TFTP file-not-found on client
+- User reports the client receives an IP, then PXE repeatedly reports TFTP and the app reports "TFTP file not found".
+- The first TFTP fix commit (1b09162) built successfully as Actions run #54, but the user test exposed a separate path-resolution issue.
+- Updated TFTP lookup to normalize leading/directory path prefixes, check the boot root and Casper subfolder, search recursively within BootFiles, and log the exact requested filename plus searched root.
+- If a requested file is genuinely absent, the server now sends a TFTP ERROR code 1 response rather than silently ignoring the request.
+- Follow-up commits: 63629a6 (lookup/error response), 433c744 (TFTP error packet construction correction).
+- Current follow-up build is not yet confirmed. Re-test only with an artifact built from the latest main commit; do not reuse run #54 artifact as it predates this follow-up.
