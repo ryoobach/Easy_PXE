@@ -66,7 +66,7 @@ internal sealed class MainForm : Form
         var liveCard=new Panel{Location=new Point(24,382),Size=new Size(ClientSize.Width-48,104),Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right,BackColor=Color.White,BorderStyle=BorderStyle.FixedSingle};
         stateDot.SetBounds(18,18,14,14);stateDot.BackColor=Color.DarkGray;
         serverState.SetBounds(42,12,620,28);serverState.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
-        serverState.Text="서버 대기 중";serverState.Font=new Font(Font,11,FontStyle.Bold);serverState.ForeColor=Color.FromArgb(91,112,143);
+        serverState.Text="서버 대기 중";serverState.Font=new Font(Font.FontFamily,11,FontStyle.Bold);serverState.ForeColor=Color.FromArgb(91,112,143);
         flowArrow.SetBounds(18,52,500,32);flowArrow.Text="서버  ───────────────  클라이언트";flowArrow.Font=new Font("Consolas",13,FontStyle.Bold);flowArrow.ForeColor=Color.FromArgb(150,160,175);
         liveCard.Controls.AddRange([stateDot,serverState,flowArrow]);
 
@@ -75,7 +75,7 @@ internal sealed class MainForm : Form
         transfer.SetBounds(16,38,transferCard.Width-32,20);transfer.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;transfer.Minimum=0;transfer.Maximum=100;transfer.Value=0;
         transferCard.Controls.AddRange([transferText,transfer]);
 
-        activityTitle.SetBounds(24,586,300,22);activityTitle.Text="실시간 활동 내역";activityTitle.Font=new Font(Font,10,FontStyle.Bold);
+        activityTitle.SetBounds(24,586,300,22);activityTitle.Text="실시간 활동 내역";activityTitle.Font=new Font(Font.FontFamily,10,FontStyle.Bold);
         activity.SetBounds(24,610,ClientSize.Width-48,70);activity.Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;
         activity.BorderStyle=BorderStyle.FixedSingle;activity.BackColor=Color.White;activity.ForeColor=navy;
         status.SetBounds(24,686,ClientSize.Width-48,24);status.Anchor=AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;status.Text="상태: 대기 중";status.ForeColor=Color.FromArgb(91,112,143);
