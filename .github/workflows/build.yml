@@ -15,80 +15,52 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
-
-      - name: Prepare small app icon and team logo
+      - name: Prepare app icon and team logo
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force -Path src/EasyPXE/Resources | Out-Null
           Add-Type -AssemblyName System.Drawing
-
-          # The app icon and the team logo have separate roles.
           $appIcon = [System.Drawing.Image]::FromFile((Resolve-Path 'easy boot icon.png'))
-          $appBitmap = [System.Drawing.Bitmap]::new(256, 256)
-          $g = [System.Drawing.Graphics]::FromImage($appBitmap)
+          $bmp = [System.Drawing.Bitmap]::new(256,256)
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
           $g.Clear([System.Drawing.Color]::Transparent)
           $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-          $side = [Math]::Min($appIcon.Width, $appIcon.Height)
-          $left = [int](($appIcon.Width - $side) / 2)
-          $top = [int](($appIcon.Height - $side) / 2)
-          $g.DrawImage($appIcon, [System.Drawing.Rectangle]::new(0,0,256,256), $left, $top, $side, $side, [System.Drawing.GraphicsUnit]::Pixel)
-          $ms = [IO.MemoryStream]::new()
-          $appBitmap.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
-          $png = $ms.ToArray()
-          $ms.Dispose(); $g.Dispose(); $appBitmap.Dispose(); $appIcon.Dispose()
-          $stream = [IO.File]::Create((Join-Path (Resolve-Path 'src/EasyPXE/Resources').Path 'EasyPXE.ico'))
-          $writer = [IO.BinaryWriter]::new($stream)
-          $writer.Write([UInt16]0); $writer.Write([UInt16]1); $writer.Write([UInt16]1)
-          $writer.Write([Byte]0); $writer.Write([Byte]0); $writer.Write([Byte]0); $writer.Write([Byte]0)
-          $writer.Write([UInt16]1); $writer.Write([UInt16]32)
-          $writer.Write([UInt32]$png.Length); $writer.Write([UInt32]22)
-          $writer.Write($png)
-          $writer.Dispose()
-
-          # Keep the team identity in the window, but ship only a small 256px copy.
-          $brand = [System.Drawing.Image]::FromFile((Resolve-Path 'js_choiPD_icon.png'))
-          $brandBitmap = [System.Drawing.Bitmap]::new(256, 256)
-          $bg = [System.Drawing.Graphics]::FromImage($brandBitmap)
-          $bg.Clear([System.Drawing.Color]::Transparent)
-          $bg.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-          $scale = [Math]::Min(256.0 / $brand.Width, 256.0 / $brand.Height)
-          $w = [int]($brand.Width * $scale); $h = [int]($brand.Height * $scale)
-          $bg.DrawImage($brand, [System.Drawing.Rectangle]::new([int]((256-$w)/2),[int]((256-$h)/2),$w,$h))
-          $brandBitmap.Save('src/EasyPXE/Resources/js_choiPD_icon.png', [System.Drawing.Imaging.ImageFormat]::Png)
-          $bg.Dispose(); $brandBitmap.Dispose(); $brand.Dispose()
-
-      - name: Download Tiny PXE engine
+          $side = [Math]::Min($appIcon.Width,$appIcon.Height)
+          $g.DrawImage($appIcon,[System.Drawing.Rectangle]::new(0,0,256,256),[int](($appIcon.Width-$side)/2),[int](($appIcon.Height-$side)/2),$side,$side,[System.Drawing.GraphicsUnit]::Pixel)
+          $ms = [IO.MemoryStream]::new(); $bmp.Save($ms,[System.Drawing.Imaging.ImageFormat]::Png); $png=$ms.ToArray()
+          $ms.Dispose(); $g.Dispose(); $bmp.Dispose(); $appIcon.Dispose()
+          $stream=[IO.File]::Create('src/EasyPXE/Resources/EasyPXE.ico'); $w=[IO.BinaryWriter]::new($stream)
+          $w.Write([UInt16]0);$w.Write([UInt16]1);$w.Write([UInt16]1);$w.Write([Byte]0);$w.Write([Byte]0);$w.Write([Byte]0);$w.Write([Byte]0);$w.Write([UInt16]1);$w.Write([UInt16]32);$w.Write([UInt32]$png.Length);$w.Write([UInt32]22);$w.Write($png);$w.Dispose()
+          $brand=[System.Drawing.Image]::FromFile((Resolve-Path 'js_choiPD_icon.png'))
+          $bb=[System.Drawing.Bitmap]::new(256,256);$bg=[System.Drawing.Graphics]::FromImage($bb);$bg.Clear([System.Drawing.Color]::Transparent)
+          $scale=[Math]::Min(256.0/$brand.Width,256.0/$brand.Height);$ww=[int]($brand.Width*$scale);$hh=[int]($brand.Height*$scale)
+          $bg.DrawImage($brand,[System.Drawing.Rectangle]::new([int]((256-$ww)/2),[int]((256-$hh)/2),$ww,$hh))
+          $bb.Save('src/EasyPXE/Resources/js_choiPD_icon.png',[System.Drawing.Imaging.ImageFormat]::Png);$bg.Dispose();$bb.Dispose();$brand.Dispose()
+      - name: Download iPXE client boot files
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path Server | Out-Null
-          Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/erwan2212/tinypxeserver/main/pxesrv.zip' -OutFile "$env:RUNNER_TEMP\pxesrv.zip"
-          Expand-Archive -Path "$env:RUNNER_TEMP\pxesrv.zip" -DestinationPath "$env:RUNNER_TEMP\pxesrv" -Force
-          $exe = Get-ChildItem "$env:RUNNER_TEMP\pxesrv" -Filter pxesrv.exe -Recurse | Select-Object -First 1
-          if (-not $exe) { throw 'pxesrv.exe not found in upstream archive' }
-          # Preserve the complete engine payload; do not remove unknown runtime/config files.
-          Copy-Item "$($exe.Directory.FullName)\*" Server -Recurse -Force
-          if (-not (Test-Path 'Server\pxesrv.exe')) { throw 'PXE engine copy validation failed' }
-
-      - name: Build small framework-dependent x64 launcher
+          New-Item -ItemType Directory -Force -Path BootFiles | Out-Null
+          Invoke-WebRequest 'https://boot.ipxe.org/undionly.kpxe' -OutFile 'BootFiles/undionly.kpxe'
+          Invoke-WebRequest 'https://boot.ipxe.org/ipxe.efi' -OutFile 'BootFiles/ipxe.efi'
+          if ((Get-Item 'BootFiles/undionly.kpxe').Length -lt 10000) { throw 'BIOS iPXE boot file download is invalid' }
+          if ((Get-Item 'BootFiles/ipxe.efi').Length -lt 10000) { throw 'UEFI iPXE boot file download is invalid' }
+      - name: Build x64 application
         run: dotnet publish src/EasyPXE/EasyPXE.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false -o publish
-
-      - name: Assemble minimal portable package
+      - name: Assemble portable package
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path EasyPXE-0.03-x64\Server, EasyPXE-0.03-x64\Resources | Out-Null
-          Copy-Item publish\EasyPXE.exe EasyPXE-0.03-x64\EasyPXE.exe
-          Copy-Item Server\* EasyPXE-0.03-x64\Server -Recurse -Force
-          Copy-Item src/EasyPXE/Resources/js_choiPD_icon.png EasyPXE-0.03-x64\Resources\js_choiPD_icon.png
-          if (-not (Test-Path EasyPXE-0.03-x64\EasyPXE.exe)) { throw 'Launcher missing' }
-          if (-not (Test-Path EasyPXE-0.03-x64\Server\pxesrv.exe)) { throw 'PXE engine missing' }
-          if (-not (Test-Path EasyPXE-0.03-x64\Resources\js_choiPD_icon.png)) { throw 'Team logo missing' }
-          Get-ChildItem EasyPXE-0.03-x64 -Recurse -File | ForEach-Object { "{0} {1:N0} bytes" -f $_.FullName, $_.Length } | Out-File package-files.txt
-          Compress-Archive -Path EasyPXE-0.03-x64\* -DestinationPath EasyPXE-0.03-x64.zip -Force
-          Get-Item EasyPXE-0.03-x64.zip | Select-Object Name,Length | Format-Table
-
+          New-Item -ItemType Directory -Force -Path EasyPXE-0.03-x64/BootFiles,EasyPXE-0.03-x64/Resources | Out-Null
+          Copy-Item publish/EasyPXE.exe EasyPXE-0.03-x64/EasyPXE.exe
+          Copy-Item BootFiles/* EasyPXE-0.03-x64/BootFiles/
+          Copy-Item src/EasyPXE/Resources/js_choiPD_icon.png EasyPXE-0.03-x64/Resources/
+          if (!(Test-Path EasyPXE-0.03-x64/EasyPXE.exe)) { throw 'Application executable missing' }
+          if (!(Test-Path EasyPXE-0.03-x64/BootFiles/ipxe.efi)) { throw 'UEFI boot file missing' }
+          if (!(Test-Path EasyPXE-0.03-x64/BootFiles/undionly.kpxe)) { throw 'BIOS boot file missing' }
+          Get-ChildItem EasyPXE-0.03-x64 -Recurse -File | ForEach-Object { "{0} {1:N0} bytes" -f $_.FullName,$_.Length } | Out-File package-files.txt
+          Compress-Archive -Path EasyPXE-0.03-x64/* -DestinationPath EasyPXE-0.03-x64.zip -Force
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
