@@ -114,11 +114,10 @@ internal sealed class MainForm : Form
         var teamLogo=new PictureBox{Location=new Point(32,148),Size=new Size(104,104),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
         var teamPath=Path.Combine(AppContext.BaseDirectory,"Resources","js_choiPD_icon.png");
         if(File.Exists(teamPath)){using var src=Image.FromFile(teamPath);teamLogo.Image=new Bitmap(src);}
-        var teamCaption=new Label{Text="함께 만드는 사람들",Location=new Point(154,154),Size=new Size(230,24),ForeColor=Color.FromArgb(91,112,143)};
-        var names=new Label{Text="Ryoo Jaesang  &  최피디",Location=new Point(154,184),Size=new Size(240,34),Font=new Font("Malgun Gothic",13,FontStyle.Bold),ForeColor=navy};
+        var names=new Label{Text="Ryoo Jaesang  &  최피디",Location=new Point(154,174),Size=new Size(240,34),Font=new Font("Malgun Gothic",13,FontStyle.Bold),ForeColor=navy};
         var close=MakeButton("닫기",86,32,316,252,blue,Color.White);
         close.Click+=(_,_)=>dialog.Close();
-        dialog.Controls.AddRange([appIcon,appName,version,date,line,teamLogo,teamCaption,names,close]);
+        dialog.Controls.AddRange([appIcon,appName,version,date,line,teamLogo,names,close]);
         dialog.AcceptButton=close;
         dialog.ShowDialog(this);
     }
