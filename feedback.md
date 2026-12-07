@@ -71,3 +71,18 @@
 - Progress bar uses an indeterminate marquee while a task is active but exact byte progress is not yet available. During actual transfer it switches to measured bytes and percentage.
 - Activity labels distinguish client PXE request, TFTP boot-file download, iPXE script delivery, OS ISO download, completion, and errors. While idle, the UI explicitly says no download has started and is waiting for client network boot.
 - Build #34 is queued with the latest source; package validation pending.
+
+
+## 0.06 Zorin Casper direct-PXE boot path
+- Build result: SUCCESS (GitHub Actions run 47780809551, run #48).
+- Commit: 0c4a9532357a0310a80af03a30689e5b94810b1a.
+- Artifact: EasyPXE-0.06-x64 (artifact ID 16042800667; ZIP size 1,164,479 bytes).
+- Replaced the incorrect ISO sanboot handoff with an iPXE Linux kernel/initrd flow using Casper parameters: boot=casper, ip=dhcp, netboot=url, and url=http://server:8080/boot.iso.
+- Added ISO9660 inspection and extraction of casper/vmlinuz plus casper/initrd from the selected Zorin live ISO; validates that both extracted files are nontrivial in size.
+- Added an actual TFTP boot.ipxe file for firmware-to-iPXE chainloading, BIOS undionly.kpxe and x64 UEFI ipxe.efi selection, DHCP iPXE user-class detection, DHCP lease response, TFTP ACK retry/timeout handling, and HTTP serving of kernel/initrd/ISO with byte progress and range responses.
+- Direct-link APIPA handling: when the selected Ethernet adapter has a DHCP-managed 169.254.x.x address, configure it as 192.168.77.1/24 for the PXE session and restore DHCP addressing on normal disconnect or startup failure. Other adapter addresses are not automatically changed.
+- Added temporary Windows Firewall inbound rules for UDP 67/69 and TCP 8080; remove on normal disconnect and startup failure.
+- ISO boot-file extraction runs in a background task so the UI remains responsive and shows the current extraction stage.
+- CI verified .NET restore, iPXE payload preparation, x64 compilation, portable ZIP assembly, and artifact upload.
+- IMPORTANT: No physical LAN client test has been performed. DHCP discovery/lease, BIOS/UEFI chainloading, TFTP transfer, kernel/initrd loading, Casper ISO download, and successful Zorin desktop boot remain unverified on the target PC. CI success is not proof of real PXE boot success.
+- Operational note: the app requests administrator permission for direct-link adapter and firewall configuration. Normal disconnect restores DHCP settings; abrupt power loss/process termination may leave the temporary static adapter configuration or firewall rules in place.
