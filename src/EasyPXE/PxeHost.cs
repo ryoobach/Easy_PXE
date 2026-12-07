@@ -294,7 +294,7 @@ internal sealed class PxeHost : IDisposable
         catch(Exception ex)
         {
             Activity?.Invoke("HTTP 요청 처리 실패 · "+(c.Request.RemoteEndPoint?.Address.ToString()??"알 수 없는 클라이언트")+" · "+(c.Request.Url?.AbsolutePath??"/")+" · "+ex.GetType().Name+": "+ex.Message);
-            try{if(!c.Response.HeadersWritten)c.Response.StatusCode=500;}catch{}
+            try{c.Response.StatusCode=500;}catch{}
         }
         finally{try{c.Response.Close();}catch{}}
     }
