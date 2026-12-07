@@ -13,9 +13,12 @@ internal static class IsoBootFiles
         if(!File.Exists(isoPath))throw new FileNotFoundException("선택한 ISO 파일을 찾을 수 없습니다.",isoPath);
         string casper=Path.Combine(bootRoot,"casper");
         Directory.CreateDirectory(casper);
-        report("ISO 파일시스템 분석 중 · Zorin Casper 디렉터리 검색");
-        using var source=File.Open(isoPath,FileMode.Open,FileAccess.Read,FileShare.Read);
+        string fullIsoPath=Path.GetFullPath(isoPath);
+        var sourceInfo=new FileInfo(fullIsoPath);
+        report("원본 ISO 직접 열기 · "+fullIsoPath+" · "+sourceInfo.Length.ToString("N0")+" bytes");
+        using var source=new FileStream(fullIsoPath,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete);
         using var cd=new CDReader(source,true);
+        report("ISO 파일시스템 분석 중 · Zorin Casper 디렉터리 검색");
         var files=cd.GetFiles(@"\casper");
         string? kernel=files.FirstOrDefault(x=>Path.GetFileName(x).Equals("vmlinuz",StringComparison.OrdinalIgnoreCase));
         string? initrd=files.FirstOrDefault(x=>Path.GetFileName(x).StartsWith("initrd",StringComparison.OrdinalIgnoreCase));
@@ -25,6 +28,7 @@ internal static class IsoBootFiles
         CopyFromIso(cd,initrd,Path.Combine(casper,"initrd"),report,"초기 RAM 디스크");
         var k=new FileInfo(Path.Combine(casper,"vmlinuz"));var i=new FileInfo(Path.Combine(casper,"initrd"));
         if(k.Length<1024*1024||i.Length<1024*1024)throw new InvalidDataException("추출된 커널 또는 initrd 파일 크기가 비정상적으로 작습니다.");
+        report("부팅 이미지 원본 위치 · "+fullIsoPath);
         report("부트 파일 저장 위치 · "+Path.GetFullPath(casper));
         report($"부트 파일 준비 완료 · 커널 {k.Length:N0} bytes · initrd {i.Length:N0} bytes · 원본 ISO는 이동/복사하지 않음");
     }
