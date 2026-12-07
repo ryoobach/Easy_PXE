@@ -237,3 +237,12 @@
 - Windows x64 호환성 검사는 별도 GitHub Actions에서 진행한다.
 - 1.01은 새 개발 기준 버전이며, 성공적인 빌드 및 기본 검증 전까지 정식 성공 빌드로 간주하지 않는다.
 - 실제 DHCP/TFTP/HTTP, 대용량 ISO 전송, BIOS/UEFI 네트워크 부팅은 별도 실장비 검증이 필요하다.
+
+
+## 1.02 DHCP lease collision and Windows TFTP UDP reset handling
+- New physical-test log: `logs/EasyPXE_20261207_133955_443_8c1840de.txt`.
+- Confirmed server adapter IP and DHCP client lease were both `192.168.77.100`. The previous DHCP lease calculation always selected network + 100 and did not exclude the server address, creating an IP address conflict.
+- Corrected DHCP lease selection to calculate the IPv4 subnet range, exclude network/broadcast/server addresses, prefer host offset 100, and scan for another valid address when it collides. With server `192.168.77.100/24`, the client lease will now be `192.168.77.101`.
+- Hardened Windows TFTP UDP transfer sockets by disabling WSAECONNRESET delivery for ICMP Port Unreachable notifications and handling any remaining UDP connection-reset notifications inside the normal TFTP retry loops.
+- Updated app title, About version, diagnostic version, assembly/file/informational versions, and artifact folder/name to 1.02.
+- Build and package validation pending. No claim of successful physical PXE boot until the user retests the 1.02 package.
