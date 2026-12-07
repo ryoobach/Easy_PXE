@@ -42,3 +42,10 @@
 - Reworked the workflow to stop downloading or packaging the Tiny PXE Server executable.
 - CI compilation and package validation: pending.
 - Physical LAN DHCP/TFTP and Zorin ISO boot: not yet verified. The host currently uses the IPv4 address already configured on the selected Ethernet adapter; automatic adapter reconfiguration is not implemented.
+
+- CI build result: SUCCESS (GitHub Actions run 47776934527, run #23).
+- Commit: b8642e7e205d4cfaf8543adb9b5b23e882f0e99f.
+- Artifact: EasyPXE-0.03-x64 (artifact ID 16040382173; ZIP size 1,024,642 bytes).
+- iPXE download step, x64 compile, package assembly and artifact upload all succeeded.
+- Version 0.04 was then assigned because the 0.03 internal-PXE implementation build succeeded; matching app/project/package labels are now queued for the 0.04 build.
+- Important: CI success verifies compilation and packaging only. Actual DHCP/TFTP operation and physical Zorin ISO network boot have not yet been tested.
