@@ -291,7 +291,11 @@ internal sealed class PxeHost : IDisposable
             if(file is null||!File.Exists(file)){c.Response.StatusCode=404;Activity?.Invoke("HTTP 파일 없음 · "+path);return;}
             await ServeFile(c,file,ct);
         }
-        catch(Exception ex){Activity?.Invoke("HTTP 처리 오류: "+ex.Message);try{c.Response.StatusCode=500;}catch{}}
+        catch(Exception ex)
+        {
+            Activity?.Invoke("HTTP 요청 처리 실패 · "+(c.Request.RemoteEndPoint?.Address.ToString()??"알 수 없는 클라이언트")+" · "+(c.Request.Url?.AbsolutePath??"/")+" · "+ex.GetType().Name+": "+ex.Message);
+            try{if(!c.Response.HeadersWritten)c.Response.StatusCode=500;}catch{}
+        }
         finally{try{c.Response.Close();}catch{}}
     }
 
@@ -301,22 +305,59 @@ internal sealed class PxeHost : IDisposable
         string? range=c.Request.Headers["Range"];
         if(!string.IsNullOrWhiteSpace(range)&&range.StartsWith("bytes=",StringComparison.OrdinalIgnoreCase))
         {
-            var parts=range[6..].Split('-',2);if(long.TryParse(parts[0],out var s)&&s>=0&&s<info.Length)
-            {start=s;if(parts.Length>1&&long.TryParse(parts[1],out var e)&&e>=s)length=Math.Min(info.Length-s,e-s+1);else length=info.Length-s;code=206;}
+            var parts=range[6..].Split('-',2);
+            if(long.TryParse(parts[0],out var s)&&s>=0&&s<info.Length)
+            {
+                start=s;
+                if(parts.Length>1&&long.TryParse(parts[1],out var e)&&e>=s)length=Math.Min(info.Length-s,e-s+1);
+                else length=info.Length-s;
+                code=206;
+            }
+            else
+            {
+                c.Response.StatusCode=416;
+                c.Response.AddHeader("Content-Range","bytes */"+info.Length);
+                Activity?.Invoke("HTTP 범위 요청 오류 · "+c.Request.RemoteEndPoint?.Address+" · "+range+" · 전체 "+info.Length.ToString("N0")+" bytes");
+                return;
+            }
         }
-        c.Response.StatusCode=code;c.Response.ContentType=path.EndsWith(".iso",StringComparison.OrdinalIgnoreCase)?"application/octet-stream":"application/octet-stream";
+        string client=c.Request.RemoteEndPoint?.Address.ToString()??"알 수 없는 클라이언트";
+        bool isIso=path.EndsWith(".iso",StringComparison.OrdinalIgnoreCase);
+        c.Response.StatusCode=code;c.Response.ContentType="application/octet-stream";
         c.Response.ContentLength64=length;c.Response.AddHeader("Accept-Ranges","bytes");
         if(code==206)c.Response.AddHeader("Content-Range",$"bytes {start}-{start+length-1}/{info.Length}");
-        if(c.Request.HttpMethod=="HEAD")return;
-        Activity?.Invoke(path.EndsWith(".iso",StringComparison.OrdinalIgnoreCase)?"ISO 전송 시작 · "+info.Length.ToString("N0")+" bytes":"HTTP 부트 파일 전송 시작 · "+Path.GetFileName(path));
-        await using var f=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read,1024*1024,FileOptions.Asynchronous|FileOptions.SequentialScan);
-        f.Position=start;var buffer=new byte[1024*1024];long sent=0;int n;
-        while(sent<length&&(n=await f.ReadAsync(buffer.AsMemory(0,(int)Math.Min(buffer.Length,length-sent)),ct))>0)
+        if(c.Request.HttpMethod=="HEAD")
         {
-            await c.Response.OutputStream.WriteAsync(buffer.AsMemory(0,n),ct);sent+=n;
-            TransferProgress?.Invoke(sent,length);
+            Activity?.Invoke("HTTP 파일 정보 요청 · "+Path.GetFileName(path)+" · 클라이언트 "+client+" · 전체 "+info.Length.ToString("N0")+" bytes");
+            return;
         }
-        Activity?.Invoke("HTTP 전송 완료 · "+Path.GetFileName(path));
+        Activity?.Invoke((isIso?"ISO":"HTTP 부트 파일")+" 전송 시작 · "+Path.GetFileName(path)+" · 클라이언트 "+client+" · 전송 대상 "+length.ToString("N0")+" / 파일 전체 "+info.Length.ToString("N0")+" bytes · 시작 위치 "+start.ToString("N0")+" · HTTP "+code);
+        await using var f=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read,1024*1024,FileOptions.Asynchronous|FileOptions.SequentialScan);
+        f.Position=start;var buffer=new byte[1024*1024];long sent=0;int n;int lastLoggedPercent=-1;
+        try
+        {
+            while(sent<length&&(n=await f.ReadAsync(buffer.AsMemory(0,(int)Math.Min(buffer.Length,length-sent)),ct))>0)
+            {
+                await c.Response.OutputStream.WriteAsync(buffer.AsMemory(0,n),ct);
+                sent+=n;
+                TransferProgress?.Invoke(sent,length);
+                int pct=length<=0?100:(int)(sent*100/length);
+                if(pct==100||pct>=lastLoggedPercent+5)
+                {
+                    lastLoggedPercent=pct;
+                    Activity?.Invoke("HTTP 전송 진행 · "+Path.GetFileName(path)+" · 클라이언트 "+client+" · "+sent.ToString("N0")+" / "+length.ToString("N0")+" bytes · "+pct+"% · 파일 전체 "+info.Length.ToString("N0")+" bytes");
+                }
+            }
+            if(sent==length)
+                Activity?.Invoke("HTTP 전송 완료 · "+Path.GetFileName(path)+" · 클라이언트 "+client+" · "+sent.ToString("N0")+" / "+length.ToString("N0")+" bytes · 100%");
+            else
+                Activity?.Invoke("HTTP 전송 중단 · "+Path.GetFileName(path)+" · 클라이언트 "+client+" · "+sent.ToString("N0")+" / "+length.ToString("N0")+" bytes · "+(length<=0?0:(int)(sent*100/length))+"%");
+        }
+        catch(Exception ex)
+        {
+            int pct=length<=0?0:(int)(sent*100/length);
+            Activity?.Invoke("HTTP 클라이언트 연결 종료/전송 실패 · "+Path.GetFileName(path)+" · 클라이언트 "+client+" · "+sent.ToString("N0")+" / "+length.ToString("N0")+" bytes · "+pct+"% · 파일 전체 "+info.Length.ToString("N0")+" bytes · Range "+(range??"없음")+" · "+ex.GetType().Name+": "+ex.Message);
+        }
     }
 
     public void Dispose()
