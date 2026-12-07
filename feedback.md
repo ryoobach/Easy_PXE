@@ -20,7 +20,6 @@
 - IMPORTANT: The current connect action only starts the TinyPXE engine. Selected-image-to-iPXE configuration and zero-configuration direct-link networking are NOT complete or verified.
 - No isolated LAN test or BIOS/UEFI client boot test has been performed.
 
-
 ## 0.03 package size reduction
 - Build attempts #16, #17 and #18 initially failed with NETSDK1176 because single-file compression was enabled for a framework-dependent publish.
 - Fix: removed the unsupported compression option from the project and workflow; kept framework-dependent single-file x64 publishing.
@@ -34,3 +33,12 @@
 - The complete upstream Tiny PXE engine payload is retained to avoid deleting unknown required engine files.
 - Package contents and required launcher/engine/logo entries verified by downloading and inspecting the artifact ZIP.
 - PXE network boot, DHCP/TFTP behavior, and BIOS/UEFI client boot remain unverified on physical machines.
+
+## Internal PXE implementation - first CI attempt (version remains 0.03 until a successful build)
+- Replaced the external pxesrv.exe process-launch path with an in-process C# PXE host.
+- Added DHCP discovery/offer handling, TFTP read service, and HTTP ISO/script delivery.
+- Added BIOS and UEFI iPXE client boot payloads to the portable package; these are client boot files, not host-side applications.
+- Updated the Direct tab to show the selected wired adapter's actual IPv4 address and removed the C1 badge.
+- Reworked the workflow to stop downloading or packaging the Tiny PXE Server executable.
+- CI compilation and package validation: pending.
+- Physical LAN DHCP/TFTP and Zorin ISO boot: not yet verified. The host currently uses the IPv4 address already configured on the selected Ethernet adapter; automatic adapter reconfiguration is not implemented.
