@@ -392,7 +392,6 @@ internal sealed class MainForm : Form
             {
                 token=PromptGitHubToken();
                 if(string.IsNullOrWhiteSpace(token)){AddActivity("GitHub 로그 전송 취소 · 로컬 로그 보존: "+localPath);return;}
-                SaveGitHubToken(token);
             }
 
             string apiUrl="https://api.github.com/repos/ryoobach/Easy_PXE/contents/logs/"+Uri.EscapeDataString(fileName);
@@ -400,6 +399,7 @@ internal sealed class MainForm : Form
             request.Headers.Authorization=new AuthenticationHeaderValue("Bearer",token);
             request.Headers.UserAgent.ParseAdd("EasyPXE-Diagnostic-Uploader/1.0");
             request.Headers.Accept.ParseAdd("application/vnd.github+json");
+            request.Headers.TryAddWithoutValidation("X-GitHub-Api-Version","2022-11-28");
             string payload=JsonSerializer.Serialize(new{message="Add Easy PXE diagnostic log "+fileName,content=Convert.ToBase64String(Encoding.UTF8.GetBytes(logText)),branch="main"});
             request.Content=new StringContent(payload,Encoding.UTF8,"application/json");
             using var response=await GitHubHttp.SendAsync(request);
@@ -407,9 +407,14 @@ internal sealed class MainForm : Form
             if(!response.IsSuccessStatusCode)
             {
                 if(response.StatusCode==System.Net.HttpStatusCode.Unauthorized||response.StatusCode==System.Net.HttpStatusCode.Forbidden)
-                    throw new InvalidOperationException("GitHub 인증 또는 저장소 Contents 쓰기 권한을 확인해 주세요. 로컬 로그는 보존했습니다. HTTP "+(int)response.StatusCode);
+                {
+                    try{if(File.Exists(TokenFile))File.Delete(TokenFile);}catch{}
+                    string detail=string.IsNullOrWhiteSpace(responseBody)?"GitHub가 인증 또는 쓰기 권한을 거부했습니다.":responseBody;
+                    throw new InvalidOperationException("GitHub가 업로드를 거부했습니다 (HTTP "+(int)response.StatusCode+"). 다음 전송 때 토큰을 다시 입력할 수 있도록 저장된 토큰을 초기화했습니다.\r\nGitHub 응답: "+detail);
+                }
                 throw new InvalidOperationException("GitHub 업로드 실패 · HTTP "+(int)response.StatusCode+" · "+responseBody);
             }
+            SaveGitHubToken(token);
             AddActivity("GitHub 로그 저장 성공 · logs/"+fileName);
             MessageBox.Show(this,"로그를 GitHub 저장소의 logs 폴더에 저장했습니다.\r\n파일: "+fileName+"\r\n\r\n로컬 원본도 보관했습니다.","로그 전송 완료",MessageBoxButtons.OK,MessageBoxIcon.Information);
         }
