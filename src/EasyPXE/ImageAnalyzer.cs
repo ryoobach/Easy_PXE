@@ -169,7 +169,10 @@ internal static class ImageAnalyzer
             string? initrd = FindRelative(allFiles, root, "casper/initrd", "casper/initrd.lz", "casper/initrd.gz", "live/initrd.img", "live/initrd", "live/initrd.lz");
             string? squash = FindRelative(allFiles, root, "casper/filesystem.squashfs", "live/filesystem.squashfs");
             string family = kernel?.StartsWith("live/", StringComparison.OrdinalIgnoreCase) == true ? "live" : "casper";
-            string arch = allFiles.Any(x => x.Contains("amd64", StringComparison.OrdinalIgnoreCase) || x.Contains("x86_64", StringComparison.OrdinalIgnoreCase)) ? "x64" : "이미지 메타데이터 확인 필요";
+            string manifest = ReadFirst(Find("casper/filesystem.manifest"), Find("live/filesystem.manifest")) ?? "";
+            string architectureEvidence = description + " " + manifest;
+            string arch = Regex.IsMatch(architectureEvidence, @"(?i)(amd64|x86_64|64[- ]bit)") ? "x64" :
+                          Regex.IsMatch(architectureEvidence, @"(?i)(i386|i686|32[- ]bit)") ? "x86" : "이미지 메타데이터 확인 필요";
             report("Linux 배포판 식별 · " + distroName + " · " + (distroVersion ?? "세부 버전 미확인"));
             return new ImageAnalysisResult(distroName ?? "Linux", distroVersion ?? "", arch, family, kernel, initrd, squash, root, "Linux ISO");
         }
