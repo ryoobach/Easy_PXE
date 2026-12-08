@@ -28,7 +28,7 @@ internal sealed record ImageAnalysisResult(
 
 internal static class ImageAnalyzer
 {
-    public static ImageAnalysisResult AnalyzeAndPrepare(string imagePath, string preparedRoot, string bootRoot, Action<string> report)
+    public static ImageAnalysisResult AnalyzeAndPrepare(string imagePath, string preparedRoot, string bootRoot, Action<string> report, Action<string,int>? progress = null)
     {
         if (!File.Exists(imagePath)) throw new FileNotFoundException("선택한 이미지 파일을 찾을 수 없습니다.", imagePath);
         string full = Path.GetFullPath(imagePath);
@@ -49,7 +49,10 @@ internal static class ImageAnalyzer
             try
             {
                 string sourceRoot = drive + @":\";
-                CopyDirectory(sourceRoot, preparedRoot, report);
+                report("ISO 파일 목록 및 전체 용량 계산 중");
+                long totalBytes=Directory.EnumerateFiles(sourceRoot,"*",SearchOption.AllDirectories).Sum(path=>new FileInfo(path).Length);
+                long copiedBytes=0;
+                CopyDirectory(sourceRoot,preparedRoot,report,percent=>progress?.Invoke("ISO 내부 파일 추출 중 · "+copiedBytes.ToString("N0")+" / "+totalBytes.ToString("N0")+" bytes",percent),ref copiedBytes,totalBytes);
             }
             finally
             {
@@ -61,7 +64,7 @@ internal static class ImageAnalyzer
             string wimDir = Path.Combine(preparedRoot, "sources");
             Directory.CreateDirectory(wimDir);
             string target = Path.Combine(wimDir, Path.GetFileName(full));
-            File.Copy(full, target, true);
+            CopyFileWithProgress(full,target,(copied,total)=>progress?.Invoke("WIM/ESD 임시폴더 복사 중 · "+copied.ToString("N0")+" / "+total.ToString("N0")+" bytes",total<=0?100:(int)Math.Clamp(copied*100/total,0,100)));
             report("WIM/ESD 이미지 임시폴더 복사 완료 · " + new FileInfo(target).Length.ToString("N0") + " bytes");
         }
 
@@ -81,6 +84,7 @@ internal static class ImageAnalyzer
 
         report("OS 자동 식별 결과 · " + result.DisplayName + " · " + result.Architecture + " · " + result.ImageKind);
         report("이미지 임시폴더 준비 완료 · " + Path.GetFullPath(preparedRoot));
+        progress?.Invoke("이미지 분석 및 부팅 파일 준비 완료",100);
         return result;
     }
 
@@ -123,20 +127,29 @@ internal static class ImageAnalyzer
         return stdout;
     }
 
-    private static void CopyDirectory(string source, string target, Action<string> report)
+    private static void CopyDirectory(string source,string target,Action<string> report,Action<int> progress,ref long copiedBytes,long totalBytes)
     {
         Directory.CreateDirectory(target);
-        foreach (string dir in Directory.EnumerateDirectories(source, "*", SearchOption.TopDirectoryOnly))
+        foreach(string dir in Directory.EnumerateDirectories(source,"*",SearchOption.TopDirectoryOnly))
         {
-            string name = Path.GetFileName(dir);
-            if (name.Equals("System Volume Information", StringComparison.OrdinalIgnoreCase)) continue;
-            CopyDirectory(dir, Path.Combine(target, name), report);
+            string name=Path.GetFileName(dir);if(name.Equals("System Volume Information",StringComparison.OrdinalIgnoreCase))continue;
+            CopyDirectory(dir,Path.Combine(target,name),report,progress,ref copiedBytes,totalBytes);
         }
-        foreach (string file in Directory.EnumerateFiles(source, "*", SearchOption.TopDirectoryOnly))
+        foreach(string file in Directory.EnumerateFiles(source,"*",SearchOption.TopDirectoryOnly))
         {
-            string dest = Path.Combine(target, Path.GetFileName(file));
-            File.Copy(file, dest, true);
+            string dest=Path.Combine(target,Path.GetFileName(file));File.Copy(file,dest,true);
+            copiedBytes+=new FileInfo(file).Length;progress(totalBytes<=0?100:(int)Math.Clamp(copiedBytes*100/totalBytes,0,100));
         }
+    }
+
+    private static void CopyFileWithProgress(string source,string destination,Action<long,long> progress)
+    {
+        const int bufferSize=1024*1024;long total=new FileInfo(source).Length,copied=0;
+        using var input=new FileStream(source,FileMode.Open,FileAccess.Read,FileShare.Read,bufferSize,FileOptions.SequentialScan);
+        using var output=new FileStream(destination,FileMode.Create,FileAccess.Write,FileShare.None,bufferSize,FileOptions.SequentialScan);
+        byte[] buffer=new byte[bufferSize];int read;
+        while((read=input.Read(buffer,0,buffer.Length))>0){output.Write(buffer,0,read);copied+=read;progress(copied,total);}
+        output.Flush(true);
     }
 
     private static ImageAnalysisResult Detect(string root, string extension, Action<string> report)
