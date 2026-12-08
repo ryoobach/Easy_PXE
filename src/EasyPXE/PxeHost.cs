@@ -323,10 +323,12 @@ internal sealed class PxeHost : IDisposable
         // Set the initramfs ramdisk capacity from the ISO's actual size plus 256 MiB.
         // ramdisk_size is expressed in KiB; this does not create physical RAM.
         long isoBytes=new FileInfo(iso).Length;
-        long ramdiskKiB=Math.Min(int.MaxValue,(long)Math.Ceiling(isoBytes/1024d)+262144L);
+        bool isBodhi=Path.GetFileName(iso).Contains("bodhi",StringComparison.OrdinalIgnoreCase);
+        long ramdiskKiB=isBodhi?2500000L:Math.Min(int.MaxValue,(long)Math.Ceiling(isoBytes/1024d)+262144L);
         string url=$"http://{serverIp}:8080/boot.iso";
-        Activity?.Invoke($"Casper Ubuntu/Debian Live 부팅 인자 · ip=dhcp · boot=casper · netboot=url · url={url} · ramdisk_size={ramdiskKiB} KiB · ISO {isoBytes:N0} bytes");
-        return $"ip=dhcp boot=casper netboot=url url={url} ramdisk_size={ramdiskKiB} debug=1 ---";
+        string rootArg=isBodhi?" root=/dev/ram0":"";
+        Activity?.Invoke($"Casper 부팅 프로파일 · {(isBodhi?"Bodhi 실험(root=/dev/ram0)":"일반 Casper")} · ip=dhcp · boot=casper · netboot=url · url={url} · ramdisk_size={ramdiskKiB} KiB · ISO {isoBytes:N0} bytes");
+        return $"ip=dhcp boot=casper netboot=url url={url}{rootArg} ramdisk_size={ramdiskKiB} debug=1 ---";
     }
 
     private async Task ServeFile(HttpListenerContext c,string path,CancellationToken ct)
