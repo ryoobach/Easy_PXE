@@ -296,7 +296,7 @@ internal sealed class MainForm : Form
             if(directModeButton is not null)directModeButton.Enabled=false;
             if(routerModeButton is not null)routerModeButton.Enabled=false;
             connect.Enabled=false;
-            ShowStage("1/6 · 네트워크 어댑터 확인 중","이 PC의 유선 랜 연결과 서버 IP를 확인하고 있습니다.",true);Application.DoEvents();
+            ShowStage("1/5 · 네트워크 어댑터 확인 중","이 PC의 유선 랜 연결과 서버 IP를 확인하고 있습니다.",true);Application.DoEvents();
             var nic=NetworkInterface.GetAllNetworkInterfaces().FirstOrDefault(n=>n.NetworkInterfaceType==NetworkInterfaceType.Ethernet&&n.OperationalStatus==OperationalStatus.Up&&n.GetIPProperties().UnicastAddresses.Any(a=>a.Address.AddressFamily==System.Net.Sockets.AddressFamily.InterNetwork&&!IPAddress.IsLoopback(a.Address)));
             if(nic is null)throw new InvalidOperationException("연결된 유선 네트워크 어댑터와 IPv4 주소를 찾지 못했습니다.");
             var addr=nic.GetIPProperties().UnicastAddresses.First(a=>a.Address.AddressFamily==System.Net.Sockets.AddressFamily.InterNetwork&&!IPAddress.IsLoopback(a.Address));
@@ -306,7 +306,7 @@ internal sealed class MainForm : Form
             if(apipa)
             {
                 if(!nic.GetIPProperties().GetIPv4Properties().IsDhcpEnabled)throw new InvalidOperationException("유선 랜이 169.254.x.x 고정 주소입니다. 자동 복구 가능한 DHCP 어댑터가 아니므로 네트워크 설정을 변경하지 않았습니다.");
-                ShowStage("2/6 · 다이렉트 서버 IP 설정 중","클라이언트 통신용 192.168.77.1 주소를 유선 랜에 설정합니다.",true);Application.DoEvents();
+                ShowStage("1/5 · 다이렉트 서버 IP 설정 중","클라이언트 통신용 192.168.77.1 주소를 유선 랜에 설정합니다.",true);Application.DoEvents();
                 adapterToRestore=nic.Name;
                 RunNetsh("interface ipv4 set address name="+Quote(nic.Name)+" source=static address=192.168.77.1 mask=255.255.255.0 gateway=none");
                 RunNetsh("interface ipv4 set dnsservers name="+Quote(nic.Name)+" source=dhcp");serverAddress=IPAddress.Parse("192.168.77.1");subnetMask=IPAddress.Parse("255.255.255.0");
@@ -330,7 +330,7 @@ internal sealed class MainForm : Form
             ShowStage("3/5 · Windows 방화벽 규칙 설정 중","PXE 클라이언트가 DHCP, TFTP, HTTP 포트에 접근할 수 있도록 허용합니다.",true);Application.DoEvents();
             InstallFirewallRules();
             ShowStage("4/5 · PXE 서버 시작 중","DHCP, TFTP, HTTP 서비스를 열고 부트 경로를 준비합니다.",true);Application.DoEvents();
-            AddActivity("HTTP ISO 원본 연결 · "+selectedIsoPath+" · 실행 파일 폴더로 복사하지 않음");
+            AddActivity("준비된 이미지 참조 · "+selectedIsoPath+" · 클라이언트 요청 파일은 서버 임시폴더에서 제공");
             host=new PxeHost(root,selectedIsoPath,preparedRoot,analysis,serverAddress,subnetMask);
             host.Activity+=OnHostActivity;host.TransferProgress+=OnTransferProgress;host.Start();
             networkId.Text="다이렉트 서버 IP\r\n"+serverAddress;networkId.BackColor=Color.FromArgb(225,246,235);
