@@ -1,0 +1,282 @@
+#nullable enable
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace EasyPXE;
+
+internal sealed record ImageAnalysisResult(
+    string OsName,
+    string Version,
+    string Architecture,
+    string BootFamily,
+    string? KernelRelativePath,
+    string? InitrdRelativePath,
+    string? SquashfsRelativePath,
+    string PreparedRoot,
+    string ImageKind)
+{
+    public string DisplayName => string.IsNullOrWhiteSpace(Version) ? OsName : OsName + " " + Version;
+    public bool IsLinuxLive => (BootFamily == "casper" || BootFamily == "live") &&
+                               !string.IsNullOrWhiteSpace(KernelRelativePath) &&
+                               !string.IsNullOrWhiteSpace(InitrdRelativePath) &&
+                               !string.IsNullOrWhiteSpace(SquashfsRelativePath);
+}
+
+internal static class ImageAnalyzer
+{
+    public static ImageAnalysisResult AnalyzeAndPrepare(string imagePath, string preparedRoot, string bootRoot, Action<string> report)
+    {
+        if (!File.Exists(imagePath)) throw new FileNotFoundException("선택한 이미지 파일을 찾을 수 없습니다.", imagePath);
+        string full = Path.GetFullPath(imagePath);
+        string ext = Path.GetExtension(full);
+        if (!ext.Equals(".iso", StringComparison.OrdinalIgnoreCase) &&
+            !ext.Equals(".wim", StringComparison.OrdinalIgnoreCase) &&
+            !ext.Equals(".esd", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("지원하는 입력 형식은 ISO, WIM, ESD입니다.");
+
+        if (Directory.Exists(preparedRoot)) Directory.Delete(preparedRoot, true);
+        Directory.CreateDirectory(preparedRoot);
+        Directory.CreateDirectory(bootRoot);
+        report("이미지 자동 분석 시작 · 파일명 대신 내부 구조 검사 · " + Path.GetFileName(full));
+
+        if (ext.Equals(".iso", StringComparison.OrdinalIgnoreCase))
+        {
+            string drive = MountIso(full, report);
+            try
+            {
+                string sourceRoot = drive + @":\";
+                CopyDirectory(sourceRoot, preparedRoot, report);
+            }
+            finally
+            {
+                DismountIso(full, report);
+            }
+        }
+        else
+        {
+            string wimDir = Path.Combine(preparedRoot, "sources");
+            Directory.CreateDirectory(wimDir);
+            string target = Path.Combine(wimDir, Path.GetFileName(full));
+            File.Copy(full, target, true);
+            report("WIM/ESD 이미지 임시폴더 복사 완료 · " + new FileInfo(target).Length.ToString("N0") + " bytes");
+        }
+
+        var result = Detect(preparedRoot, ext, report);
+        if (result.IsLinuxLive)
+        {
+            string bootDir = Path.Combine(bootRoot, "casper");
+            Directory.CreateDirectory(bootDir);
+            CopyPreparedFile(preparedRoot, result.KernelRelativePath!, Path.Combine(bootDir, "vmlinuz"));
+            CopyPreparedFile(preparedRoot, result.InitrdRelativePath!, Path.Combine(bootDir, "initrd"));
+            report("Linux 커널/initrd 부팅 캐시 준비 완료");
+        }
+        else if (result.ImageKind == "Windows ISO" || result.ImageKind == "Windows WIM")
+        {
+            PrepareWindowsBootFiles(preparedRoot, bootRoot, report);
+        }
+
+        report("OS 자동 식별 결과 · " + result.DisplayName + " · " + result.Architecture + " · " + result.ImageKind);
+        report("이미지 임시폴더 준비 완료 · " + Path.GetFullPath(preparedRoot));
+        return result;
+    }
+
+    private static string MountIso(string path, Action<string> report)
+    {
+        report("Windows 이미지 마운트 · ISO 전체를 클라이언트로 보내지 않고 서버에서 파일 추출");
+        string escaped = path.Replace("'", "''");
+        string script = "$ErrorActionPreference='Stop'; $p='" + escaped + "'; " +
+            "$null=Mount-DiskImage -ImagePath $p -PassThru; " +
+            "$v=Get-DiskImage -ImagePath $p | Get-Disk | Get-Partition | Get-Volume | Where-Object { $_.DriveLetter } | Select-Object -First 1; " +
+            "if($null -eq $v){throw 'Mounted ISO volume letter was not found'}; [Console]::WriteLine($v.DriveLetter)";
+        string output = RunProcess("powershell.exe", new[] { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script });
+        string drive = output.Trim().Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).LastOrDefault()?.Trim() ?? "";
+        if (drive.Length != 1 || !char.IsLetter(drive[0])) throw new InvalidOperationException("ISO를 마운트했지만 드라이브 문자를 확인하지 못했습니다. " + output);
+        report("ISO 마운트 완료 · " + drive.ToUpperInvariant() + @":\");
+        return drive.ToUpperInvariant();
+    }
+
+    private static void DismountIso(string path, Action<string> report)
+    {
+        try
+        {
+            string escaped = path.Replace("'", "''");
+            RunProcess("powershell.exe", new[] { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command",
+                "$ErrorActionPreference='Stop'; Dismount-DiskImage -ImagePath '" + escaped + "'" });
+            report("ISO 마운트 해제 완료 · 원본 이미지 보존");
+        }
+        catch (Exception ex) { report("ISO 마운트 해제 경고 · " + ex.Message); }
+    }
+
+    private static string RunProcess(string file, string[] args)
+    {
+        var psi = new ProcessStartInfo(file) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true, StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8 };
+        foreach (string arg in args) psi.ArgumentList.Add(arg);
+        using var p = Process.Start(psi) ?? throw new InvalidOperationException(file + " 실행에 실패했습니다.");
+        string stdout = p.StandardOutput.ReadToEnd();
+        string stderr = p.StandardError.ReadToEnd();
+        p.WaitForExit();
+        if (p.ExitCode != 0) throw new InvalidOperationException(file + " 실패 · " + (string.IsNullOrWhiteSpace(stderr) ? stdout : stderr).Trim());
+        return stdout;
+    }
+
+    private static void CopyDirectory(string source, string target, Action<string> report)
+    {
+        Directory.CreateDirectory(target);
+        foreach (string dir in Directory.EnumerateDirectories(source, "*", SearchOption.TopDirectoryOnly))
+        {
+            string name = Path.GetFileName(dir);
+            if (name.Equals("System Volume Information", StringComparison.OrdinalIgnoreCase)) continue;
+            CopyDirectory(dir, Path.Combine(target, name), report);
+        }
+        foreach (string file in Directory.EnumerateFiles(source, "*", SearchOption.TopDirectoryOnly))
+        {
+            string dest = Path.Combine(target, Path.GetFileName(file));
+            File.Copy(file, dest, true);
+        }
+    }
+
+    private static ImageAnalysisResult Detect(string root, string extension, Action<string> report)
+    {
+        string[] allFiles = Directory.GetFiles(root, "*", SearchOption.AllDirectories);
+        string Find(string relative) => Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
+        string? linuxInfo = ReadFirst(Find(".disk/info"), Find("README.diskdefines"), Find("etc/os-release"), Find("etc/lsb-release"));
+        string? osRelease = File.Exists(Find("etc/os-release")) ? File.ReadAllText(Find("etc/os-release")) : null;
+        string? distroName = ParseValue(osRelease, "PRETTY_NAME") ?? ParseValue(osRelease, "NAME");
+        string? distroVersion = ParseValue(osRelease, "VERSION_ID");
+        if (!string.IsNullOrWhiteSpace(distroName) || !string.IsNullOrWhiteSpace(linuxInfo))
+        {
+            string description = !string.IsNullOrWhiteSpace(distroName) ? distroName! : FirstUsefulLine(linuxInfo!) ?? "Linux 배포판";
+            if (description.Contains("Zorin", StringComparison.OrdinalIgnoreCase)) distroName = "Zorin OS";
+            else if (description.Contains("HamoniKR", StringComparison.OrdinalIgnoreCase) || description.Contains("하모니카", StringComparison.OrdinalIgnoreCase)) distroName = "HamoniKR";
+            else if (description.Contains("Bodhi", StringComparison.OrdinalIgnoreCase)) distroName = "Bodhi Linux";
+            else if (description.Contains("Ubuntu", StringComparison.OrdinalIgnoreCase)) distroName = "Ubuntu";
+            else if (description.Contains("Debian", StringComparison.OrdinalIgnoreCase)) distroName = "Debian";
+            else if (description.Contains("Linux Mint", StringComparison.OrdinalIgnoreCase)) distroName = "Linux Mint";
+            else if (description.Contains("MX Linux", StringComparison.OrdinalIgnoreCase)) distroName = "MX Linux";
+            else if (string.IsNullOrWhiteSpace(distroName)) distroName = description;
+
+            if (string.IsNullOrWhiteSpace(distroVersion))
+            {
+                var match = Regex.Match(description, @"(?<!\d)(\d{1,2}(?:\.\d+){0,2})(?!\d)");
+                if (match.Success) distroVersion = match.Groups[1].Value;
+            }
+
+            string? kernel = FindRelative(allFiles, root, "casper/vmlinuz", "live/vmlinuz", "casper/vmlinuz.efi", "live/vmlinuz1");
+            string? initrd = FindRelative(allFiles, root, "casper/initrd", "casper/initrd.lz", "casper/initrd.gz", "live/initrd.img", "live/initrd", "live/initrd.lz");
+            string? squash = FindRelative(allFiles, root, "casper/filesystem.squashfs", "live/filesystem.squashfs");
+            string family = kernel?.StartsWith("live/", StringComparison.OrdinalIgnoreCase) == true ? "live" : "casper";
+            string arch = allFiles.Any(x => x.Contains("amd64", StringComparison.OrdinalIgnoreCase) || x.Contains("x86_64", StringComparison.OrdinalIgnoreCase)) ? "x64" : "이미지 메타데이터 확인 필요";
+            report("Linux 배포판 식별 · " + distroName + " · " + (distroVersion ?? "세부 버전 미확인"));
+            return new ImageAnalysisResult(distroName ?? "Linux", distroVersion ?? "", arch, family, kernel, initrd, squash, root, "Linux ISO");
+        }
+
+        string? wim = FindRelative(allFiles, root, "sources/install.wim", "sources/install.esd", "install.wim", "install.esd");
+        string? bootWim = FindRelative(allFiles, root, "sources/boot.wim", "boot.wim");
+        if (wim is not null || bootWim is not null || extension.Equals(".wim", StringComparison.OrdinalIgnoreCase) || extension.Equals(".esd", StringComparison.OrdinalIgnoreCase))
+        {
+            string metadataPath = wim is not null ? Find(wim) : bootWim is not null ? Find(bootWim) : allFiles.FirstOrDefault(x => x.EndsWith(".wim", StringComparison.OrdinalIgnoreCase) || x.EndsWith(".esd", StringComparison.OrdinalIgnoreCase)) ?? "";
+            if (metadataPath.Length > 0)
+            {
+                string metadata = ReadWimInfo(metadataPath);
+                string name = Regex.Match(metadata, @"(?im)^\s*Name\s*:\s*(.+)$").Groups[1].Value.Trim();
+                string version = Regex.Match(metadata, @"(?im)^\s*Version\s*:\s*(.+)$").Groups[1].Value.Trim();
+                string arch = Regex.Match(metadata, @"(?im)^\s*Architecture\s*:\s*(.+)$").Groups[1].Value.Trim();
+                string family = version.StartsWith("10.", StringComparison.OrdinalIgnoreCase) && TryBuild(version, out int build) && build >= 22000 ? "Windows 11" :
+                                version.StartsWith("10.", StringComparison.OrdinalIgnoreCase) ? "Windows 10" :
+                                version.StartsWith("6.1", StringComparison.OrdinalIgnoreCase) ? "Windows 7" :
+                                version.StartsWith("6.0", StringComparison.OrdinalIgnoreCase) ? "Windows Vista" :
+                                version.StartsWith("6.2", StringComparison.OrdinalIgnoreCase) || version.StartsWith("6.3", StringComparison.OrdinalIgnoreCase) ? "Windows 8" : "Windows";
+                string label = string.IsNullOrWhiteSpace(name) ? family : name;
+                report("Windows WIM 메타데이터 분석 · " + label + " · " + version + " · " + arch);
+                return new ImageAnalysisResult(label, version, NormalizeArch(arch), "windows-wim", null, null, null, root, "Windows " + (extension.Equals(".wim", StringComparison.OrdinalIgnoreCase) ? "WIM" : "ISO"));
+            }
+        }
+
+        if (allFiles.Any(x => x.EndsWith("WIN51IP.SP3", StringComparison.OrdinalIgnoreCase)) ||
+            allFiles.Any(x => x.EndsWith("WIN51IP", StringComparison.OrdinalIgnoreCase)) ||
+            Directory.Exists(Find("I386")))
+            return new ImageAnalysisResult("Windows XP", allFiles.Any(x => x.EndsWith("WIN51IP.SP3", StringComparison.OrdinalIgnoreCase)) ? "SP3" : "설치 미디어", "x86", "windows-legacy", null, null, null, root, "Windows ISO");
+
+        if (Directory.Exists(Find("WIN98")) || allFiles.Any(x => Path.GetFileName(x).Equals("PRECOPY1.CAB", StringComparison.OrdinalIgnoreCase)))
+            return new ImageAnalysisResult("Windows 98", "Second Edition (SE) 후보", "x86", "windows-legacy", null, null, null, root, "Windows ISO");
+
+        if (allFiles.Any(x => Path.GetFileName(x).Equals("bootmgr", StringComparison.OrdinalIgnoreCase)) ||
+            allFiles.Any(x => x.EndsWith("boot.wim", StringComparison.OrdinalIgnoreCase)))
+            return new ImageAnalysisResult("Windows 설치 미디어", "버전 메타데이터 미확인", "미확인", "windows-wim", null, null, null, root, "Windows ISO");
+
+        throw new InvalidDataException("이미지 내부에서 지원 가능한 Linux 배포판 또는 Windows 설치 구조를 식별하지 못했습니다.");
+    }
+
+    private static string ReadWimInfo(string path)
+    {
+        string output = RunProcess("dism.exe", new[] { "/English", "/Get-WimInfo", "/WimFile:" + path, "/Index:1" });
+        return output;
+    }
+
+    private static bool TryBuild(string version, out int build)
+    {
+        build = 0;
+        var parts = version.Split('.');
+        return parts.Length >= 3 && int.TryParse(parts[2], out build);
+    }
+
+    private static string NormalizeArch(string arch) =>
+        arch.Equals("x64", StringComparison.OrdinalIgnoreCase) || arch.Equals("9", StringComparison.OrdinalIgnoreCase) ? "x64" :
+        arch.Equals("x86", StringComparison.OrdinalIgnoreCase) || arch.Equals("0", StringComparison.OrdinalIgnoreCase) ? "x86" : arch;
+
+    private static string? ParseValue(string? text, string key)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return null;
+        var match = Regex.Match(text, @"(?im)^\s*" + Regex.Escape(key) + @"\s*=\s*[""']?([^""'\r\n]+)");
+        return match.Success ? match.Groups[1].Value.Trim() : null;
+    }
+
+    private static string? FirstUsefulLine(string text) =>
+        text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim()).FirstOrDefault(x => x.Length > 0 && !x.StartsWith("#"));
+
+    private static string? ReadFirst(params string[] paths)
+    {
+        foreach (string path in paths) if (File.Exists(path)) return File.ReadAllText(path);
+        return null;
+    }
+
+    private static string? FindRelative(string[] files, string root, params string[] candidates)
+    {
+        foreach (string candidate in candidates)
+        {
+            string full = Path.Combine(root, candidate.Replace('/', Path.DirectorySeparatorChar));
+            string? found = files.FirstOrDefault(x => x.Equals(full, StringComparison.OrdinalIgnoreCase));
+            if (found is not null) return candidate.Replace('\\', '/');
+        }
+        return null;
+    }
+
+    private static void CopyPreparedFile(string root, string relative, string target)
+    {
+        string source = Path.GetFullPath(Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar)));
+        string prefix = Path.GetFullPath(root) + Path.DirectorySeparatorChar;
+        if (!source.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) || !File.Exists(source))
+            throw new InvalidDataException("이미지 내부 부팅 파일 경로가 올바르지 않습니다: " + relative);
+        File.Copy(source, target, true);
+        if (new FileInfo(target).Length < 1024 * 1024) throw new InvalidDataException("추출된 Linux 부팅 파일 크기가 비정상적으로 작습니다: " + relative);
+    }
+
+    private static void PrepareWindowsBootFiles(string preparedRoot, string bootRoot, Action<string> report)
+    {
+        string target = Path.Combine(bootRoot, "windows");
+        Directory.CreateDirectory(target);
+        foreach (string relative in new[] { "bootmgr", "bootmgr.efi", "boot/BCD", "boot/boot.sdi", "efi/boot/bootx64.efi", "sources/boot.wim" })
+        {
+            string source = Path.Combine(preparedRoot, relative.Replace('/', Path.DirectorySeparatorChar));
+            if (!File.Exists(source)) continue;
+            string dest = Path.Combine(target, relative.Replace('/', Path.DirectorySeparatorChar));
+            Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+            File.Copy(source, dest, true);
+            report("Windows 부팅 구성 파일 추출 · " + relative);
+        }
+    }
+}
