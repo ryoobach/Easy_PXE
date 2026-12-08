@@ -294,7 +294,8 @@ internal sealed class PxeHost : IDisposable
             if(path=="/boot.ipxe")
             {
                 Activity?.Invoke("iPXE 스크립트 요청 · "+c.Request.RemoteEndPoint?.Address);
-                string script=$"#!ipxe\necho Easy PXE - Casper network boot\ndhcp\necho Loading Linux kernel...\nkernel http://{serverIp}:8080/casper/vmlinuz ip=dhcp boot=casper netboot=url url=http://{serverIp}:8080/boot.iso debug=1 ---\necho Loading initrd...\ninitrd http://{serverIp}:8080/casper/initrd\necho Starting live system...\nboot\n";
+                string kernelArgs=BuildCasperKernelArguments();
+                string script=$"#!ipxe\necho Easy PXE - Casper network boot\ndhcp\necho Loading Linux kernel...\nkernel http://{serverIp}:8080/casper/vmlinuz {kernelArgs}\necho Loading initrd...\ninitrd http://{serverIp}:8080/casper/initrd\necho Starting live system...\nboot\n";
                 var bytes=Encoding.UTF8.GetBytes(script);c.Response.ContentType="text/plain";c.Response.ContentLength64=bytes.Length;
                 if(c.Request.HttpMethod!="HEAD")await c.Response.OutputStream.WriteAsync(bytes,ct);
                 return;
@@ -315,6 +316,17 @@ internal sealed class PxeHost : IDisposable
             try{c.Response.StatusCode=500;}catch{}
         }
         finally{try{c.Response.Close();}catch{}}
+    }
+
+    private string BuildCasperKernelArguments()
+    {
+        // Set the initramfs ramdisk capacity from the ISO's actual size plus 256 MiB.
+        // ramdisk_size is expressed in KiB; this does not create physical RAM.
+        long isoBytes=new FileInfo(iso).Length;
+        long ramdiskKiB=Math.Min(int.MaxValue,(long)Math.Ceiling(isoBytes/1024d)+262144L);
+        string url=$"http://{serverIp}:8080/boot.iso";
+        Activity?.Invoke($"Casper Ubuntu/Debian Live 부팅 인자 · ip=dhcp · boot=casper · netboot=url · url={url} · ramdisk_size={ramdiskKiB} KiB · ISO {isoBytes:N0} bytes");
+        return $"ip=dhcp boot=casper netboot=url url={url} ramdisk_size={ramdiskKiB} debug=1 ---";
     }
 
     private async Task ServeFile(HttpListenerContext c,string path,CancellationToken ct)

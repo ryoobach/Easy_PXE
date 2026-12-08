@@ -264,3 +264,13 @@
 - DHCP Option 93 logging now distinguishes Legacy BIOS x86, UEFI IA32, UEFI EFI Byte Code, UEFI x64 and UEFI ARM64. The current package explicitly identifies IA32/ARM64 as unsupported rather than mislabeling them as BIOS; supported payloads remain BIOS x86 and UEFI x64.
 - Updated app, assembly, diagnostic and Actions artifact labels to 1.07.
 - CI compile/package verification pending. The chunked ISO delivery is an experiment; it is not considered fixed until Zorin and HamoniKR complete ISO delivery and reach the live desktop on the user's client. No physical PXE validation is claimed.
+
+ 
+## 1.08 Casper boot arguments and initramfs capacity
+- 1.07 CI succeeded (Actions run #159, artifact EasyPXE-1.07-x64). The user's latest 1.07 log (logs/EasyPXE_20261208_055436_662_a5d3301f.txt) confirms kernel and initrd delivery completed, but the ISO transfer again stopped at 895,483,904 / 3,405,774,848 bytes (26%) while using HTTP/1.1 Chunked. Do not ask the user to resend this log.
+- For the currently implemented Casper-based Ubuntu/Debian Live boot path, explicitly generate ip=dhcp, boot=casper, netboot=url, url=http://server:8080/boot.iso and ramdisk_size.
+- Compute ramdisk_size in KiB from the selected ISO's actual byte size plus 256 MiB headroom. Log the exact effective arguments and ISO size. ramdisk_size sets the ramdisk capacity limit; it does not create physical RAM.
+- Keep the 1.07 chunked HTTP and range implementation unchanged for this test, so the next physical test also shows whether the Casper ramdisk argument resolves the repeated cutoff.
+- RHEL/Rocky/AlmaLinux installer parameters (inst.repo=/inst.stage2=) are a separate profile and are not applied to Casper.
+- Update app title, About, diagnostic log, assembly/file/informational versions, and artifact name to 1.08.
+- CI and physical boot validation pending.
