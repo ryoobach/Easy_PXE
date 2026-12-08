@@ -1,4 +1,4 @@
-name: Easy PXE x64 Build
+name: Easy PXE x64 Build # 1.53 compact UI and prepared-image cache
 on:
   push:
     branches: [main]
