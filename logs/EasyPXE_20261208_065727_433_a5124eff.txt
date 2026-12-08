@@ -1,0 +1,109 @@
+Easy PXE diagnostic log
+App version: 1.09
+Captured UTC: 2026-12-08T06:57:27.4335078Z
+OS: Microsoft Windows NT 10.0.18363.0
+Runtime: 8.0.34
+Selected image: Zorin-OS-18.1-Core-64-bit.iso
+Current status: 상태: HTTP 클라이언트 연결 종료/전송 실패 · Zorin-OS-18.1-Core-64-bit.iso · 클라이언트 192.168.77.100 · 1,246,494,720 / 3,909,091,328 bytes · 31% · 파일 전체 3,909,091,328 bytes · Range 없음 · HTTP/1.1 Chunked · 경과 112.0초 · 평균 10.6 MiB/s · HttpListenerException: 지정된 네트워크 이름을 더 이상 사용할 수 없습니다.
+
+Activity (newest first):
+15:57:27  GitHub 로그 전송 시작
+15:54:47  GitHub 로그 저장 성공 · logs/EasyPXE_20261208_065446_195_6400703d.txt
+15:54:46  GitHub 로그 전송 시작
+15:54:29  HTTP 클라이언트 연결 종료/전송 실패 · Zorin-OS-18.1-Core-64-bit.iso · 클라이언트 192.168.77.100 · 1,246,494,720 / 3,909,091,328 bytes · 31% · 파일 전체 3,909,091,328 bytes · Range 없음 · HTTP/1.1 Chunked · 경과 112.0초 · 평균 10.6 MiB/s · HttpListenerException: 지정된 네트워크 이름을 더 이상 사용할 수 없습니다.
+15:54:19  HTTP 전송 진행 · Zorin-OS-18.1-Core-64-bit.iso · 클라이언트 192.168.77.100 · 1,133,772,800 / 3,909,091,328 bytes · 29% · 파일 전체 3,909,091,328 bytes
+15:54:01  HTTP 전송 진행 · Zorin-OS-18.1-Core-64-bit.iso · 클라이언트 192.168.77.100 · 938,213,376 / 3,909,091,328 bytes · 24% · 파일 전체 3,909,091,328 bytes
+15:53:43  HTTP 전송 진행 · Zorin-OS-18.1-Core-64-bit.iso · 클라이언트 192.168.77.100 · 742,916,096 / 3,909,091,328 bytes · 19% · 파일 전체 3,909,091,328 bytes
+15:53:26  HTTP 전송 진행 · Zorin-OS-18.1-Core-64-bit.iso · 클라이언트 192.168.77.100 · 547,356,672 / 3,909,091,328 bytes · 14% · 파일 전체 3,909,091,328 bytes
+15:53:09  HTTP 전송 진행 · Zorin-OS-18.1-Core-64-bit.iso · 클라이언트 192.168.77.100 · 352,059,392 / 3,909,091,328 bytes · 9% · 파일 전체 3,909,091,328 bytes
+15:52:51  HTTP 전송 진행 · Zorin-OS-18.1-Core-64-bit.iso · 클라이언트 192.168.77.100 · 156,499,968 / 3,909,091,328 bytes · 4% · 파일 전체 3,909,091,328 bytes
+15:52:37  ISO 전송 시작 · Zorin-OS-18.1-Core-64-bit.iso · 클라이언트 192.168.77.100 · 전송 대상 3,909,091,328 / 파일 전체 3,909,091,328 bytes · 시작 위치 0 · HTTP 200 · HTTP/1.1 Chunked · User-Agent Wget
+15:52:33  PXE 요청 수신 · DHCP REQUEST/ACK · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 미전달 · 192.168.77.100 · undionly.kpxe
+15:52:33  PXE 요청 수신 · DHCP DISCOVER/OFFER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 미전달 · 192.168.77.100 · undionly.kpxe
+15:52:23  HTTP 전송 완료 · initrd · 클라이언트 192.168.77.100 · 86,228,157 / 86,228,157 bytes · 100% · Content-Length · 평균 10.9 MiB/s
+15:52:23  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 86,228,157 / 86,228,157 bytes · 100% · 파일 전체 86,228,157 bytes
+15:52:22  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 82,837,504 / 86,228,157 bytes · 96% · 파일 전체 86,228,157 bytes
+15:52:22  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 78,643,200 / 86,228,157 bytes · 91% · 파일 전체 86,228,157 bytes
+15:52:22  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 73,400,320 / 86,228,157 bytes · 85% · 파일 전체 86,228,157 bytes
+15:52:21  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 68,157,440 / 86,228,157 bytes · 79% · 파일 전체 86,228,157 bytes
+15:52:21  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 63,963,136 / 86,228,157 bytes · 74% · 파일 전체 86,228,157 bytes
+15:52:20  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 58,720,256 / 86,228,157 bytes · 68% · 파일 전체 86,228,157 bytes
+15:52:20  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 53,477,376 / 86,228,157 bytes · 62% · 파일 전체 86,228,157 bytes
+15:52:19  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 49,283,072 / 86,228,157 bytes · 57% · 파일 전체 86,228,157 bytes
+15:52:19  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 44,040,192 / 86,228,157 bytes · 51% · 파일 전체 86,228,157 bytes
+15:52:19  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 39,845,888 / 86,228,157 bytes · 46% · 파일 전체 86,228,157 bytes
+15:52:18  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 34,603,008 / 86,228,157 bytes · 40% · 파일 전체 86,228,157 bytes
+15:52:18  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 29,360,128 / 86,228,157 bytes · 34% · 파일 전체 86,228,157 bytes
+15:52:17  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 25,165,824 / 86,228,157 bytes · 29% · 파일 전체 86,228,157 bytes
+15:52:17  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 20,971,520 / 86,228,157 bytes · 24% · 파일 전체 86,228,157 bytes
+15:52:17  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 16,777,216 / 86,228,157 bytes · 19% · 파일 전체 86,228,157 bytes
+15:52:16  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 12,582,912 / 86,228,157 bytes · 14% · 파일 전체 86,228,157 bytes
+15:52:16  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 8,388,608 / 86,228,157 bytes · 9% · 파일 전체 86,228,157 bytes
+15:52:15  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 4,194,304 / 86,228,157 bytes · 4% · 파일 전체 86,228,157 bytes
+15:52:15  TFTP 전송 오류 · undionly.kpxe · TFTP 옵션 확인(ACK 0) 시간 초과
+15:52:15  TFTP 옵션 응답 대기 · undionly.kpxe · 재시도 5/5
+15:52:15  HTTP 부트 파일 전송 시작 · initrd · 클라이언트 192.168.77.100 · 전송 대상 86,228,157 / 파일 전체 86,228,157 bytes · 시작 위치 0 · HTTP 200 · Content-Length · User-Agent iPXE/2.0.0 (g12798)
+15:52:15  HTTP 전송 완료 · vmlinuz · 클라이언트 192.168.77.100 · 16,734,280 / 16,734,280 bytes · 100% · Content-Length · 평균 10.2 MiB/s
+15:52:15  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 16,734,280 / 16,734,280 bytes · 100% · 파일 전체 16,734,280 bytes
+15:52:15  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 15,728,640 / 16,734,280 bytes · 93% · 파일 전체 16,734,280 bytes
+15:52:15  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 14,680,064 / 16,734,280 bytes · 87% · 파일 전체 16,734,280 bytes
+15:52:15  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 13,631,488 / 16,734,280 bytes · 81% · 파일 전체 16,734,280 bytes
+15:52:15  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 12,582,912 / 16,734,280 bytes · 75% · 파일 전체 16,734,280 bytes
+15:52:15  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 11,534,336 / 16,734,280 bytes · 68% · 파일 전체 16,734,280 bytes
+15:52:14  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 10,485,760 / 16,734,280 bytes · 62% · 파일 전체 16,734,280 bytes
+15:52:14  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 9,437,184 / 16,734,280 bytes · 56% · 파일 전체 16,734,280 bytes
+15:52:14  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 8,388,608 / 16,734,280 bytes · 50% · 파일 전체 16,734,280 bytes
+15:52:14  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 7,340,032 / 16,734,280 bytes · 43% · 파일 전체 16,734,280 bytes
+15:52:14  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 6,291,456 / 16,734,280 bytes · 37% · 파일 전체 16,734,280 bytes
+15:52:14  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 5,242,880 / 16,734,280 bytes · 31% · 파일 전체 16,734,280 bytes
+15:52:14  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 4,194,304 / 16,734,280 bytes · 25% · 파일 전체 16,734,280 bytes
+15:52:14  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 3,145,728 / 16,734,280 bytes · 18% · 파일 전체 16,734,280 bytes
+15:52:14  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 2,097,152 / 16,734,280 bytes · 12% · 파일 전체 16,734,280 bytes
+15:52:14  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 1,048,576 / 16,734,280 bytes · 6% · 파일 전체 16,734,280 bytes
+15:52:14  HTTP 부트 파일 전송 시작 · vmlinuz · 클라이언트 192.168.77.100 · 전송 대상 16,734,280 / 파일 전체 16,734,280 bytes · 시작 위치 0 · HTTP 200 · Content-Length · User-Agent iPXE/2.0.0 (g12798)
+15:52:13  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+15:52:13  PXE 요청 수신 · DHCP REQUEST/ACK · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+15:52:12  TFTP 옵션 응답 대기 · undionly.kpxe · 재시도 4/5
+15:52:11  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+15:52:11  PXE 요청 수신 · DHCP DISCOVER/OFFER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+15:52:10  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+15:52:10  PXE 요청 수신 · DHCP DISCOVER/OFFER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+15:52:10  TFTP 전송 완료 · boot.ipxe · 330/330 bytes
+15:52:10  TFTP 전송 시작 · boot.ipxe · 330 bytes · 블록 1432 bytes
+15:52:10  TFTP 요청 수신 · boot.ipxe · 파일 330 bytes · 192.168.77.100
+15:52:10  iPXE 스크립트 요청 · 192.168.77.100
+15:52:10  TFTP RRQ 수신 · 요청=boot.ipxe · 정규화=boot.ipxe · 모드=octet · 옵션=blksize=1432, tsize=0
+15:52:10  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+15:52:10  PXE 요청 수신 · DHCP REQUEST/ACK · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+15:52:09  TFTP 옵션 응답 대기 · undionly.kpxe · 재시도 3/5
+15:52:08  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+15:52:08  PXE 요청 수신 · DHCP DISCOVER/OFFER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+15:52:07  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+15:52:07  PXE 요청 수신 · DHCP DISCOVER/OFFER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+15:52:06  TFTP 옵션 응답 대기 · undionly.kpxe · 재시도 2/5
+15:52:03  TFTP 전송 완료 · undionly.kpxe · 79,446/79,446 bytes
+15:52:03  TFTP 전송 시작 · undionly.kpxe · 79,446 bytes · 블록 1456 bytes
+15:52:03  TFTP 요청 수신 · undionly.kpxe · 파일 79,446 bytes · 192.168.77.100
+15:52:03  TFTP RRQ 수신 · 요청=undionly.kpxe? · 정규화=undionly.kpxe · 모드=octet · 옵션=blksize=1456
+15:52:03  TFTP 요청 수신 · undionly.kpxe · 파일 79,446 bytes · 192.168.77.100
+15:52:03  TFTP RRQ 수신 · 요청=undionly.kpxe? · 정규화=undionly.kpxe · 모드=octet · 옵션=tsize=0
+15:52:03  PXE 요청 수신 · DHCP REQUEST/ACK · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · undionly.kpxe
+15:51:59  PXE 요청 수신 · DHCP DISCOVER/OFFER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · undionly.kpxe
+15:51:57  Casper 준비 파일 · vmlinuz · 16,734,280 bytes
+15:51:57  Casper 준비 파일 · initrd · 86,228,157 bytes
+15:51:57  TFTP 준비 파일 · undionly.kpxe · 79,446 bytes
+15:51:57  TFTP 준비 파일 · ipxe.efi · 1,148,416 bytes
+15:51:57  TFTP 준비 파일 · boot.ipxe · 330 bytes
+15:51:57  TFTP/커널 캐시 경로 · C:\Users\Administrator\AppData\Local\EasyPXE\BootFiles
+15:51:57  원본 ISO 실제 서비스 경로 · D:\recovery\windows backup\Zorin-OS-18.1-Core-64-bit.iso · 3,909,091,328 bytes
+15:51:57  HTTP TCP 8080 시작 · 커널/initrd/ISO 제공 대기
+15:51:57  TFTP UDP 69 시작 · BIOS/UEFI 부트 파일 대기
+15:51:57  DHCP UDP 67 시작 · 클라이언트 주소 할당 대기
+15:51:57  DHCP 요청 수신 전 · 클라이언트 PXE 부팅 대기
+15:51:57  서버 프로세스 시작 · 이더넷 3 / 서버 IP 192.168.77.1
+15:51:57  HTTP ISO 원본 연결 · D:\recovery\windows backup\Zorin-OS-18.1-Core-64-bit.iso · 실행 파일 폴더로 복사하지 않음
+15:51:57  5/6 · PXE 서버 시작 중 · DHCP, TFTP, HTTP 서비스를 열고 부트 경로를 준비합니다.
+15:51:57  Windows 방화벽 허용 규칙 적용 · UDP 67/69, TCP 8080
+15:51:57  4/6 · Windows 방화벽 규칙 설정 중 · PXE 클라이언트가 DHCP, TFTP, HTTP 포트에 접근할 수 있도록 허용합니다.
+15:51:57  iPXE 부팅 스크립트 준비 완료 · TFTP boot.ipxe
+15:51:57  TFTP boot.ipxe 커널 인자 적용 · ip=dhcp boot=casper netboot=url url=http://192.168.77.1:8080/boot.iso ramdisk_size=4079616 debug=1 --- · ISO 3,909,091,328 bytes
