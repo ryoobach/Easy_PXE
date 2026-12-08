@@ -300,3 +300,14 @@
 - 다른 ISO의 커널 인자, HTTP chunked/range 전송 로직, `acpi=off`는 변경하지 않음.
 - 목적: Samsung R60 / ATI Radeon Xpress 1250 환경의 `interrupt took too long` 증상에 대해 그래픽 KMS 비활성화가 영향을 주는지 단일 변수로 확인.
 - CI 빌드 결과: SUCCESS (Actions run #173, run ID 48006914771; commit 3936a8d7e70b750692d9a48812fa0a8c10a85630).\n- Artifact: EasyPXE-1.11-x64 (artifact ID 16144460803; ZIP 1,172,789 bytes).\n- .NET x64 publish, portable package assembly 및 artifact upload 모두 성공.\n- PXE 실기기 검증: 사용자 R60에서 Bodhi 재시험 대기. CI 성공은 실제 `nomodeset` 부팅 성공을 의미하지 않음.
+
+## 1.50 자동 이미지 분석 및 서버 추출 구조 (초기 구현)
+- 사용자가 새 설계 방향을 확정함: ISO/WIM 파일명과 무관하게 이미지 내부를 분석해 OS 이름·버전·빌드 정보를 표시하고, 서버 실행 전에 부팅/설치 파일을 서버 임시폴더에 준비한다. 클라이언트에 ISO 전체를 전송하는 기존 방식을 중단한다.
+- 테스트 이미지 범위: Zorin OS, HamoniKR, Bodhi Linux, Windows 7/10/11, Windows XP SP3, Windows 98 SE. Linux는 Debian/Ubuntu 계열을 우선한다.
+- ImageAnalyzer.cs 추가: ISO를 Windows 이미지 마운트로 열어 서버 임시폴더에 추출하고, .disk/info 및 os-release 기반 Linux 식별, DISM 기반 WIM/ESD 제품/버전/아키텍처 식별, XP/98 설치 미디어 마커 식별을 구현.
+- Casper/Debian Live 이미지에서 커널/initrd를 PXE 캐시에 준비하고, filesystem.squashfs의 상대 경로를 분석 결과로 보관한다.
+- HTTP 서버의 /boot.iso 원본 전체 제공 경로를 제거하고 /image/... 아래의 추출 파일만 요청 경로에 따라 제공하도록 변경. 경로 탈출을 막기 위해 추출 루트 내부 경로만 허용한다.
+- Linux iPXE 인자는 ISO 전체 URL 방식에서 fetch=http://server:8080/image/.../filesystem.squashfs 방식으로 변경한다. 즉 ISO 전체가 아닌 라이브 파일시스템 squashfs만 요청한다.
+- Windows ISO/WIM/ESD의 OS 식별 및 부팅 파일 추출을 추가했으나, Windows 전용 PXE 부팅 프로파일은 아직 구현되지 않았다. XP/98 네트워크 부팅도 후속 작업이다.
+- 주의: fetch 방식은 ISO 전체 다운로드를 없애지만 squashfs 파일 자체는 클라이언트가 내려받는다. NFS/SMB 방식의 완전한 온디맨드 파일시스템 마운트로 오인하지 않는다.
+- 버전: 1.50 (사용자 지정 시작 번호). CI 빌드 및 실제 이미지 분석/네트워크 부팅 검증 대기.
