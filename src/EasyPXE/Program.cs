@@ -21,6 +21,7 @@ internal static class Program
     [STAThread] private static void Main(){ApplicationConfiguration.Initialize();Application.Run(new MainForm());}
 }
 
+// 1.53 rebuild: compact header and validated prepared-image cache.
 internal sealed class MainForm : Form
 {
     private readonly Color navy=Color.FromArgb(21,39,62),blue=Color.FromArgb(43,126,235),pale=Color.FromArgb(235,243,255);
