@@ -29,7 +29,6 @@ internal sealed class MainForm : Form
     private readonly Label status=new(),networkId=new(),serverState=new(),activityTitle=new(),transferText=new(),flowArrow=new();
     private readonly Button connect=new(),logsButton=new(),browse=new();
     private Button? directModeButton,routerModeButton;
-    private Label? startupGuide;
     private long lastProgressUiUpdate;
     private readonly Panel directPanel=new(),routerPanel=new(),stateDot=new();
     private readonly ListBox activity=new();
@@ -46,41 +45,40 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE Boot 1.52";MinimumSize=new Size(780,700);Size=new Size(800,760);
+        Text="Easy PXE Boot 1.53";MinimumSize=new Size(780,700);Size=new Size(800,760);
         StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(244,247,251);
         Font=new Font("Malgun Gothic",9.5F);ForeColor=navy;
         LoadSavedImagePath();
 
-        var logo=new PictureBox{Location=new Point(24,18),Size=new Size(48,48),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
+        var logo=new PictureBox{Location=new Point(24,5),Size=new Size(48,48),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
         var logoPath=Path.Combine(AppContext.BaseDirectory,"Resources","js_choiPD_icon.png");
         if(File.Exists(logoPath)){using var src=Image.FromFile(logoPath);logo.Image=new Bitmap(src);}
-        var heading=new Label{Text="Easy PXE Boot",AutoSize=true,Font=new Font("Malgun Gothic",19,FontStyle.Bold),Location=new Point(84,25),ForeColor=navy};
-        var subtitle=new Label{Text="네트워크 부팅 서버",AutoSize=true,Location=new Point(86,54),ForeColor=Color.FromArgb(105,122,145)};
-        var about=new Label{Text="ⓘ",Size=new Size(28,28),Location=new Point(ClientSize.Width-48,24),Anchor=AnchorStyles.Top|AnchorStyles.Right,BackColor=Color.Transparent,ForeColor=navy,Font=new Font("Malgun Gothic",18,FontStyle.Bold),TextAlign=ContentAlignment.MiddleCenter,Cursor=Cursors.Hand};
+        var heading=new Label{Text="Easy PXE Boot",AutoSize=true,Font=new Font("Malgun Gothic",19,FontStyle.Bold),Location=new Point(84,11),ForeColor=navy};
+        var subtitle=new Label{Text="네트워크 부팅 서버",AutoSize=true,Location=new Point(270,27),ForeColor=Color.FromArgb(105,122,145)};
+        var about=new Label{Text="ⓘ",Size=new Size(28,28),Location=new Point(ClientSize.Width-48,10),Anchor=AnchorStyles.Top|AnchorStyles.Right,BackColor=Color.Transparent,ForeColor=navy,Font=new Font("Malgun Gothic",18,FontStyle.Bold),TextAlign=ContentAlignment.MiddleCenter,Cursor=Cursors.Hand};
         about.Click+=(_,_)=>ShowAbout();
 
-        directModeButton=MakeButton("↔  다이렉트 연결",340,52,24,82,Color.White,navy);var directTab=directModeButton;directTab.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
-        routerModeButton=MakeButton("▣  공유기 연결",340,52,376,82,Color.White,navy);var routerTab=routerModeButton;routerTab.Anchor=AnchorStyles.Top|AnchorStyles.Right;
+        directModeButton=MakeButton("↔  다이렉트 연결",340,52,24,62,Color.White,navy);var directTab=directModeButton;directTab.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
+        routerModeButton=MakeButton("▣  공유기 연결",340,52,376,62,Color.White,navy);var routerTab=routerModeButton;routerTab.Anchor=AnchorStyles.Top|AnchorStyles.Right;
         directTab.Click+=(_,_)=>SelectMode(false,directTab,routerTab);routerTab.Click+=(_,_)=>SelectMode(true,directTab,routerTab);
 
-        directPanel.SetBounds(24,148,ClientSize.Width-48,100);directPanel.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
+        directPanel.SetBounds(24,128,ClientSize.Width-48,100);directPanel.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
         directPanel.BackColor=Color.White;directPanel.BorderStyle=BorderStyle.FixedSingle;
         networkId.SetBounds(18,12,150,54);networkId.Text="네트워크 ID\r\n연결 전";networkId.TextAlign=ContentAlignment.MiddleCenter;
         networkId.BackColor=pale;networkId.ForeColor=navy;networkId.Font=new Font(Font.FontFamily,10,FontStyle.Bold);
         var imageLabel=new Label{Text="부팅 이미지 선택",AutoSize=true,Location=new Point(184,8)};
-        imagePath.SetBounds(184,30,230,32);imagePath.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
+        imagePath.SetBounds(184,30,376,32);imagePath.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
         imagePath.ReadOnly=true;imagePath.BorderStyle=BorderStyle.FixedSingle;imagePath.BackColor=Color.White;
-        browse=MakeButton("찾기",72,32,424,30,Color.FromArgb(235,240,248),navy);browse.Anchor=AnchorStyles.Top|AnchorStyles.Right;browse.Click+=(_,_)=>ChooseImage();
-        connect.Text="압축풀기";connect.Size=new Size(164,32);connect.Location=new Point(504,30);connect.Anchor=AnchorStyles.Top|AnchorStyles.Right;connect.BackColor=blue;connect.ForeColor=Color.White;connect.Enabled=false;connect.Click+=async (_,_)=>await HandleMainActionAsync();
+        browse=MakeButton("찾기",72,32,568,30),Color.FromArgb(235,240,248),navy);browse.Anchor=AnchorStyles.Top|AnchorStyles.Right;browse.Click+=(_,_)=>ChooseImage();
+        connect.Text="압축풀기";connect.Size=new Size(94,32);connect.Location=new Point(648,30);connect.Anchor=AnchorStyles.Top|AnchorStyles.Right;connect.BackColor=blue;connect.ForeColor=Color.White;connect.Enabled=false;connect.Click+=async (_,_)=>await HandleMainActionAsync();
         imageInfo.SetBounds(184,66,ClientSize.Width-230,22);imageInfo.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;imageInfo.Text="OS 정보: 이미지를 선택하고 압축풀기를 누르면 내부를 자동 분석합니다.";imageInfo.ForeColor=Color.FromArgb(91,112,143);imageInfo.AutoEllipsis=true;
         directPanel.Controls.AddRange([networkId,imageLabel,imagePath,browse,connect,imageInfo]);
 
-        routerPanel.SetBounds(24,148,ClientSize.Width-48,100);routerPanel.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
+        routerPanel.SetBounds(24,128,ClientSize.Width-48,100);routerPanel.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
         routerPanel.BackColor=Color.White;routerPanel.BorderStyle=BorderStyle.FixedSingle;
         routerPanel.Controls.Add(new Label{Text="공유기 연결은 다음 단계에서 구현합니다.",AutoSize=true,Location=new Point(24,28),ForeColor=Color.FromArgb(91,112,143),Font=new Font(Font.FontFamily,10,FontStyle.Bold)});
 
-        startupGuide=new Label{Text="① 서버 PC와 클라이언트 PC를 랜 케이블로 연결   ② 이미지 찾기   ③ 압축풀기   ④ 서버 연결   ⑤ 클라이언트에서 네트워크 부팅 선택",Location=new Point(24,254),Size=new Size(ClientSize.Width-48,30),Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right,ForeColor=Color.FromArgb(91,112,143),TextAlign=ContentAlignment.MiddleLeft};
-        var liveCard=new Panel{Location=new Point(24,292),Size=new Size(ClientSize.Width-48,140),Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right,BackColor=Color.White,BorderStyle=BorderStyle.FixedSingle};
+        var liveCard=new Panel{Location=new Point(24,242),Size=new Size(ClientSize.Width-48,140),Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right,BackColor=Color.White,BorderStyle=BorderStyle.FixedSingle};
         stateDot.SetBounds(18,12,14,14);stateDot.BackColor=Color.DarkGray;
         serverState.SetBounds(42,7,620,24);serverState.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
         serverState.Text="서버 대기 중";serverState.Font=new Font(Font.FontFamily,11,FontStyle.Bold);serverState.ForeColor=Color.FromArgb(91,112,143);
@@ -89,9 +87,9 @@ internal sealed class MainForm : Form
         transfer.SetBounds(16,98,liveCard.Width-32,16);transfer.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;transfer.Minimum=0;transfer.Maximum=100;transfer.Value=0;
         liveCard.Controls.AddRange([stateDot,serverState,flowArrow,transferText,transfer]);
 
-        activityTitle.SetBounds(24,440,300,22);activityTitle.Text="실시간 활동 내역";activityTitle.Font=new Font(Font.FontFamily,10,FontStyle.Bold);
-        logsButton.Text="GitHub 로그 전송";logsButton.SetBounds(ClientSize.Width-174,436,150,28);logsButton.Anchor=AnchorStyles.Top|AnchorStyles.Right;logsButton.BackColor=blue;logsButton.ForeColor=Color.White;logsButton.FlatStyle=FlatStyle.Flat;logsButton.FlatAppearance.BorderSize=0;logsButton.Font=new Font(Font.FontFamily,9,FontStyle.Bold);logsButton.Cursor=Cursors.Hand;logsButton.Click+=async (_,_)=>await UploadLogsToGitHubAsync();
-        activity.SetBounds(24,464,ClientSize.Width-48,Math.Max(120,ClientSize.Height-512));activity.Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;
+        activityTitle.SetBounds(24,390,300,22);activityTitle.Text="실시간 활동 내역";activityTitle.Font=new Font(Font.FontFamily,10,FontStyle.Bold);
+        logsButton.Text="GitHub 로그 전송";logsButton.SetBounds(ClientSize.Width-174,386,150,28);logsButton.Anchor=AnchorStyles.Top|AnchorStyles.Right;logsButton.BackColor=blue;logsButton.ForeColor=Color.White;logsButton.FlatStyle=FlatStyle.Flat;logsButton.FlatAppearance.BorderSize=0;logsButton.Font=new Font(Font.FontFamily,9,FontStyle.Bold);logsButton.Cursor=Cursors.Hand;logsButton.Click+=async (_,_)=>await UploadLogsToGitHubAsync();
+        activity.SetBounds(24,414,ClientSize.Width-48,Math.Max(120,ClientSize.Height-462));activity.Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;
         activity.BorderStyle=BorderStyle.FixedSingle;activity.BackColor=Color.White;activity.ForeColor=navy;activity.HorizontalScrollbar=true;
         status.Text="상태: 대기 중";
         Controls.AddRange([logo,heading,subtitle,about,directTab,routerTab,directPanel,routerPanel,startupGuide,liveCard,activityTitle,logsButton,activity]);
@@ -119,7 +117,7 @@ internal sealed class MainForm : Form
         var appIcon=new PictureBox{Location=new Point(28,24),Size=new Size(72,72),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
         if(Icon is not null)appIcon.Image=Icon.ToBitmap();
         var appName=new Label{Text="Easy PXE",Location=new Point(120,28),Size=new Size(270,34),Font=new Font("Malgun Gothic",19,FontStyle.Bold),ForeColor=navy};
-        var version=new Label{Text="버전  1.52",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
+        var version=new Label{Text="버전  1.53",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
         var date=new Label{Text="개발일  2026년 12월 9일",Location=new Point(122,94),Size=new Size(270,22),ForeColor=Color.FromArgb(91,112,143)};
         var line=new Panel{Location=new Point(28,124),Size=new Size(374,1),BackColor=Color.FromArgb(220,230,243)};
         var teamLogo=new PictureBox{Location=new Point(32,148),Size=new Size(104,104),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
@@ -145,8 +143,19 @@ internal sealed class MainForm : Form
             {
                 imagePath.Text=Path.GetFullPath(saved);
                 connect.Text="압축풀기";connect.Enabled=true;
-                imageInfo.Text="OS 정보: 분석 대기 · "+Path.GetFileName(saved);
+                imageInfo.Text="OS 정보: 준비 상태 확인 중 · "+Path.GetFileName(saved);
                 AddActivity("이전 부팅 이미지 경로 복원 · "+imagePath.Text);
+                string bootRoot=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"EasyPXE","BootFiles");
+                string cacheRoot=ImageAnalyzer.GetPreparedRoot(imagePath.Text);
+                var cached=ImageAnalyzer.TryLoadPrepared(imagePath.Text,cacheRoot,bootRoot,AddActivity);
+                if(cached is not null)
+                {
+                    preparedAnalysis=cached;preparedImagePath=imagePath.Text;preparedRootPath=cacheRoot;
+                    connect.Text="서버 연결";
+                    imageInfo.Text="OS: "+cached.DisplayName+" · "+cached.Architecture+" · "+cached.ImageKind+" · 기존 압축 해제본 재사용";
+                    AddActivity("기존 이미지 준비 기록 확인 · 재압축 해제 생략 · "+cached.DisplayName);
+                }
+                else AddActivity("기존 이미지 준비 기록 없음 · 압축풀기 필요");
             }
             else AddActivity("이전 부팅 이미지 경로를 찾을 수 없음 · "+saved);
         }
@@ -225,7 +234,7 @@ internal sealed class MainForm : Form
             {
                 var packagedRoot=Path.Combine(AppContext.BaseDirectory,"BootFiles");
                 var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"EasyPXE","BootFiles");
-                var preparedRoot=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"EasyPXE","PreparedImage");
+                var preparedRoot=ImageAnalyzer.GetPreparedRoot(selectedIsoPath);
                 Directory.CreateDirectory(root);
                 foreach(var name in new[]{"ipxe.efi","undionly.kpxe"})
                 {
@@ -293,7 +302,6 @@ internal sealed class MainForm : Form
         string selectedIsoPath=preparedImagePath!;
         try
         {
-            if(startupGuide is not null)startupGuide.Visible=false;
             browse.Enabled=false;imagePath.Enabled=false;
             if(directModeButton is not null)directModeButton.Enabled=false;
             if(routerModeButton is not null)routerModeButton.Enabled=false;
@@ -470,7 +478,7 @@ internal sealed class MainForm : Form
             var lines=new System.Collections.Generic.List<string>
             {
                 "Easy PXE diagnostic log",
-                "App version: 1.52",
+                "App version: 1.53",
                 "Captured UTC: "+DateTime.UtcNow.ToString("O"),
                 "OS: "+Environment.OSVersion,
                 "Runtime: "+Environment.Version,
@@ -556,7 +564,6 @@ internal sealed class MainForm : Form
     private void StopServer()
     {
         pulse.Stop();host?.Dispose();host=null;RemoveFirewallRules();RestoreAdapter();
-        if(startupGuide is not null)startupGuide.Visible=true;
         if(directModeButton is not null)directModeButton.Enabled=true;
         if(routerModeButton is not null)routerModeButton.Enabled=true;
         if(IsDisposed)return;
