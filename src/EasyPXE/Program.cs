@@ -69,7 +69,7 @@ internal sealed class MainForm : Form
         var imageLabel=new Label{Text="부팅 이미지 선택",AutoSize=true,Location=new Point(184,8)};
         imagePath.SetBounds(184,30,376,32);imagePath.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
         imagePath.ReadOnly=true;imagePath.BorderStyle=BorderStyle.FixedSingle;imagePath.BackColor=Color.White;
-        browse=MakeButton("찾기",72,32,568,30),Color.FromArgb(235,240,248),navy);browse.Anchor=AnchorStyles.Top|AnchorStyles.Right;browse.Click+=(_,_)=>ChooseImage();
+        browse=MakeButton("찾기",72,32,568,30,Color.FromArgb(235,240,248),navy);browse.Anchor=AnchorStyles.Top|AnchorStyles.Right;browse.Click+=(_,_)=>ChooseImage();
         connect.Text="압축풀기";connect.Size=new Size(94,32);connect.Location=new Point(648,30);connect.Anchor=AnchorStyles.Top|AnchorStyles.Right;connect.BackColor=blue;connect.ForeColor=Color.White;connect.Enabled=false;connect.Click+=async (_,_)=>await HandleMainActionAsync();
         imageInfo.SetBounds(184,66,ClientSize.Width-230,22);imageInfo.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;imageInfo.Text="OS 정보: 이미지를 선택하고 압축풀기를 누르면 내부를 자동 분석합니다.";imageInfo.ForeColor=Color.FromArgb(91,112,143);imageInfo.AutoEllipsis=true;
         directPanel.Controls.AddRange([networkId,imageLabel,imagePath,browse,connect,imageInfo]);
