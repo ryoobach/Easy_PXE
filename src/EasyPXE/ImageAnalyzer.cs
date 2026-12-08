@@ -106,7 +106,7 @@ internal static class ImageAnalyzer
             {
                 string sourceRoot = drive + @":\";
                 report("ISO 파일 목록 및 전체 용량 계산 중");
-                long totalBytes=Directory.EnumerateFiles(sourceRoot,"*",SearchOption.AllDirectories).Sum(path=>new FileInfo(path).Length);
+                long totalBytes=EnumerateAccessibleFiles(sourceRoot).Sum(path=>new FileInfo(path).Length);
                 long copiedBytes=0;
                 CopyDirectory(sourceRoot,preparedRoot,report,percent=>progress?.Invoke("ISO 내부 파일 추출 중 · "+copiedBytes.ToString("N0")+" / "+totalBytes.ToString("N0")+" bytes",percent),ref copiedBytes,totalBytes);
             }
@@ -215,7 +215,7 @@ internal static class ImageAnalyzer
 
     private static ImageAnalysisResult Detect(string root, string extension, Action<string> report)
     {
-        string[] allFiles = Directory.GetFiles(root, "*", SearchOption.AllDirectories);
+        string[] allFiles = EnumerateAccessibleFiles(root);
         string Find(string relative) => Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
         string? linuxInfo = ReadFirst(Find(".disk/info"), Find("README.diskdefines"), Find("etc/os-release"), Find("etc/lsb-release"));
         string? osRelease = File.Exists(Find("etc/os-release")) ? File.ReadAllText(Find("etc/os-release")) : null;
@@ -286,6 +286,33 @@ internal static class ImageAnalyzer
             return new ImageAnalysisResult("Windows 설치 미디어", "버전 메타데이터 미확인", "미확인", "windows-wim", null, null, null, root, "Windows ISO");
 
         throw new InvalidDataException("이미지 내부에서 지원 가능한 Linux 배포판 또는 Windows 설치 구조를 식별하지 못했습니다.");
+    }
+
+    // Enumerate image contents without descending into Windows-managed folders that are
+    // intentionally protected on mounted media. Other access failures are surfaced with
+    // the exact directory so the user can identify the blocked path.
+    private static string[] EnumerateAccessibleFiles(string root)
+    {
+        var files = new System.Collections.Generic.List<string>();
+        void Walk(string directory)
+        {
+            string[] directories;
+            try { directories = Directory.GetDirectories(directory); }
+            catch (UnauthorizedAccessException ex)
+            { throw new UnauthorizedAccessException("이미지 내부 폴더에 접근할 수 없습니다: " + directory, ex); }
+            foreach (string child in directories)
+            {
+                string name = Path.GetFileName(child);
+                if (name.Equals("System Volume Information", StringComparison.OrdinalIgnoreCase) ||
+                    name.Equals("$RECYCLE.BIN", StringComparison.OrdinalIgnoreCase)) continue;
+                Walk(child);
+            }
+            try { files.AddRange(Directory.GetFiles(directory)); }
+            catch (UnauthorizedAccessException ex)
+            { throw new UnauthorizedAccessException("이미지 내부 파일 목록을 읽을 수 없습니다: " + directory, ex); }
+        }
+        Walk(root);
+        return files.ToArray();
     }
 
     private static string ReadWimInfo(string path)
