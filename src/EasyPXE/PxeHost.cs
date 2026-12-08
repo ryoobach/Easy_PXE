@@ -62,11 +62,28 @@ internal sealed class PxeHost : IDisposable
             byte msg=type[0]==1?(byte)2:type[0]==3?(byte)5:(byte)0;
             if(msg==0) continue;
             var mac=BitConverter.ToString(req,28,6).Replace("-",":");
-            int arch=options.TryGetValue(93,out var a)&&a.Length>=2?(a[0]<<8)|a[1]:0;
+            bool hasArch=options.TryGetValue(93,out var a)&&a.Length>=2;
+            int arch=hasArch?(a[0]<<8)|a[1]:0;
+            string archName=arch switch
+            {
+                0=>"Legacy BIOS x86",
+                6=>"UEFI IA32",
+                7=>"UEFI EFI Byte Code",
+                9=>"UEFI x64",
+                11=>"UEFI ARM64",
+                _=>"알 수 없는 아키텍처"
+            };
             string vendor=options.TryGetValue(60,out var v)?Encoding.ASCII.GetString(v):"";
             string user=options.TryGetValue(77,out var u)?Encoding.ASCII.GetString(u):"";
             bool isIpxe=vendor.Contains("iPXE",StringComparison.OrdinalIgnoreCase)||user.Contains("iPXE",StringComparison.OrdinalIgnoreCase);
-            string boot=isIpxe?"boot.ipxe":(arch==7||arch==9?"ipxe.efi":"undionly.kpxe");
+            string boot=isIpxe?"boot.ipxe":arch switch
+            {
+                0=>"undionly.kpxe",
+                7 or 9=>"ipxe.efi",
+                6=>"unsupported-uefi-ia32",
+                11=>"unsupported-uefi-arm64",
+                _=>"undionly.kpxe"
+            };
             var offer=new byte[576]; offer[0]=2;offer[1]=1;offer[2]=6;
             Buffer.BlockCopy(req,4,offer,4,4);
             Buffer.BlockCopy(req,10,offer,10,6); // flags + ciaddr
@@ -88,7 +105,8 @@ internal sealed class PxeHost : IDisposable
             try
             {
                 await dhcp!.SendAsync(offer.AsMemory(0,p+1),new IPEndPoint(IPAddress.Broadcast,68),ct);
-                Activity?.Invoke($"PXE 요청 수신 · DHCP {(msg==2?"DISCOVER/OFFER":"REQUEST/ACK")} · {mac} · {(arch==7||arch==9?"UEFI":"BIOS")} · {client} · {boot}");
+                Activity?.Invoke($"PXE 요청 수신 · DHCP {(msg==2?"DISCOVER/OFFER":"REQUEST/ACK")} · {mac} · {archName} · Option 93 {(hasArch?arch.ToString():"미전달")} · {client} · {boot}");
+                if(!isIpxe&&(arch==6||arch==11))Activity?.Invoke("지원하지 않는 펌웨어 아키텍처 · 현재 패키지는 BIOS x86 및 UEFI x64 부트 파일만 포함합니다.");
                 if(isIpxe)Activity?.Invoke("iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정");
             }
             catch(Exception ex){Activity?.Invoke("DHCP 응답 오류: "+ex.Message);}
@@ -306,34 +324,57 @@ internal sealed class PxeHost : IDisposable
         if(!string.IsNullOrWhiteSpace(range)&&range.StartsWith("bytes=",StringComparison.OrdinalIgnoreCase))
         {
             var parts=range[6..].Split('-',2);
-            if(long.TryParse(parts[0],out var s)&&s>=0&&s<info.Length)
+            bool valid=false;
+            if(parts.Length==2)
             {
-                start=s;
-                if(parts.Length>1&&long.TryParse(parts[1],out var e)&&e>=s)length=Math.Min(info.Length-s,e-s+1);
-                else length=info.Length-s;
-                code=206;
+                if(parts[0].Length==0&&long.TryParse(parts[1],out var suffix)&&suffix>0)
+                {
+                    length=Math.Min(suffix,info.Length);start=info.Length-length;valid=true;
+                }
+                else if(long.TryParse(parts[0],out var s)&&s>=0&&s<info.Length)
+                {
+                    start=s;
+                    if(parts[1].Length==0)length=info.Length-start;
+                    else if(long.TryParse(parts[1],out var e)&&e>=s)length=Math.Min(info.Length-start,e-s+1);
+                    else length=-1;
+                    valid=length>0;
+                }
             }
-            else
+            if(!valid)
             {
                 c.Response.StatusCode=416;
                 c.Response.AddHeader("Content-Range","bytes */"+info.Length);
                 Activity?.Invoke("HTTP 범위 요청 오류 · "+c.Request.RemoteEndPoint?.Address+" · "+range+" · 전체 "+info.Length.ToString("N0")+" bytes");
                 return;
             }
+            code=206;
         }
         string client=c.Request.RemoteEndPoint?.Address.ToString()??"알 수 없는 클라이언트";
         bool isIso=path.EndsWith(".iso",StringComparison.OrdinalIgnoreCase);
-        c.Response.StatusCode=code;c.Response.ContentType="application/octet-stream";c.Response.KeepAlive=false;c.Response.SendChunked=false;
-        c.Response.ContentLength64=length;c.Response.AddHeader("Accept-Ranges","bytes");
+        bool isHead=c.Request.HttpMethod=="HEAD";
+        // Casper's initramfs wget clients can be sensitive to very large fixed
+        // Content-Length responses. Use HTTP/1.1 chunked framing for a full ISO
+        // transfer; keep byte ranges length-delimited for clients that request them.
+        bool chunkedIso=isIso&&code==200&&!isHead;
+        c.Response.StatusCode=code;
+        c.Response.ContentType="application/octet-stream";
+        c.Response.KeepAlive=false;
+        c.Response.SendChunked=chunkedIso;
+        if(!chunkedIso)c.Response.ContentLength64=length;
+        c.Response.AddHeader("Accept-Ranges","bytes");
+        c.Response.AddHeader("Last-Modified",info.LastWriteTimeUtc.ToString("R"));
         if(code==206)c.Response.AddHeader("Content-Range",$"bytes {start}-{start+length-1}/{info.Length}");
-        if(c.Request.HttpMethod=="HEAD")
+        if(isHead)
         {
             Activity?.Invoke("HTTP 파일 정보 요청 · "+Path.GetFileName(path)+" · 클라이언트 "+client+" · 전체 "+info.Length.ToString("N0")+" bytes");
             return;
         }
-        Activity?.Invoke((isIso?"ISO":"HTTP 부트 파일")+" 전송 시작 · "+Path.GetFileName(path)+" · 클라이언트 "+client+" · 전송 대상 "+length.ToString("N0")+" / 파일 전체 "+info.Length.ToString("N0")+" bytes · 시작 위치 "+start.ToString("N0")+" · HTTP "+code+" · User-Agent "+(c.Request.UserAgent??"없음"));
-        await using var f=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read,1024*1024,FileOptions.Asynchronous|FileOptions.SequentialScan);
-        f.Position=start;var buffer=new byte[1024*1024];long sent=0;int n;int lastLoggedPercent=-1;
+        string transferMode=chunkedIso?"HTTP/1.1 Chunked":"Content-Length";
+        Activity?.Invoke((isIso?"ISO":"HTTP 부트 파일")+" 전송 시작 · "+Path.GetFileName(path)+" · 클라이언트 "+client+" · 전송 대상 "+length.ToString("N0")+" / 파일 전체 "+info.Length.ToString("N0")+" bytes · 시작 위치 "+start.ToString("N0")+" · HTTP "+code+" · "+transferMode+" · User-Agent "+(c.Request.UserAgent??"없음"));
+        int bufferSize=chunkedIso?256*1024:1024*1024;
+        await using var f=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read,bufferSize,FileOptions.Asynchronous|FileOptions.SequentialScan);
+        f.Position=start;var buffer=new byte[bufferSize];long sent=0;int n;int lastLoggedPercent=-1;
+        long started=Environment.TickCount64;
         try
         {
             while(sent<length&&(n=await f.ReadAsync(buffer.AsMemory(0,(int)Math.Min(buffer.Length,length-sent)),ct))>0)
@@ -351,7 +392,9 @@ internal sealed class PxeHost : IDisposable
             if(sent==length)
             {
                 await c.Response.OutputStream.FlushAsync(ct);
-                Activity?.Invoke("HTTP 전송 완료 · "+Path.GetFileName(path)+" · 클라이언트 "+client+" · "+sent.ToString("N0")+" / "+length.ToString("N0")+" bytes · 100%");
+                double seconds=Math.Max(0.001,(Environment.TickCount64-started)/1000.0);
+                double mbps=sent/seconds/1024/1024;
+                Activity?.Invoke("HTTP 전송 완료 · "+Path.GetFileName(path)+" · 클라이언트 "+client+" · "+sent.ToString("N0")+" / "+length.ToString("N0")+" bytes · 100% · "+transferMode+" · 평균 "+mbps.ToString("N1")+" MiB/s");
             }
             else
                 Activity?.Invoke("HTTP 전송 중단 · "+Path.GetFileName(path)+" · 클라이언트 "+client+" · "+sent.ToString("N0")+" / "+length.ToString("N0")+" bytes · "+(length<=0?0:(int)(sent*100/length))+"%");
@@ -359,7 +402,9 @@ internal sealed class PxeHost : IDisposable
         catch(Exception ex)
         {
             int pct=length<=0?0:(int)(sent*100/length);
-            Activity?.Invoke("HTTP 클라이언트 연결 종료/전송 실패 · "+Path.GetFileName(path)+" · 클라이언트 "+client+" · "+sent.ToString("N0")+" / "+length.ToString("N0")+" bytes · "+pct+"% · 파일 전체 "+info.Length.ToString("N0")+" bytes · Range "+(range??"없음")+" · "+ex.GetType().Name+": "+ex.Message);
+            double seconds=Math.Max(0.001,(Environment.TickCount64-started)/1000.0);
+            double mbps=sent/seconds/1024/1024;
+            Activity?.Invoke("HTTP 클라이언트 연결 종료/전송 실패 · "+Path.GetFileName(path)+" · 클라이언트 "+client+" · "+sent.ToString("N0")+" / "+length.ToString("N0")+" bytes · "+pct+"% · 파일 전체 "+info.Length.ToString("N0")+" bytes · Range "+(range??"없음")+" · "+transferMode+" · 경과 "+seconds.ToString("N1")+"초 · 평균 "+mbps.ToString("N1")+" MiB/s · "+ex.GetType().Name+": "+ex.Message);
         }
     }
 

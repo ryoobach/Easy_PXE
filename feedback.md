@@ -254,3 +254,13 @@
 - 서버 실행 중 부팅 이미지 찾기 버튼과 입력란을 비활성화하고, 서버 시작 실패 또는 연결 해제 시 다시 활성화하도록 수정.
 - 앱 창, 정보창, 진단 로그, Assembly/File/InformationalVersion 및 Actions 산출물 이름을 1.06으로 통일.
 - CI 빌드/패키지 검증 및 실제 PXE 재시험 대기. CI 성공만으로 실제 네트워크 부팅 성공으로 간주하지 않음.
+
+
+## 1.07 HTTP ISO transfer compatibility and PXE architecture diagnostics
+- 1.06 user logs confirm the same failure across two different Casper-based Linux images on the same BIOS client (192.168.77.100): Zorin OS 18.1 ISO (3,909,091,328 bytes) ended at 981,467,136 bytes (25%); HamoniKR Hanla 5.0 ISO (3,405,774,848 bytes) ended at 895,483,904 bytes (26%).
+- Both tests completed DHCP, iPXE chainloading, kernel download and initrd download. The ISO GET was HTTP 200, User-Agent Wget, no Range header. Windows HttpListener then observed the client connection closing (HttpListenerException: network name no longer available). This points to a common large-ISO HTTP/client transfer issue, not a kernel/initrd download failure. The exact client-side reason is not yet established.
+- 1.07 experiment: serve a full ISO response using HTTP/1.1 chunked transfer encoding rather than a single multi-gigabyte Content-Length response; retain fixed-length 206 responses for explicit byte-range requests. Use 256 KiB writes for full ISO chunked delivery.
+- Added suffix byte-range support (bytes=-N), clearer response-mode logging, transfer elapsed time and average throughput.
+- DHCP Option 93 logging now distinguishes Legacy BIOS x86, UEFI IA32, UEFI EFI Byte Code, UEFI x64 and UEFI ARM64. The current package explicitly identifies IA32/ARM64 as unsupported rather than mislabeling them as BIOS; supported payloads remain BIOS x86 and UEFI x64.
+- Updated app, assembly, diagnostic and Actions artifact labels to 1.07.
+- CI compile/package verification pending. The chunked ISO delivery is an experiment; it is not considered fixed until Zorin and HamoniKR complete ISO delivery and reach the live desktop on the user's client. No physical PXE validation is claimed.
