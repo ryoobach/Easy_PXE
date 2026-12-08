@@ -25,6 +25,7 @@ internal sealed class MainForm : Form
 {
     private readonly Color navy=Color.FromArgb(21,39,62),blue=Color.FromArgb(43,126,235),pale=Color.FromArgb(235,243,255);
     private readonly TextBox imagePath=new();
+    private readonly Label imageInfo=new();
     private readonly Label status=new(),networkId=new(),serverState=new(),activityTitle=new(),transferText=new(),flowArrow=new();
     private readonly Button connect=new(),disconnect=new(),logsButton=new(),browse=new();
     private Button? directModeButton,routerModeButton;
@@ -42,7 +43,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE Boot 1.11";MinimumSize=new Size(780,700);Size=new Size(800,760);
+        Text="Easy PXE Boot 1.50";MinimumSize=new Size(780,700);Size=new Size(800,760);
         StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(244,247,251);
         Font=new Font("Malgun Gothic",9.5F);ForeColor=navy;
         LoadSavedImagePath();
@@ -69,7 +70,8 @@ internal sealed class MainForm : Form
         browse=MakeButton("찾기",72,32,424,30,Color.FromArgb(235,240,248),navy);browse.Anchor=AnchorStyles.Top|AnchorStyles.Right;browse.Click+=(_,_)=>ChooseImage();
         connect.Text="서버 연결";connect.Size=new Size(84,32);connect.Location=new Point(504,30);connect.Anchor=AnchorStyles.Top|AnchorStyles.Right;connect.BackColor=blue;connect.ForeColor=Color.White;connect.Click+=(_,_)=>StartServer();
         disconnect.Text="연결 해제";disconnect.Size=new Size(88,32);disconnect.Location=new Point(596,30);disconnect.Anchor=AnchorStyles.Top|AnchorStyles.Right;disconnect.BackColor=navy;disconnect.ForeColor=Color.White;disconnect.Click+=(_,_)=>StopServer();
-        directPanel.Controls.AddRange([networkId,imageLabel,imagePath,browse,connect,disconnect]);
+        imageInfo.SetBounds(184,66,ClientSize.Width-230,22);imageInfo.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;imageInfo.Text="OS 정보: 서버 연결 시 이미지 내부를 자동 분석합니다.";imageInfo.ForeColor=Color.FromArgb(91,112,143);imageInfo.AutoEllipsis=true;
+        directPanel.Controls.AddRange([networkId,imageLabel,imagePath,browse,connect,disconnect,imageInfo]);
 
         routerPanel.SetBounds(24,148,ClientSize.Width-48,100);routerPanel.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
         routerPanel.BackColor=Color.White;routerPanel.BorderStyle=BorderStyle.FixedSingle;
@@ -115,7 +117,7 @@ internal sealed class MainForm : Form
         var appIcon=new PictureBox{Location=new Point(28,24),Size=new Size(72,72),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
         if(Icon is not null)appIcon.Image=Icon.ToBitmap();
         var appName=new Label{Text="Easy PXE",Location=new Point(120,28),Size=new Size(270,34),Font=new Font("Malgun Gothic",19,FontStyle.Bold),ForeColor=navy};
-        var version=new Label{Text="버전  1.11",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
+        var version=new Label{Text="버전  1.50",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
         var date=new Label{Text="개발일  2026년 12월 8일",Location=new Point(122,94),Size=new Size(270,22),ForeColor=Color.FromArgb(91,112,143)};
         var line=new Panel{Location=new Point(28,124),Size=new Size(374,1),BackColor=Color.FromArgb(220,230,243)};
         var teamLogo=new PictureBox{Location=new Point(32,148),Size=new Size(104,104),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
@@ -172,13 +174,14 @@ internal sealed class MainForm : Form
 
     private void ChooseImage()
     {
-        using var d=new OpenFileDialog{Title="부팅 이미지 선택",Filter="부팅 이미지 (*.iso)|*.iso|모든 파일 (*.*)|*.*",CheckFileExists=true};
+        using var d=new OpenFileDialog{Title="부팅 이미지 선택",Filter="부팅 이미지 (*.iso;*.wim;*.esd)|*.iso;*.wim;*.esd|ISO 이미지 (*.iso)|*.iso|Windows 이미지 (*.wim;*.esd)|*.wim;*.esd|모든 파일 (*.*)|*.*",CheckFileExists=true};
         if(d.ShowDialog(this)==DialogResult.OK)
         {
             string fullPath=Path.GetFullPath(d.FileName);
             imagePath.Text=fullPath;
             SaveSelectedImagePath(fullPath);
             var info=new FileInfo(fullPath);
+            imageInfo.Text="OS 정보: 분석 대기 · "+Path.GetFileName(fullPath);
             AddActivity("부팅 이미지 선택 · "+fullPath);
             AddActivity("원본 이미지 확인 · "+info.Length.ToString("N0")+" bytes · 저장 위치에서 직접 읽기");
         }
@@ -225,9 +228,10 @@ internal sealed class MainForm : Form
                 RunNetsh("interface ipv4 set dnsservers name="+Quote(nic.Name)+" source=dhcp");serverAddress=IPAddress.Parse("192.168.77.1");subnetMask=IPAddress.Parse("255.255.255.0");
                 await System.Threading.Tasks.Task.Delay(1200);AddActivity("다이렉트 서버 IP 설정 완료 · 192.168.77.1/24");
             }
-            ShowStage("3/6 · 원본 ISO 직접 읽기 및 부팅 파일 준비 중","선택한 위치의 ISO를 열고 별도 부팅 캐시에 필요한 파일을 준비합니다.",true);Application.DoEvents();
+            ShowStage("3/6 · 이미지 분석 및 서버 파일 준비 중","ISO/WIM 내부를 검사하고 서버 임시폴더에 부팅·설치 파일을 추출합니다.",true);Application.DoEvents();
             var packagedRoot=Path.Combine(AppContext.BaseDirectory,"BootFiles");
             var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"EasyPXE","BootFiles");
+            var preparedRoot=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"EasyPXE","PreparedImage");
             Directory.CreateDirectory(root);
             foreach(var name in new[]{"ipxe.efi","undionly.kpxe"})
             {
@@ -237,24 +241,28 @@ internal sealed class MainForm : Form
                 if(!File.Exists(target)||new FileInfo(target).Length!=new FileInfo(source).Length)File.Copy(source,target,true);
                 AddActivity("PXE 펌웨어 파일 준비 · "+name+" · "+new FileInfo(target).Length.ToString("N0")+" bytes");
             }
-            AddActivity("부팅 파일 캐시 위치 · "+root);
-            await System.Threading.Tasks.Task.Run(()=>IsoBootFiles.Prepare(selectedIsoPath,root,message=>BeginInvoke(new Action(()=>AddActivity(message)))));
-            long isoBytes=new FileInfo(selectedIsoPath).Length;
-            bool isBodhi=Path.GetFileName(selectedIsoPath).Contains("bodhi",StringComparison.OrdinalIgnoreCase);
-            long ramdiskKiB=isBodhi?2500000L:Math.Min(int.MaxValue,(long)Math.Ceiling(isoBytes/1024d)+262144L);
-            string isoUrl="http://"+serverAddress+":8080/boot.iso";
-            string bodhiRootArg=isBodhi?" root=/dev/ram0 nomodeset":"";
-            string kernelArgs="ip=dhcp boot=casper netboot=url url="+isoUrl+bodhiRootArg+" ramdisk_size="+ramdiskKiB+" debug=1 ---";
-            AddActivity("Casper 부팅 프로파일 · "+(isBodhi?"Bodhi 실험(root=/dev/ram0, nomodeset, ramdisk_size=2500000 KiB)":"일반 Casper") );
-            AddActivity("TFTP boot.ipxe 커널 인자 적용 · "+kernelArgs+" · ISO "+isoBytes.ToString("N0")+" bytes");
-            var bootScript="#!ipxe\necho Easy PXE - Casper network boot\ndhcp\necho Loading Linux kernel...\nkernel http://"+serverAddress+":8080/casper/vmlinuz "+kernelArgs+"\necho Loading initrd...\ninitrd http://"+serverAddress+":8080/casper/initrd\necho Starting live system...\nboot\n";
+            AddActivity("PXE 부팅 파일 캐시 위치 · "+root);
+            ImageAnalysisResult analysis=await System.Threading.Tasks.Task.Run(()=>ImageAnalyzer.AnalyzeAndPrepare(selectedIsoPath,preparedRoot,root,message=>BeginInvoke(new Action(()=>AddActivity(message)))));
+            imageInfo.Text="OS: "+analysis.DisplayName+" · "+analysis.Architecture+" · "+analysis.ImageKind;
+            AddActivity("이미지 분석 완료 · "+analysis.DisplayName+" · "+analysis.Architecture+" · "+analysis.ImageKind);
+            if(!analysis.IsLinuxLive)
+                throw new NotSupportedException("이미지 식별과 서버 임시폴더 준비는 완료했습니다. "+analysis.DisplayName+"의 PXE 부팅 전송 프로파일은 아직 구현 단계입니다. Linux Casper/Debian Live 네트워크 부팅부터 검증합니다.");
+            string squashRelative=analysis.SquashfsRelativePath!;
+            string squashUrl="http://"+serverAddress+":8080/image/"+string.Join("/",squashRelative.Split('/').Select(Uri.EscapeDataString));
+            string bootMode=analysis.BootFamily=="live"?"boot=live":"boot=casper";
+            string specialArgs=analysis.OsName.Contains("Bodhi",StringComparison.OrdinalIgnoreCase)?" nomodeset":"";
+            string kernelArgs="ip=dhcp "+bootMode+" fetch="+squashUrl+specialArgs+" ---";
+            AddActivity("네트워크 파일 부팅 프로파일 · "+analysis.DisplayName+" · "+bootMode+" · fetch="+squashUrl);
+            AddActivity("ISO 원본 전체 전송 비활성화 · 클라이언트에는 커널/initrd와 요청된 filesystem.squashfs만 제공");
+            AddActivity("TFTP boot.ipxe 커널 인자 적용 · "+kernelArgs);
+            var bootScript="#!ipxe\necho Easy PXE - network filesystem boot\ndhcp\necho Loading Linux kernel...\nkernel http://"+serverAddress+":8080/casper/vmlinuz "+kernelArgs+"\necho Loading initrd...\ninitrd http://"+serverAddress+":8080/casper/initrd\necho Starting live system...\nboot\n";
             File.WriteAllText(Path.Combine(root,"boot.ipxe"),bootScript,new System.Text.UTF8Encoding(false));
             AddActivity("iPXE 부팅 스크립트 준비 완료 · TFTP boot.ipxe");
             ShowStage("4/6 · Windows 방화벽 규칙 설정 중","PXE 클라이언트가 DHCP, TFTP, HTTP 포트에 접근할 수 있도록 허용합니다.",true);Application.DoEvents();
             InstallFirewallRules();
             ShowStage("5/6 · PXE 서버 시작 중","DHCP, TFTP, HTTP 서비스를 열고 부트 경로를 준비합니다.",true);Application.DoEvents();
             AddActivity("HTTP ISO 원본 연결 · "+selectedIsoPath+" · 실행 파일 폴더로 복사하지 않음");
-            host=new PxeHost(root,selectedIsoPath,serverAddress,subnetMask);
+            host=new PxeHost(root,selectedIsoPath,preparedRoot,analysis,serverAddress,subnetMask);
             host.Activity+=OnHostActivity;host.TransferProgress+=OnTransferProgress;host.Start();
             networkId.Text="다이렉트 서버 IP\r\n"+serverAddress;networkId.BackColor=Color.FromArgb(225,246,235);
             transfer.Style=ProgressBarStyle.Blocks;transfer.MarqueeAnimationSpeed=0;transfer.Value=0;
@@ -391,7 +399,7 @@ internal sealed class MainForm : Form
             var lines=new System.Collections.Generic.List<string>
             {
                 "Easy PXE diagnostic log",
-                "App version: 1.11",
+                "App version: 1.50",
                 "Captured UTC: "+DateTime.UtcNow.ToString("O"),
                 "OS: "+Environment.OSVersion,
                 "Runtime: "+Environment.Version,
