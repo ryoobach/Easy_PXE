@@ -46,7 +46,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE Boot 1.51";MinimumSize=new Size(780,700);Size=new Size(800,760);
+        Text="Easy PXE Boot 1.52";MinimumSize=new Size(780,700);Size=new Size(800,760);
         StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(244,247,251);
         Font=new Font("Malgun Gothic",9.5F);ForeColor=navy;
         LoadSavedImagePath();
@@ -72,14 +72,14 @@ internal sealed class MainForm : Form
         imagePath.ReadOnly=true;imagePath.BorderStyle=BorderStyle.FixedSingle;imagePath.BackColor=Color.White;
         browse=MakeButton("찾기",72,32,424,30,Color.FromArgb(235,240,248),navy);browse.Anchor=AnchorStyles.Top|AnchorStyles.Right;browse.Click+=(_,_)=>ChooseImage();
         connect.Text="압축풀기";connect.Size=new Size(164,32);connect.Location=new Point(504,30);connect.Anchor=AnchorStyles.Top|AnchorStyles.Right;connect.BackColor=blue;connect.ForeColor=Color.White;connect.Enabled=false;connect.Click+=async (_,_)=>await HandleMainActionAsync();
-        imageInfo.SetBounds(184,66,ClientSize.Width-230,22);imageInfo.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;imageInfo.Text="OS 정보: 서버 연결 시 이미지 내부를 자동 분석합니다.";imageInfo.ForeColor=Color.FromArgb(91,112,143);imageInfo.AutoEllipsis=true;
+        imageInfo.SetBounds(184,66,ClientSize.Width-230,22);imageInfo.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;imageInfo.Text="OS 정보: 이미지를 선택하고 압축풀기를 누르면 내부를 자동 분석합니다.";imageInfo.ForeColor=Color.FromArgb(91,112,143);imageInfo.AutoEllipsis=true;
         directPanel.Controls.AddRange([networkId,imageLabel,imagePath,browse,connect,imageInfo]);
 
         routerPanel.SetBounds(24,148,ClientSize.Width-48,100);routerPanel.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
         routerPanel.BackColor=Color.White;routerPanel.BorderStyle=BorderStyle.FixedSingle;
         routerPanel.Controls.Add(new Label{Text="공유기 연결은 다음 단계에서 구현합니다.",AutoSize=true,Location=new Point(24,28),ForeColor=Color.FromArgb(91,112,143),Font=new Font(Font.FontFamily,10,FontStyle.Bold)});
 
-        startupGuide=new Label{Text="① 서버 PC와 클라이언트 PC를 랜 케이블로 연결   ② 부팅 이미지 선택   ③ 서버 연결   ④ 클라이언트에서 네트워크 부팅 선택",Location=new Point(24,254),Size=new Size(ClientSize.Width-48,30),Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right,ForeColor=Color.FromArgb(91,112,143),TextAlign=ContentAlignment.MiddleLeft};
+        startupGuide=new Label{Text="① 서버 PC와 클라이언트 PC를 랜 케이블로 연결   ② 이미지 찾기   ③ 압축풀기   ④ 서버 연결   ⑤ 클라이언트에서 네트워크 부팅 선택",Location=new Point(24,254),Size=new Size(ClientSize.Width-48,30),Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right,ForeColor=Color.FromArgb(91,112,143),TextAlign=ContentAlignment.MiddleLeft};
         var liveCard=new Panel{Location=new Point(24,292),Size=new Size(ClientSize.Width-48,140),Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right,BackColor=Color.White,BorderStyle=BorderStyle.FixedSingle};
         stateDot.SetBounds(18,12,14,14);stateDot.BackColor=Color.DarkGray;
         serverState.SetBounds(42,7,620,24);serverState.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
@@ -119,7 +119,7 @@ internal sealed class MainForm : Form
         var appIcon=new PictureBox{Location=new Point(28,24),Size=new Size(72,72),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
         if(Icon is not null)appIcon.Image=Icon.ToBitmap();
         var appName=new Label{Text="Easy PXE",Location=new Point(120,28),Size=new Size(270,34),Font=new Font("Malgun Gothic",19,FontStyle.Bold),ForeColor=navy};
-        var version=new Label{Text="버전  1.51",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
+        var version=new Label{Text="버전  1.52",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
         var date=new Label{Text="개발일  2026년 12월 9일",Location=new Point(122,94),Size=new Size(270,22),ForeColor=Color.FromArgb(91,112,143)};
         var line=new Panel{Location=new Point(28,124),Size=new Size(374,1),BackColor=Color.FromArgb(220,230,243)};
         var teamLogo=new PictureBox{Location=new Point(32,148),Size=new Size(104,104),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
@@ -144,6 +144,8 @@ internal sealed class MainForm : Form
             if(File.Exists(saved))
             {
                 imagePath.Text=Path.GetFullPath(saved);
+                connect.Text="압축풀기";connect.Enabled=true;
+                imageInfo.Text="OS 정보: 분석 대기 · "+Path.GetFileName(saved);
                 AddActivity("이전 부팅 이미지 경로 복원 · "+imagePath.Text);
             }
             else AddActivity("이전 부팅 이미지 경로를 찾을 수 없음 · "+saved);
@@ -468,7 +470,7 @@ internal sealed class MainForm : Form
             var lines=new System.Collections.Generic.List<string>
             {
                 "Easy PXE diagnostic log",
-                "App version: 1.51",
+                "App version: 1.52",
                 "Captured UTC: "+DateTime.UtcNow.ToString("O"),
                 "OS: "+Environment.OSVersion,
                 "Runtime: "+Environment.Version,
