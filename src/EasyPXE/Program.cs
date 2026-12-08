@@ -282,7 +282,7 @@ internal sealed class MainForm : Form
             if(directModeButton is not null)directModeButton.Enabled=true;
             if(routerModeButton is not null)routerModeButton.Enabled=true;
             serverState.Text="이미지 준비 실패";serverState.ForeColor=Color.Firebrick;stateDot.BackColor=Color.Firebrick;
-            status.Text="상태: 이미지 준비 실패";AddActivity("이미지 준비 실패 · "+ex.Message);
+            status.Text="상태: 이미지 준비 실패";AddActivity("이미지 준비 실패 · "+ex.Message);AddActivity("진단 상세 · "+ex.ToString());
             MessageBox.Show(ex.Message,"이미지 준비 실패",MessageBoxButtons.OK,MessageBoxIcon.Error);
         }
     }
