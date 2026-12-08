@@ -299,4 +299,4 @@
 - Program 창 제목, 정보창, 진단 로그, .NET Version/FileVersion/InformationalVersion 및 Actions 산출물 이름을 1.11로 통일.
 - 다른 ISO의 커널 인자, HTTP chunked/range 전송 로직, `acpi=off`는 변경하지 않음.
 - 목적: Samsung R60 / ATI Radeon Xpress 1250 환경의 `interrupt took too long` 증상에 대해 그래픽 KMS 비활성화가 영향을 주는지 단일 변수로 확인.
-- 빌드 및 PXE 실기기 검증: 대기.
+- CI 빌드 결과: SUCCESS (Actions run #173, run ID 48006914771; commit 3936a8d7e70b750692d9a48812fa0a8c10a85630).\n- Artifact: EasyPXE-1.11-x64 (artifact ID 16144460803; ZIP 1,172,789 bytes).\n- .NET x64 publish, portable package assembly 및 artifact upload 모두 성공.\n- PXE 실기기 검증: 사용자 R60에서 Bodhi 재시험 대기. CI 성공은 실제 `nomodeset` 부팅 성공을 의미하지 않음.
