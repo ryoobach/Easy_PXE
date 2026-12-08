@@ -291,3 +291,12 @@
 - Bodhi에서만 사용자가 제안한 `root=/dev/ram0` 및 `ramdisk_size=2500000` 조합을 실험하도록 TFTP boot.ipxe와 HTTP fallback 스크립트의 커널 인자를 일치시킴. ISO 파일명에 Bodhi가 포함된 경우에만 적용하고, 다른 Casper ISO는 기존 동적 ramdisk_size 인자를 유지.
 - 이 변경은 실험적 호환성 검사이며 저메모리 네트워크 마운트 구현이 아님. `fetch=`는 squashfs를 RAM으로 내려받는 방식일 수 있어 저메모리 해법으로 단정하지 않으며, NFS/HTTPFS는 initrd 지원 여부 확인 후 별도 프로파일로 구현.
 - CI 성공과 Bodhi 실제 부팅/전송 완료는 별도 검증. Zorin의 대용량 ISO 전송 문제는 이 Bodhi 전용 인자로 해결된 것으로 간주하지 않음.
+
+
+## 1.11 Bodhi nomodeset 호환성 실험
+- 기준 소스: main 8e193205fa2e9b08e0bc773c5d91fe7fb733775e (1.10 성공 빌드 이후 최신 진단 로그 포함).
+- Bodhi 전용 TFTP boot.ipxe와 HTTP fallback 커널 인자에 `nomodeset`을 추가하고, 기존 `root=/dev/ram0` 및 `ramdisk_size=2500000` 설정은 유지.
+- Program 창 제목, 정보창, 진단 로그, .NET Version/FileVersion/InformationalVersion 및 Actions 산출물 이름을 1.11로 통일.
+- 다른 ISO의 커널 인자, HTTP chunked/range 전송 로직, `acpi=off`는 변경하지 않음.
+- 목적: Samsung R60 / ATI Radeon Xpress 1250 환경의 `interrupt took too long` 증상에 대해 그래픽 KMS 비활성화가 영향을 주는지 단일 변수로 확인.
+- 빌드 및 PXE 실기기 검증: 대기.

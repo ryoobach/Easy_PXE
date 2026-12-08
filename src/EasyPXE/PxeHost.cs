@@ -326,8 +326,8 @@ internal sealed class PxeHost : IDisposable
         bool isBodhi=Path.GetFileName(iso).Contains("bodhi",StringComparison.OrdinalIgnoreCase);
         long ramdiskKiB=isBodhi?2500000L:Math.Min(int.MaxValue,(long)Math.Ceiling(isoBytes/1024d)+262144L);
         string url=$"http://{serverIp}:8080/boot.iso";
-        string rootArg=isBodhi?" root=/dev/ram0":"";
-        Activity?.Invoke($"Casper 부팅 프로파일 · {(isBodhi?"Bodhi 실험(root=/dev/ram0)":"일반 Casper")} · ip=dhcp · boot=casper · netboot=url · url={url} · ramdisk_size={ramdiskKiB} KiB · ISO {isoBytes:N0} bytes");
+        string rootArg=isBodhi?" root=/dev/ram0 nomodeset":"";
+        Activity?.Invoke($"Casper 부팅 프로파일 · {(isBodhi?"Bodhi 실험(root=/dev/ram0, nomodeset)":"일반 Casper")} · ip=dhcp · boot=casper · netboot=url · url={url} · ramdisk_size={ramdiskKiB} KiB · ISO {isoBytes:N0} bytes");
         return $"ip=dhcp boot=casper netboot=url url={url}{rootArg} ramdisk_size={ramdiskKiB} debug=1 ---";
     }
 
