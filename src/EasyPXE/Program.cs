@@ -92,11 +92,11 @@ internal sealed class MainForm : Form
         activity.SetBounds(24,414,ClientSize.Width-48,Math.Max(120,ClientSize.Height-462));activity.Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;
         activity.BorderStyle=BorderStyle.FixedSingle;activity.BackColor=Color.White;activity.ForeColor=navy;activity.HorizontalScrollbar=true;
         status.Text="상태: 대기 중";
-        Controls.AddRange([logo,heading,subtitle,about,directTab,routerTab,directPanel,routerPanel,startupGuide,liveCard,activityTitle,logsButton,activity]);
+        Controls.AddRange([logo,heading,subtitle,about,directTab,routerTab,directPanel,routerPanel,liveCard,activityTitle,logsButton,activity]);
 
         pulse.Interval=420;pulse.Tick+=(_,_)=>{pulseFrame=(pulseFrame+1)%4;flowArrow.Text="서버  "+new string('─',10)+" "+new string('›',pulseFrame+1)+new string('─',4)+"  클라이언트";};
         FormClosing+=(_,_)=>StopServer();SelectMode(false,directTab,routerTab);
-        Resize+=(_,_)=>{transfer.Width=Math.Max(100,liveCard.ClientSize.Width-32);transferText.Width=Math.Max(100,liveCard.ClientSize.Width-32);startupGuide.Width=Math.Max(100,ClientSize.Width-48);};
+        Resize+=(_,_)=>{transfer.Width=Math.Max(100,liveCard.ClientSize.Width-32);transferText.Width=Math.Max(100,liveCard.ClientSize.Width-32);};
     }
 
     private void ShowAbout()
@@ -350,7 +350,7 @@ internal sealed class MainForm : Form
             flowArrow.ForeColor=Color.FromArgb(150,160,175);flowArrow.Text="서버  ───────────────  클라이언트 (요청 대기)";transferText.Text="전송 대기 · 현재 클라이언트 접속/요청이 확인되지 않았습니다.";
             AddActivity("서버 프로세스 시작 · "+nic.Name+" / 서버 IP "+serverAddress);AddActivity("DHCP 요청 수신 전 · 클라이언트 PXE 부팅 대기");transferText.Text="현재 작업: 클라이언트가 네트워크 부팅을 시작하기를 기다리는 중입니다. 다운로드는 아직 시작되지 않았습니다.";
         }
-        catch(Exception ex){host?.Dispose();host=null;RemoveFirewallRules();RestoreAdapter();if(startupGuide is not null)startupGuide.Visible=true;if(directModeButton is not null)directModeButton.Enabled=true;if(routerModeButton is not null)routerModeButton.Enabled=true;connect.Enabled=true;connect.Text="서버 연결";browse.Enabled=true;imagePath.Enabled=true;serverState.Text="서버 시작 실패";serverState.ForeColor=Color.Firebrick;stateDot.BackColor=Color.Firebrick;status.Text="상태: 서버 시작 실패";AddActivity("시작 실패 · "+ex.Message);MessageBox.Show(ex.Message,"PXE 서버 시작 실패",MessageBoxButtons.OK,MessageBoxIcon.Error);}
+        catch(Exception ex){host?.Dispose();host=null;RemoveFirewallRules();RestoreAdapter();if(directModeButton is not null)directModeButton.Enabled=true;if(routerModeButton is not null)routerModeButton.Enabled=true;connect.Enabled=true;connect.Text="서버 연결";browse.Enabled=true;imagePath.Enabled=true;serverState.Text="서버 시작 실패";serverState.ForeColor=Color.Firebrick;stateDot.BackColor=Color.Firebrick;status.Text="상태: 서버 시작 실패";AddActivity("시작 실패 · "+ex.Message);MessageBox.Show(ex.Message,"PXE 서버 시작 실패",MessageBoxButtons.OK,MessageBoxIcon.Error);}
     }
 
     private void ShowStage(string title,string detail,bool busy)
