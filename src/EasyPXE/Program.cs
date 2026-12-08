@@ -77,7 +77,7 @@ internal sealed class MainForm : Form
         routerPanel.BackColor=Color.White;routerPanel.BorderStyle=BorderStyle.FixedSingle;
         routerPanel.Controls.Add(new Label{Text="공유기 연결은 다음 단계에서 구현합니다.",AutoSize=true,Location=new Point(24,28),ForeColor=Color.FromArgb(91,112,143),Font=new Font(Font.FontFamily,10,FontStyle.Bold)});
 
-        startupGuide=new Label{Text="① 서버 PC와 클라이언트 PC를 랜 케이블로 연결   ② 부팅 ISO 선택   ③ 서버 연결   ④ 클라이언트에서 네트워크 부팅 선택",Location=new Point(24,254),Size=new Size(ClientSize.Width-48,30),Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right,ForeColor=Color.FromArgb(91,112,143),TextAlign=ContentAlignment.MiddleLeft};
+        startupGuide=new Label{Text="① 서버 PC와 클라이언트 PC를 랜 케이블로 연결   ② 부팅 이미지 선택   ③ 서버 연결   ④ 클라이언트에서 네트워크 부팅 선택",Location=new Point(24,254),Size=new Size(ClientSize.Width-48,30),Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right,ForeColor=Color.FromArgb(91,112,143),TextAlign=ContentAlignment.MiddleLeft};
         var liveCard=new Panel{Location=new Point(24,292),Size=new Size(ClientSize.Width-48,140),Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right,BackColor=Color.White,BorderStyle=BorderStyle.FixedSingle};
         stateDot.SetBounds(18,12,14,14);stateDot.BackColor=Color.DarkGray;
         serverState.SetBounds(42,7,620,24);serverState.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
@@ -118,7 +118,7 @@ internal sealed class MainForm : Form
         if(Icon is not null)appIcon.Image=Icon.ToBitmap();
         var appName=new Label{Text="Easy PXE",Location=new Point(120,28),Size=new Size(270,34),Font=new Font("Malgun Gothic",19,FontStyle.Bold),ForeColor=navy};
         var version=new Label{Text="버전  1.50",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
-        var date=new Label{Text="개발일  2026년 12월 8일",Location=new Point(122,94),Size=new Size(270,22),ForeColor=Color.FromArgb(91,112,143)};
+        var date=new Label{Text="개발일  2026년 12월 9일",Location=new Point(122,94),Size=new Size(270,22),ForeColor=Color.FromArgb(91,112,143)};
         var line=new Panel{Location=new Point(28,124),Size=new Size(374,1),BackColor=Color.FromArgb(220,230,243)};
         var teamLogo=new PictureBox{Location=new Point(32,148),Size=new Size(104,104),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
         var teamPath=Path.Combine(AppContext.BaseDirectory,"Resources","js_choiPD_icon.png");
