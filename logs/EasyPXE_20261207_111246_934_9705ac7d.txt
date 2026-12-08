@@ -1,0 +1,85 @@
+Easy PXE diagnostic log
+App version: 0.09
+Captured UTC: 2026-12-07T11:12:46.9367421Z
+OS: Microsoft Windows NT 10.0.18363.0
+Runtime: 8.0.34
+Selected image: Zorin-OS-18.1-Core-64-bit.iso
+Current status: 상태: 클라이언트 PXE 요청 확인
+
+Activity (newest first):
+20:12:46  GitHub 로그 전송 시작
+20:12:34  PXE 요청 수신 · DHCP REQUEST/ACK · 70:C9:4E:51:88:11 · BIOS · 192.168.77.100 · undionly.kpxe
+20:08:29  HTTP 처리 오류: 지정된 네트워크 이름을 더 이상 사용할 수 없습니다.
+20:07:02  ISO 전송 시작 · 3,909,091,328 bytes
+20:06:57  PXE 요청 수신 · DHCP REQUEST/ACK · 00:13:77:5B:7A:52 · BIOS · 192.168.77.100 · undionly.kpxe
+20:06:57  PXE 요청 수신 · DHCP DISCOVER/OFFER · 00:13:77:5B:7A:52 · BIOS · 192.168.77.100 · undionly.kpxe
+20:06:45  HTTP 전송 완료 · initrd
+20:06:38  TFTP 전송 오류 · undionly.kpxe · TFTP 옵션 확인(ACK 0) 시간 초과
+20:06:38  TFTP 옵션 응답 대기 · undionly.kpxe · 재시도 5/5
+20:06:38  HTTP 부트 파일 전송 시작 · initrd
+20:06:38  HTTP 전송 완료 · vmlinuz
+20:06:36  HTTP 부트 파일 전송 시작 · vmlinuz
+20:06:36  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+20:06:36  PXE 요청 수신 · DHCP REQUEST/ACK · 00:13:77:5B:7A:52 · BIOS · 192.168.77.100 · boot.ipxe
+20:06:35  TFTP 옵션 응답 대기 · undionly.kpxe · 재시도 4/5
+20:06:34  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+20:06:34  PXE 요청 수신 · DHCP DISCOVER/OFFER · 00:13:77:5B:7A:52 · BIOS · 192.168.77.100 · boot.ipxe
+20:06:33  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+20:06:33  PXE 요청 수신 · DHCP DISCOVER/OFFER · 00:13:77:5B:7A:52 · BIOS · 192.168.77.100 · boot.ipxe
+20:06:33  TFTP 전송 완료 · boot.ipxe · 306/306 bytes
+20:06:33  TFTP 전송 시작 · boot.ipxe · 306 bytes · 블록 1432 bytes
+20:06:33  TFTP 요청 수신 · boot.ipxe · 파일 306 bytes · 192.168.77.100
+20:06:33  iPXE 스크립트 요청 · 192.168.77.100
+20:06:33  TFTP RRQ 수신 · 요청=boot.ipxe · 정규화=boot.ipxe · 모드=octet · 옵션=blksize=1432, tsize=0
+20:06:33  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+20:06:33  PXE 요청 수신 · DHCP REQUEST/ACK · 00:13:77:5B:7A:52 · BIOS · 192.168.77.100 · boot.ipxe
+20:06:32  TFTP 옵션 응답 대기 · undionly.kpxe · 재시도 3/5
+20:06:31  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+20:06:31  PXE 요청 수신 · DHCP DISCOVER/OFFER · 00:13:77:5B:7A:52 · BIOS · 192.168.77.100 · boot.ipxe
+20:06:30  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+20:06:30  PXE 요청 수신 · DHCP DISCOVER/OFFER · 00:13:77:5B:7A:52 · BIOS · 192.168.77.100 · boot.ipxe
+20:06:29  TFTP 옵션 응답 대기 · undionly.kpxe · 재시도 2/5
+20:06:26  TFTP 전송 완료 · undionly.kpxe · 79,446/79,446 bytes
+20:06:26  TFTP 전송 시작 · undionly.kpxe · 79,446 bytes · 블록 1456 bytes
+20:06:26  TFTP 요청 수신 · undionly.kpxe · 파일 79,446 bytes · 192.168.77.100
+20:06:26  TFTP RRQ 수신 · 요청=undionly.kpxe? · 정규화=undionly.kpxe · 모드=octet · 옵션=blksize=1456
+20:06:26  TFTP 요청 수신 · undionly.kpxe · 파일 79,446 bytes · 192.168.77.100
+20:06:26  TFTP RRQ 수신 · 요청=undionly.kpxe? · 정규화=undionly.kpxe · 모드=octet · 옵션=tsize=0
+20:06:26  PXE 요청 수신 · DHCP REQUEST/ACK · 00:13:77:5B:7A:52 · BIOS · 192.168.77.100 · undionly.kpxe
+20:06:22  PXE 요청 수신 · DHCP DISCOVER/OFFER · 00:13:77:5B:7A:52 · BIOS · 192.168.77.100 · undionly.kpxe
+20:06:18  Casper 준비 파일 · vmlinuz · 16,734,280 bytes
+20:06:18  Casper 준비 파일 · initrd · 86,228,157 bytes
+20:06:18  TFTP 준비 파일 · undionly.kpxe · 79,446 bytes
+20:06:18  TFTP 준비 파일 · ipxe.efi · 1,148,416 bytes
+20:06:18  TFTP 준비 파일 · boot.ipxe · 306 bytes
+20:06:18  TFTP/커널 캐시 경로 · C:\Users\Administrator\AppData\Local\EasyPXE\BootFiles
+20:06:18  원본 ISO 실제 서비스 경로 · D:\recovery\windows backup\Zorin-OS-18.1-Core-64-bit.iso · 3,909,091,328 bytes
+20:06:18  HTTP TCP 8080 시작 · 커널/initrd/ISO 제공 대기
+20:06:18  TFTP UDP 69 시작 · BIOS/UEFI 부트 파일 대기
+20:06:18  DHCP UDP 67 시작 · 클라이언트 주소 할당 대기
+20:06:18  DHCP 요청 수신 전 · 클라이언트 PXE 부팅 대기
+20:06:18  서버 프로세스 시작 · 이더넷 3 / 서버 IP 192.168.77.1
+20:06:18  HTTP ISO 원본 연결 · D:\recovery\windows backup\Zorin-OS-18.1-Core-64-bit.iso · 실행 파일 폴더로 복사하지 않음
+20:06:18  5/6 · PXE 서버 시작 중 · DHCP, TFTP, HTTP 서비스를 열고 부트 경로를 준비합니다.
+20:06:18  Windows 방화벽 허용 규칙 적용 · UDP 67/69, TCP 8080
+20:06:18  4/6 · Windows 방화벽 규칙 설정 중 · PXE 클라이언트가 DHCP, TFTP, HTTP 포트에 접근할 수 있도록 허용합니다.
+20:06:18  iPXE 부팅 스크립트 준비 완료 · TFTP boot.ipxe
+20:06:18  부트 파일 준비 완료 · 커널 16,734,280 bytes · initrd 86,228,157 bytes · 원본 ISO는 이동/복사하지 않음
+20:06:18  부트 파일 저장 위치 · C:\Users\Administrator\AppData\Local\EasyPXE\BootFiles\casper
+20:06:18  부팅 이미지 원본 위치 · D:\recovery\windows backup\Zorin-OS-18.1-Core-64-bit.iso
+20:06:18  초기 RAM 디스크 추출 완료 · 86,228,157 bytes
+20:06:18  ISO에서 초기 RAM 디스크 추출 중
+20:06:18  Linux 커널 추출 완료 · 16,734,280 bytes
+20:06:18  ISO에서 Linux 커널 추출 중
+20:06:18  ISO 파일시스템 분석 중 · Zorin Casper 디렉터리 검색
+20:06:18  원본 ISO 직접 열기 · D:\recovery\windows backup\Zorin-OS-18.1-Core-64-bit.iso · 3,909,091,328 bytes
+20:06:18  부팅 파일 캐시 위치 · C:\Users\Administrator\AppData\Local\EasyPXE\BootFiles
+20:06:18  PXE 펌웨어 파일 준비 · undionly.kpxe · 79,446 bytes
+20:06:18  PXE 펌웨어 파일 준비 · ipxe.efi · 1,148,416 bytes
+20:06:18  3/6 · 원본 ISO 직접 읽기 및 부팅 파일 준비 중 · 선택한 위치의 ISO를 열고 별도 부팅 캐시에 필요한 파일을 준비합니다.
+20:06:18  다이렉트 서버 IP 설정 완료 · 192.168.77.1/24
+20:06:16  2/6 · 다이렉트 서버 IP 설정 중 · 클라이언트 통신용 192.168.77.1 주소를 유선 랜에 설정합니다.
+20:06:16  1/6 · 네트워크 어댑터 확인 중 · 이 PC의 유선 랜 연결과 서버 IP를 확인하고 있습니다.
+20:06:16  원본 부팅 이미지 크기 · 3,909,091,328 bytes
+20:06:16  원본 부팅 이미지 경로 확정 · D:\recovery\windows backup\Zorin-OS-18.1-Core-64-bit.iso
+20:05:38  이전 부팅 이미지 경로 복원 · D:\recovery\windows backup\Zorin-OS-18.1-Core-64-bit.iso
