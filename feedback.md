@@ -274,3 +274,12 @@
 - RHEL/Rocky/AlmaLinux installer parameters (inst.repo=/inst.stage2=) are a separate profile and are not applied to Casper.
 - Update app title, About, diagnostic log, assembly/file/informational versions, and artifact name to 1.08.
 - CI and physical boot validation pending.
+
+
+## 1.09 실제 TFTP boot.ipxe 인자 경로 수정
+- 1.08 CI build succeeded (Actions run #163, run ID 47999184812), but the user's 1.08 physical test log logs/EasyPXE_20261208_061127_593_4b137c4c.txt shows the Zorin OS 18.1 ISO still stops at 982,253,568 / 3,909,091,328 bytes (25%) after 87.5 seconds using HTTP/1.1 Chunked; server reports client connection closed. Kernel and initrd downloads complete.
+- Root cause of unchanged kernel arguments: the client obtains boot.ipxe through TFTP (confirmed by TFTP RRQ boot.ipxe in the log), while 1.08 only changed the HTTP fallback script in PxeHost.HandleHttp. The actual TFTP script is generated separately in Program.cs and still contained the old fixed argument string without dynamic ramdisk_size. The new 1.08 arguments therefore never reached the client.
+- Fix the actual TFTP boot.ipxe generator in Program.cs: calculate ramdisk_size in KiB from the selected ISO file length plus 256 MiB headroom, include ip=dhcp boot=casper netboot=url url=http://server:8080/boot.iso, and write the exact generated kernel arguments and ISO byte size to the activity log. Keep the HTTP fallback script's parameters consistent.
+- Keep the 1.07/1.08 HTTP chunked transfer implementation unchanged for this test. The 1.08 transfer cutoff remains unresolved; do not claim this kernel-argument fix resolves the separate HTTP transfer failure until physical retest.
+- Update app title, About, diagnostic log, Assembly/File/InformationalVersion and Actions artifact name to 1.09.
+- CI build/package and physical PXE retest pending.
