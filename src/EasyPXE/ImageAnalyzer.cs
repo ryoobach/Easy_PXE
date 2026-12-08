@@ -5,6 +5,8 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Security.Cryptography;
+using System.Text.Json;
 
 namespace EasyPXE;
 
@@ -28,10 +30,64 @@ internal sealed record ImageAnalysisResult(
 
 internal static class ImageAnalyzer
 {
+    private sealed record PreparedManifest(string SourcePath,long SourceLength,long SourceLastWriteUtcTicks,ImageAnalysisResult Result);
+    private const string ManifestName=".easypxe-prepared.json";
+
+    public static string GetPreparedRoot(string imagePath)
+    {
+        string full=Path.GetFullPath(imagePath);
+        var info=new FileInfo(full);
+        string identity=full+"|"+info.Length+"|"+info.LastWriteTimeUtc.Ticks;
+        string key=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(identity))).ToLowerInvariant();
+        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"EasyPXE","PreparedImages",key);
+    }
+
+    public static ImageAnalysisResult? TryLoadPrepared(string imagePath,string preparedRoot,string bootRoot,Action<string>? report=null)
+    {
+        try
+        {
+            string full=Path.GetFullPath(imagePath);
+            if(!File.Exists(full))return null;
+            var source=new FileInfo(full);
+            string manifestPath=Path.Combine(preparedRoot,ManifestName);
+            if(!File.Exists(manifestPath))return null;
+            var manifest=JsonSerializer.Deserialize<PreparedManifest>(File.ReadAllText(manifestPath));
+            if(manifest is null ||
+               !string.Equals(manifest.SourcePath,full,StringComparison.OrdinalIgnoreCase) ||
+               manifest.SourceLength!=source.Length ||
+               manifest.SourceLastWriteUtcTicks!=source.LastWriteTimeUtc.Ticks ||
+               !Directory.Exists(preparedRoot))return null;
+            var result=manifest.Result;
+            if(!string.Equals(Path.GetFullPath(result.PreparedRoot),Path.GetFullPath(preparedRoot),StringComparison.OrdinalIgnoreCase))return null;
+            if(result.IsLinuxLive)
+            {
+                if(!File.Exists(Path.Combine(preparedRoot,result.KernelRelativePath!.Replace('/',Path.DirectorySeparatorChar))) ||
+                   !File.Exists(Path.Combine(preparedRoot,result.InitrdRelativePath!.Replace('/',Path.DirectorySeparatorChar))) ||
+                   !File.Exists(Path.Combine(preparedRoot,result.SquashfsRelativePath!.Replace('/',Path.DirectorySeparatorChar))))return null;
+                string bootDir=Path.Combine(bootRoot,"casper");Directory.CreateDirectory(bootDir);
+                File.Copy(Path.Combine(preparedRoot,result.KernelRelativePath!.Replace('/',Path.DirectorySeparatorChar)),Path.Combine(bootDir,"vmlinuz"),true);
+                File.Copy(Path.Combine(preparedRoot,result.InitrdRelativePath!.Replace('/',Path.DirectorySeparatorChar)),Path.Combine(bootDir,"initrd"),true);
+            }
+            else if(!Directory.EnumerateFiles(preparedRoot,"*",SearchOption.AllDirectories).Any())return null;
+            report?.Invoke("기존 이미지 준비 캐시 검증 완료 · "+result.DisplayName);
+            return result;
+        }
+        catch(Exception ex){report?.Invoke("기존 이미지 캐시 확인 실패 · 새로 압축 해제 예정 · "+ex.Message);return null;}
+    }
+
     public static ImageAnalysisResult AnalyzeAndPrepare(string imagePath, string preparedRoot, string bootRoot, Action<string> report, Action<string,int>? progress = null)
     {
         if (!File.Exists(imagePath)) throw new FileNotFoundException("선택한 이미지 파일을 찾을 수 없습니다.", imagePath);
         string full = Path.GetFullPath(imagePath);
+        var sourceInfo=new FileInfo(full);
+        Directory.CreateDirectory(bootRoot);
+        var cached=TryLoadPrepared(full,preparedRoot,bootRoot,report);
+        if(cached is not null)
+        {
+            report("기존 압축 해제본 재사용 · 전체 추출 생략");
+            progress?.Invoke("기존 이미지 준비 기록 확인 · 재사용",100);
+            return cached;
+        }
         string ext = Path.GetExtension(full);
         if (!ext.Equals(".iso", StringComparison.OrdinalIgnoreCase) &&
             !ext.Equals(".wim", StringComparison.OrdinalIgnoreCase) &&
@@ -84,6 +140,11 @@ internal static class ImageAnalyzer
 
         report("OS 자동 식별 결과 · " + result.DisplayName + " · " + result.Architecture + " · " + result.ImageKind);
         report("이미지 임시폴더 준비 완료 · " + Path.GetFullPath(preparedRoot));
+        var manifest=new PreparedManifest(full,sourceInfo.Length,sourceInfo.LastWriteTimeUtc.Ticks,result);
+        string manifestTemp=Path.Combine(preparedRoot,ManifestName+".tmp");
+        File.WriteAllText(manifestTemp,JsonSerializer.Serialize(manifest),new UTF8Encoding(false));
+        File.Move(manifestTemp,Path.Combine(preparedRoot,ManifestName),true);
+        report("이미지 준비 완료 기록 저장 · 다음 실행부터 재압축 해제 생략");
         progress?.Invoke("이미지 분석 및 부팅 파일 준비 완료",100);
         return result;
     }
