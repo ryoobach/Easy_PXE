@@ -355,3 +355,9 @@
 - 이미지 분석/추출 성공 후에만 manifest를 원자적으로 기록. 앱 시작 시 저장된 이미지의 원본 지문과 manifest를 대조하고 핵심 추출 파일을 확인해 캐시가 유효하면 재압축 해제를 생략하고 바로 "서버 연결" 상태로 시작.
 - Linux 캐시 재사용 시 공유 PXE 부팅 폴더의 커널/initrd도 해당 이미지의 캐시에서 복구. 원본 경로/크기/수정 시각이 달라지면 새 캐시로 재추출.
 - CI 빌드 및 캐시 실사용 검증 pending.
+
+
+## 1.53 빌드 실패 및 수정
+- GitHub Actions run #206 (run ID 48183874604), commit f1a3de1f9743e278839b1e53cd413cb9c04fa068: compile failed at Program.cs line 72 due to malformed browse-button constructor expression introduced while adjusting the button layout.
+- 정식 버전 번호는 유지(1.53). 생성자 인자 괄호를 바로잡고 재빌드한다.
+- No artifact was produced by the failed run.
