@@ -27,7 +27,7 @@ internal sealed class MainForm : Form
     private readonly TextBox imagePath=new();
     private readonly Label imageInfo=new();
     private readonly Label status=new(),networkId=new(),serverState=new(),activityTitle=new(),transferText=new(),flowArrow=new();
-    private readonly Button connect=new(),disconnect=new(),logsButton=new(),browse=new();
+    private readonly Button connect=new(),logsButton=new(),browse=new();
     private Button? directModeButton,routerModeButton;
     private Label? startupGuide;
     private long lastProgressUiUpdate;
@@ -40,10 +40,13 @@ internal sealed class MainForm : Form
     private bool routerSelected;
     private string? adapterToRestore;
     private bool firewallRulesInstalled;
+    private ImageAnalysisResult? preparedAnalysis;
+    private string? preparedImagePath;
+    private string? preparedRootPath;
 
     public MainForm()
     {
-        Text="Easy PXE Boot 1.50";MinimumSize=new Size(780,700);Size=new Size(800,760);
+        Text="Easy PXE Boot 1.51";MinimumSize=new Size(780,700);Size=new Size(800,760);
         StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(244,247,251);
         Font=new Font("Malgun Gothic",9.5F);ForeColor=navy;
         LoadSavedImagePath();
@@ -68,10 +71,9 @@ internal sealed class MainForm : Form
         imagePath.SetBounds(184,30,230,32);imagePath.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
         imagePath.ReadOnly=true;imagePath.BorderStyle=BorderStyle.FixedSingle;imagePath.BackColor=Color.White;
         browse=MakeButton("찾기",72,32,424,30,Color.FromArgb(235,240,248),navy);browse.Anchor=AnchorStyles.Top|AnchorStyles.Right;browse.Click+=(_,_)=>ChooseImage();
-        connect.Text="서버 연결";connect.Size=new Size(84,32);connect.Location=new Point(504,30);connect.Anchor=AnchorStyles.Top|AnchorStyles.Right;connect.BackColor=blue;connect.ForeColor=Color.White;connect.Click+=(_,_)=>StartServer();
-        disconnect.Text="연결 해제";disconnect.Size=new Size(88,32);disconnect.Location=new Point(596,30);disconnect.Anchor=AnchorStyles.Top|AnchorStyles.Right;disconnect.BackColor=navy;disconnect.ForeColor=Color.White;disconnect.Click+=(_,_)=>StopServer();
+        connect.Text="압축풀기";connect.Size=new Size(164,32);connect.Location=new Point(504,30);connect.Anchor=AnchorStyles.Top|AnchorStyles.Right;connect.BackColor=blue;connect.ForeColor=Color.White;connect.Enabled=false;connect.Click+=async (_,_)=>await HandleMainActionAsync();
         imageInfo.SetBounds(184,66,ClientSize.Width-230,22);imageInfo.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;imageInfo.Text="OS 정보: 서버 연결 시 이미지 내부를 자동 분석합니다.";imageInfo.ForeColor=Color.FromArgb(91,112,143);imageInfo.AutoEllipsis=true;
-        directPanel.Controls.AddRange([networkId,imageLabel,imagePath,browse,connect,disconnect,imageInfo]);
+        directPanel.Controls.AddRange([networkId,imageLabel,imagePath,browse,connect,imageInfo]);
 
         routerPanel.SetBounds(24,148,ClientSize.Width-48,100);routerPanel.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
         routerPanel.BackColor=Color.White;routerPanel.BorderStyle=BorderStyle.FixedSingle;
@@ -117,7 +119,7 @@ internal sealed class MainForm : Form
         var appIcon=new PictureBox{Location=new Point(28,24),Size=new Size(72,72),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
         if(Icon is not null)appIcon.Image=Icon.ToBitmap();
         var appName=new Label{Text="Easy PXE",Location=new Point(120,28),Size=new Size(270,34),Font=new Font("Malgun Gothic",19,FontStyle.Bold),ForeColor=navy};
-        var version=new Label{Text="버전  1.50",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
+        var version=new Label{Text="버전  1.51",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
         var date=new Label{Text="개발일  2026년 12월 9일",Location=new Point(122,94),Size=new Size(270,22),ForeColor=Color.FromArgb(91,112,143)};
         var line=new Panel{Location=new Point(28,124),Size=new Size(374,1),BackColor=Color.FromArgb(220,230,243)};
         var teamLogo=new PictureBox{Location=new Point(32,148),Size=new Size(104,104),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
@@ -182,29 +184,104 @@ internal sealed class MainForm : Form
             SaveSelectedImagePath(fullPath);
             var info=new FileInfo(fullPath);
             imageInfo.Text="OS 정보: 분석 대기 · "+Path.GetFileName(fullPath);
+            preparedAnalysis=null;preparedImagePath=null;preparedRootPath=null;
+            connect.Text="압축풀기";connect.Enabled=true;
             AddActivity("부팅 이미지 선택 · "+fullPath);
             AddActivity("원본 이미지 확인 · "+info.Length.ToString("N0")+" bytes · 저장 위치에서 직접 읽기");
         }
     }
 
-    private async void StartServer()
+    private async System.Threading.Tasks.Task HandleMainActionAsync()
+    {
+        if(host is not null){StopServer();return;}
+        if(preparedAnalysis is not null && !string.IsNullOrWhiteSpace(imagePath.Text) && string.Equals(preparedImagePath,Path.GetFullPath(imagePath.Text),StringComparison.OrdinalIgnoreCase))
+        {
+            await StartServerAsync();
+            return;
+        }
+        await PrepareImageAsync();
+    }
+
+    private async System.Threading.Tasks.Task PrepareImageAsync()
     {
         if(routerSelected||host is not null)return;
-        if(string.IsNullOrWhiteSpace(imagePath.Text)||!File.Exists(imagePath.Text)){MessageBox.Show("먼저 부팅 ISO를 선택해 주세요.","Easy PXE",MessageBoxButtons.OK,MessageBoxIcon.Information);return;}
-        string selectedIsoPath;
+        if(string.IsNullOrWhiteSpace(imagePath.Text)||!File.Exists(imagePath.Text)){MessageBox.Show("먼저 부팅 이미지를 찾아 선택해 주세요.","Easy PXE",MessageBoxButtons.OK,MessageBoxIcon.Information);return;}
+        string selectedIsoPath=Path.GetFullPath(imagePath.Text.Trim());
         try
         {
-            selectedIsoPath=Path.GetFullPath(imagePath.Text.Trim());
+            using(var probe=new FileStream(selectedIsoPath,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete))
+                if(probe.Length<2048)throw new InvalidDataException("선택한 부팅 이미지의 크기가 너무 작습니다.");
             var selectedInfo=new FileInfo(selectedIsoPath);
-            using(var probe=new FileStream(selectedIsoPath,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete)) { if(probe.Length<2048) throw new InvalidDataException("선택한 부팅 이미지의 크기가 너무 작습니다."); }
-            AddActivity("원본 부팅 이미지 경로 확정 · "+selectedIsoPath);
-            AddActivity("원본 부팅 이미지 크기 · "+selectedInfo.Length.ToString("N0")+" bytes");
+            AddActivity("이미지 준비 시작 · "+selectedIsoPath);
+            AddActivity("원본 이미지 크기 · "+selectedInfo.Length.ToString("N0")+" bytes · 원본은 변경하지 않음");
+            browse.Enabled=false;imagePath.Enabled=false;connect.Enabled=false;
+            if(directModeButton is not null)directModeButton.Enabled=false;
+            if(routerModeButton is not null)routerModeButton.Enabled=false;
+            using var progressDialog=new ImagePreparationDialog();
+            progressDialog.Show(this);progressDialog.Activate();
+            try
+            {
+                var packagedRoot=Path.Combine(AppContext.BaseDirectory,"BootFiles");
+                var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"EasyPXE","BootFiles");
+                var preparedRoot=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"EasyPXE","PreparedImage");
+                Directory.CreateDirectory(root);
+                foreach(var name in new[]{"ipxe.efi","undionly.kpxe"})
+                {
+                    var source=Path.Combine(packagedRoot,name);
+                    if(!File.Exists(source))throw new FileNotFoundException("패키지에 PXE 부트 파일이 없습니다: "+source);
+                    var target=Path.Combine(root,name);
+                    if(!File.Exists(target)||new FileInfo(target).Length!=new FileInfo(source).Length)File.Copy(source,target,true);
+                    AddActivity("PXE 펌웨어 파일 준비 · "+name+" · "+new FileInfo(target).Length.ToString("N0")+" bytes");
+                }
+                AddActivity("PXE 부팅 파일 캐시 위치 · "+root);
+                progressDialog.SetStage("이미지 분석 시작","파일명 대신 ISO/WIM 내부 구조를 검사합니다.");
+                var analysis=await System.Threading.Tasks.Task.Run(()=>ImageAnalyzer.AnalyzeAndPrepare(
+                    selectedIsoPath,preparedRoot,root,
+                    message=>{if(!IsDisposed&&IsHandleCreated)BeginInvoke(new Action(()=>{AddActivity(message);progressDialog.SetStage("이미지 처리 중",message);}));},
+                    (message,percent)=>{if(!IsDisposed&&IsHandleCreated)BeginInvoke(new Action(()=>progressDialog.SetProgress(message,percent));}));
+                preparedAnalysis=analysis;preparedImagePath=selectedIsoPath;preparedRootPath=preparedRoot;
+                imageInfo.Text="OS: "+analysis.DisplayName+" · "+analysis.Architecture+" · "+analysis.ImageKind;
+                AddActivity("이미지 분석 및 압축 해제 완료 · "+analysis.DisplayName+" · "+analysis.Architecture);
+                progressDialog.SetProgress("준비 완료",100);
+            }
+            finally
+            {
+                if(!progressDialog.IsDisposed)progressDialog.Close();
+            }
+            connect.Text="서버 연결";connect.Enabled=true;
+            browse.Enabled=true;imagePath.Enabled=true;
+            if(directModeButton is not null)directModeButton.Enabled=true;
+            if(routerModeButton is not null)routerModeButton.Enabled=true;
+            serverState.Text="이미지 준비완료 · 서버 연결 대기";serverState.ForeColor=Color.FromArgb(24,132,76);stateDot.BackColor=Color.FromArgb(24,175,95);
+            transferText.Text="현재 작업: "+preparedAnalysis!.DisplayName+" 분석 및 서버 파일 준비 완료";
+            status.Text="상태: 이미지 준비완료 · 서버 연결 대기";
         }
         catch(Exception ex)
         {
-            MessageBox.Show("선택한 부팅 이미지를 실제 저장 위치에서 열 수 없습니다.\r\n"+ex.Message,"Easy PXE",MessageBoxButtons.OK,MessageBoxIcon.Error);
-            AddActivity("원본 이미지 열기 실패 · "+ex.Message);return;
+            preparedAnalysis=null;preparedImagePath=null;preparedRootPath=null;
+            browse.Enabled=true;imagePath.Enabled=true;connect.Enabled=true;connect.Text="압축풀기";
+            if(directModeButton is not null)directModeButton.Enabled=true;
+            if(routerModeButton is not null)routerModeButton.Enabled=true;
+            serverState.Text="이미지 준비 실패";serverState.ForeColor=Color.Firebrick;stateDot.BackColor=Color.Firebrick;
+            status.Text="상태: 이미지 준비 실패";AddActivity("이미지 준비 실패 · "+ex.Message);
+            MessageBox.Show(ex.Message,"이미지 준비 실패",MessageBoxButtons.OK,MessageBoxIcon.Error);
         }
+    }
+
+    private async System.Threading.Tasks.Task StartServerAsync()
+    {
+        if(routerSelected||host is not null)return;
+        if(preparedAnalysis is null||preparedRootPath is null||!Directory.Exists(preparedRootPath))
+        {
+            MessageBox.Show("먼저 이미지를 선택하고 압축풀기를 완료해 주세요.","Easy PXE",MessageBoxButtons.OK,MessageBoxIcon.Information);
+            connect.Text="압축풀기";return;
+        }
+        if(!preparedAnalysis.IsLinuxLive)
+        {
+            MessageBox.Show("이미지 식별과 파일 준비는 완료했습니다. "+preparedAnalysis.DisplayName+"의 네트워크 부팅 전송 프로파일은 아직 구현되지 않았습니다.","Easy PXE",MessageBoxButtons.OK,MessageBoxIcon.Information);
+            return;
+        }
+        string selectedIsoPath=preparedImagePath!;
         try
         {
             if(startupGuide is not null)startupGuide.Visible=false;
@@ -228,25 +305,10 @@ internal sealed class MainForm : Form
                 RunNetsh("interface ipv4 set dnsservers name="+Quote(nic.Name)+" source=dhcp");serverAddress=IPAddress.Parse("192.168.77.1");subnetMask=IPAddress.Parse("255.255.255.0");
                 await System.Threading.Tasks.Task.Delay(1200);AddActivity("다이렉트 서버 IP 설정 완료 · 192.168.77.1/24");
             }
-            ShowStage("3/6 · 이미지 분석 및 서버 파일 준비 중","ISO/WIM 내부를 검사하고 서버 임시폴더에 부팅·설치 파일을 추출합니다.",true);Application.DoEvents();
-            var packagedRoot=Path.Combine(AppContext.BaseDirectory,"BootFiles");
             var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"EasyPXE","BootFiles");
-            var preparedRoot=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"EasyPXE","PreparedImage");
-            Directory.CreateDirectory(root);
-            foreach(var name in new[]{"ipxe.efi","undionly.kpxe"})
-            {
-                var source=Path.Combine(packagedRoot,name);
-                if(!File.Exists(source))throw new FileNotFoundException("패키지에 PXE 부트 파일이 없습니다: "+source);
-                var target=Path.Combine(root,name);
-                if(!File.Exists(target)||new FileInfo(target).Length!=new FileInfo(source).Length)File.Copy(source,target,true);
-                AddActivity("PXE 펌웨어 파일 준비 · "+name+" · "+new FileInfo(target).Length.ToString("N0")+" bytes");
-            }
-            AddActivity("PXE 부팅 파일 캐시 위치 · "+root);
-            ImageAnalysisResult analysis=await System.Threading.Tasks.Task.Run(()=>ImageAnalyzer.AnalyzeAndPrepare(selectedIsoPath,preparedRoot,root,message=>BeginInvoke(new Action(()=>AddActivity(message)))));
-            imageInfo.Text="OS: "+analysis.DisplayName+" · "+analysis.Architecture+" · "+analysis.ImageKind;
-            AddActivity("이미지 분석 완료 · "+analysis.DisplayName+" · "+analysis.Architecture+" · "+analysis.ImageKind);
-            if(!analysis.IsLinuxLive)
-                throw new NotSupportedException("이미지 식별과 서버 임시폴더 준비는 완료했습니다. "+analysis.DisplayName+"의 PXE 부팅 전송 프로파일은 아직 구현 단계입니다. Linux Casper/Debian Live 네트워크 부팅부터 검증합니다.");
+            var preparedRoot=preparedRootPath!;
+            var analysis=preparedAnalysis!;
+            ShowStage("2/5 · 네트워크 부팅 구성 생성 중","분석된 운영체제에 맞는 부팅 스크립트를 구성합니다.",true);Application.DoEvents();
             string squashRelative=analysis.SquashfsRelativePath!;
             string squashUrl="http://"+serverAddress+":8080/image/"+string.Join("/",squashRelative.Split('/').Select(Uri.EscapeDataString));
             string bootMode=analysis.BootFamily=="live"?"boot=live":"boot=casper";
@@ -258,20 +320,20 @@ internal sealed class MainForm : Form
             var bootScript="#!ipxe\necho Easy PXE - network filesystem boot\ndhcp\necho Loading Linux kernel...\nkernel http://"+serverAddress+":8080/casper/vmlinuz "+kernelArgs+"\necho Loading initrd...\ninitrd http://"+serverAddress+":8080/casper/initrd\necho Starting live system...\nboot\n";
             File.WriteAllText(Path.Combine(root,"boot.ipxe"),bootScript,new System.Text.UTF8Encoding(false));
             AddActivity("iPXE 부팅 스크립트 준비 완료 · TFTP boot.ipxe");
-            ShowStage("4/6 · Windows 방화벽 규칙 설정 중","PXE 클라이언트가 DHCP, TFTP, HTTP 포트에 접근할 수 있도록 허용합니다.",true);Application.DoEvents();
+            ShowStage("3/5 · Windows 방화벽 규칙 설정 중","PXE 클라이언트가 DHCP, TFTP, HTTP 포트에 접근할 수 있도록 허용합니다.",true);Application.DoEvents();
             InstallFirewallRules();
-            ShowStage("5/6 · PXE 서버 시작 중","DHCP, TFTP, HTTP 서비스를 열고 부트 경로를 준비합니다.",true);Application.DoEvents();
+            ShowStage("4/5 · PXE 서버 시작 중","DHCP, TFTP, HTTP 서비스를 열고 부트 경로를 준비합니다.",true);Application.DoEvents();
             AddActivity("HTTP ISO 원본 연결 · "+selectedIsoPath+" · 실행 파일 폴더로 복사하지 않음");
             host=new PxeHost(root,selectedIsoPath,preparedRoot,analysis,serverAddress,subnetMask);
             host.Activity+=OnHostActivity;host.TransferProgress+=OnTransferProgress;host.Start();
             networkId.Text="다이렉트 서버 IP\r\n"+serverAddress;networkId.BackColor=Color.FromArgb(225,246,235);
             transfer.Style=ProgressBarStyle.Blocks;transfer.MarqueeAnimationSpeed=0;transfer.Value=0;
-            serverState.Text="6/6 · PXE 서버 실행 완료 · 클라이언트 요청 대기";serverState.ForeColor=Color.FromArgb(174,112,20);stateDot.BackColor=Color.FromArgb(232,166,48);
-            status.Text="상태: PXE 서버 실행 · 클라이언트 요청 대기 · "+nic.Name;connect.Enabled=false;connect.Text="실행 중";
+            serverState.Text="5/5 · PXE 서버 실행 완료 · 클라이언트 요청 대기";serverState.ForeColor=Color.FromArgb(174,112,20);stateDot.BackColor=Color.FromArgb(232,166,48);
+            status.Text="상태: PXE 서버 실행 · 클라이언트 요청 대기 · "+nic.Name;connect.Enabled=true;connect.Text="연결 해제";
             flowArrow.ForeColor=Color.FromArgb(150,160,175);flowArrow.Text="서버  ───────────────  클라이언트 (요청 대기)";transferText.Text="전송 대기 · 현재 클라이언트 접속/요청이 확인되지 않았습니다.";
             AddActivity("서버 프로세스 시작 · "+nic.Name+" / 서버 IP "+serverAddress);AddActivity("DHCP 요청 수신 전 · 클라이언트 PXE 부팅 대기");transferText.Text="현재 작업: 클라이언트가 네트워크 부팅을 시작하기를 기다리는 중입니다. 다운로드는 아직 시작되지 않았습니다.";
         }
-        catch(Exception ex){host?.Dispose();host=null;RemoveFirewallRules();RestoreAdapter();if(startupGuide is not null)startupGuide.Visible=true;if(directModeButton is not null)directModeButton.Enabled=true;if(routerModeButton is not null)routerModeButton.Enabled=true;connect.Enabled=true;browse.Enabled=true;imagePath.Enabled=true;serverState.Text="서버 시작 실패";serverState.ForeColor=Color.Firebrick;stateDot.BackColor=Color.Firebrick;status.Text="상태: 서버 시작 실패";AddActivity("시작 실패 · "+ex.Message);MessageBox.Show(ex.Message,"PXE 서버 시작 실패",MessageBoxButtons.OK,MessageBoxIcon.Error);}
+        catch(Exception ex){host?.Dispose();host=null;RemoveFirewallRules();RestoreAdapter();if(startupGuide is not null)startupGuide.Visible=true;if(directModeButton is not null)directModeButton.Enabled=true;if(routerModeButton is not null)routerModeButton.Enabled=true;connect.Enabled=true;connect.Text="서버 연결";browse.Enabled=true;imagePath.Enabled=true;serverState.Text="서버 시작 실패";serverState.ForeColor=Color.Firebrick;stateDot.BackColor=Color.Firebrick;status.Text="상태: 서버 시작 실패";AddActivity("시작 실패 · "+ex.Message);MessageBox.Show(ex.Message,"PXE 서버 시작 실패",MessageBoxButtons.OK,MessageBoxIcon.Error);}
     }
 
     private void ShowStage(string title,string detail,bool busy)
@@ -311,10 +373,10 @@ internal sealed class MainForm : Form
                 transferText.Text="현재 작업: 다음 부팅 단계를 안내하는 iPXE 스크립트 전달 중";
                 serverState.Text="부팅 스크립트 전달 중";
             }
-            else if(message.Contains("ISO 전송 시작"))
+            else if(message.Contains("이미지 파일 전송 시작")||message.Contains("ISO 전송 시작"))
             {
                 transfer.Style=ProgressBarStyle.Marquee;transfer.MarqueeAnimationSpeed=24;
-                transferText.Text="현재 작업: 운영체제 ISO 전송 준비 · 실제 전송량을 측정하고 있습니다.";
+                transferText.Text="현재 작업: 운영체제 파일 전송 준비 · 실제 전송량을 측정하고 있습니다.";
                 serverState.Text="운영체제 ISO 전송 중";
             }
             else if(message.Contains("전송 완료"))
@@ -399,7 +461,7 @@ internal sealed class MainForm : Form
             var lines=new System.Collections.Generic.List<string>
             {
                 "Easy PXE diagnostic log",
-                "App version: 1.50",
+                "App version: 1.51",
                 "Captured UTC: "+DateTime.UtcNow.ToString("O"),
                 "OS: "+Environment.OSVersion,
                 "Runtime: "+Environment.Version,
@@ -492,6 +554,33 @@ internal sealed class MainForm : Form
         networkId.Text="네트워크 ID\r\n연결 전";networkId.BackColor=pale;serverState.Text="서버 대기 중";serverState.ForeColor=Color.FromArgb(91,112,143);
         stateDot.BackColor=Color.DarkGray;flowArrow.ForeColor=Color.FromArgb(150,160,175);flowArrow.Text="서버  ───────────────  클라이언트";
         transfer.Value=0;transfer.Style=ProgressBarStyle.Blocks;transfer.MarqueeAnimationSpeed=0;transferText.Text="현재 작업: 서버가 중지되어 전송이 없습니다.";status.Text="상태: 대기 중";
-        connect.Enabled=true;connect.Text="서버 연결";browse.Enabled=true;imagePath.Enabled=true;AddActivity("서버 연결 해제");
+        connect.Enabled=true;connect.Text=preparedAnalysis is null?"압축풀기":"서버 연결";browse.Enabled=true;imagePath.Enabled=true;AddActivity("서버 연결 해제");
+    }
+}
+
+internal sealed class ImagePreparationDialog : Form
+{
+    private readonly Label stage;
+    private readonly Label detail;
+    private readonly ProgressBar progress;
+    public ImagePreparationDialog()
+    {
+        Text="이미지 분석 및 압축 해제";
+        FormBorderStyle=FormBorderStyle.FixedDialog;StartPosition=FormStartPosition.CenterParent;
+        ClientSize=new Size(520,170);MinimizeBox=false;MaximizeBox=false;ControlBox=false;ShowInTaskbar=false;
+        BackColor=Color.White;Font=new Font("Malgun Gothic",9.5F);
+        stage=new Label{Text="이미지 준비 중",Location=new Point(22,20),Size=new Size(476,26),Font=new Font("Malgun Gothic",11,FontStyle.Bold),ForeColor=Color.FromArgb(21,39,62)};
+        detail=new Label{Text="이미지 내부 구조를 확인하고 있습니다.",Location=new Point(22,54),Size=new Size(476,38),ForeColor=Color.FromArgb(91,112,143),AutoEllipsis=true};
+        progress=new ProgressBar{Location=new Point(22,108),Size=new Size(476,22),Minimum=0,Maximum=100,Style=ProgressBarStyle.Marquee,MarqueeAnimationSpeed=24};
+        Controls.AddRange([stage,detail,progress]);
+    }
+    public void SetStage(string title,string message)
+    {
+        if(IsDisposed)return;stage.Text=title;detail.Text=message;progress.Style=ProgressBarStyle.Marquee;progress.MarqueeAnimationSpeed=24;
+    }
+    public void SetProgress(string message,int percent)
+    {
+        if(IsDisposed)return;stage.Text="이미지 압축 해제 진행 · "+Math.Clamp(percent,0,100)+"%";detail.Text=message;
+        progress.Style=ProgressBarStyle.Blocks;progress.MarqueeAnimationSpeed=0;progress.Value=Math.Clamp(percent,0,100);
     }
 }
