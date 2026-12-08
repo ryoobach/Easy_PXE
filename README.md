@@ -1,21 +1,24 @@
-# Easy PXE 0.03
+# Easy PXE 1.50
 
-Tiny PXE Server 엔진을 사용하는 Windows x64용 한국어 런처입니다.
+Windows x64용 PXE 네트워크 부팅 런처입니다.
+
+## 1.50 이미지 준비 흐름
+- ISO/WIM/ESD를 선택하면 서버 연결 단계에서 이미지 내부 구조를 자동 분석합니다.
+- Linux 배포판 정보와 Windows WIM 메타데이터를 이용해 운영체제와 버전을 식별합니다.
+- ISO는 서버의 임시 작업 폴더에 마운트·추출하며 원본 이미지는 변경하지 않습니다.
+- Linux Casper/Debian Live 이미지의 커널과 initrd는 PXE 부팅 캐시에 준비하고, filesystem.squashfs는 HTTP 파일 요청으로 제공합니다.
+- 원본 ISO 전체를 클라이언트에 전송하는 경로는 비활성화했습니다.
+
+## 현재 지원 범위
+- 자동 식별: Debian/Ubuntu 계열 Live ISO, Windows 설치 ISO 및 WIM/ESD, 구형 Windows 설치 미디어의 구조 탐지
+- PXE 부팅 프로파일: Casper 및 Debian Live 계열의 fetch 기반 부팅 실험
+- Windows 설치 미디어의 자동 식별·파일 준비는 포함되며, Windows 전용 PXE 부팅 프로파일은 후속 단계입니다.
+- XP/98 계열은 BIOS 전용 레거시 부팅 구조가 필요하며 자동 식별과 실제 네트워크 부팅은 별도 검증 대상입니다.
 
 ## 실행
-압축을 한 번 풀고 최상위의 `EasyPXE.exe`를 실행합니다. 실행 파일 아이콘은 `easy boot icon.png`를 사용하고, 창 안의 팀 로고는 `js_choiPD_icon.png`를 사용합니다.
+압축을 한 번 풀고 최상위의 `EasyPXE.exe`를 실행합니다. .NET 8 Desktop Runtime (x64)이 필요합니다.
 
-**용량 최소화 빌드**이므로 실행 PC에 **.NET 8 Desktop Runtime (x64)** 설치가 필요합니다. .NET 런타임을 실행 파일에 포함하지 않아 배포 파일 크기를 크게 줄였습니다.
-
-## 연결 방식
-- **다이렉트 연결**: 서버 PC와 클라이언트 PC를 랜 케이블로 직접 연결하는 방식입니다. 현재 연결 버튼은 TinyPXE 엔진을 실행합니다.
-- **공유기 연결**: 화면만 배치되어 있으며 실제 네트워크 기능은 후속 구현 대상입니다.
-
-## 현재 제한
-- 선택한 이미지가 iPXE 부팅 설정으로 자동 연결되는 기능과, 네트워크 설정 없이 다이렉트 부팅하는 전체 흐름은 아직 구현·검증되지 않았습니다.
-- 격리 네트워크에서 DHCP/ProxyDHCP 및 실제 BIOS/UEFI 클라이언트 부팅 검증이 필요합니다.
-- Secure Boot 환경은 별도 확인이 필요합니다.
-
-기반 엔진: https://github.com/erwan2212/tinypxeserver
+## 테스트 주의
+실제 운영망보다 격리된 테스트 네트워크에서 DHCP/PXE를 검증하세요. CI 빌드 성공과 실제 BIOS/UEFI 장비 부팅 성공은 별도입니다.
 
 Ryoo Jaesang & 최피디
