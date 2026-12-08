@@ -13,7 +13,8 @@ namespace EasyPXE;
 
 internal sealed class PxeHost : IDisposable
 {
-    private readonly string root, iso;
+    private readonly string root, iso, imageRoot;
+    private readonly ImageAnalysisResult analysis;
     private readonly IPAddress serverIp, mask;
     private readonly CancellationTokenSource stop = new();
     private UdpClient? dhcp, tftp;
@@ -21,8 +22,8 @@ internal sealed class PxeHost : IDisposable
     public event Action<string>? Activity;
     public event Action<long,long>? TransferProgress;
 
-    public PxeHost(string bootRoot, string image, IPAddress address, IPAddress subnetMask)
-    { root=bootRoot; iso=image; serverIp=address; mask=subnetMask; }
+    public PxeHost(string bootRoot, string image, string preparedImageRoot, ImageAnalysisResult imageAnalysis, IPAddress address, IPAddress subnetMask)
+    { root=bootRoot; iso=image; imageRoot=preparedImageRoot; analysis=imageAnalysis; serverIp=address; mask=subnetMask; }
 
     public void Start()
     {
@@ -34,8 +35,9 @@ internal sealed class PxeHost : IDisposable
         http.Start();
         Activity?.Invoke("DHCP UDP 67 시작 · 클라이언트 주소 할당 대기");
         Activity?.Invoke("TFTP UDP 69 시작 · BIOS/UEFI 부트 파일 대기");
-        Activity?.Invoke("HTTP TCP 8080 시작 · 커널/initrd/ISO 제공 대기");
-        Activity?.Invoke("원본 ISO 실제 서비스 경로 · "+Path.GetFullPath(iso)+" · "+new FileInfo(iso).Length.ToString("N0")+" bytes");
+        Activity?.Invoke("HTTP TCP 8080 시작 · 커널/initrd 및 요청된 추출 파일 제공 대기");
+        Activity?.Invoke("선택한 원본 이미지 · "+Path.GetFullPath(iso)+" · "+new FileInfo(iso).Length.ToString("N0")+" bytes · 원본 ISO 전체는 HTTP로 제공하지 않음");
+        Activity?.Invoke("서버 추출 이미지 루트 · "+Path.GetFullPath(imageRoot));
         Activity?.Invoke("TFTP/커널 캐시 경로 · "+Path.GetFullPath(root));
         if(Directory.Exists(root))
         {
@@ -295,17 +297,16 @@ internal sealed class PxeHost : IDisposable
             {
                 Activity?.Invoke("iPXE 스크립트 요청 · "+c.Request.RemoteEndPoint?.Address);
                 string kernelArgs=BuildCasperKernelArguments();
-                string script=$"#!ipxe\necho Easy PXE - Casper network boot\ndhcp\necho Loading Linux kernel...\nkernel http://{serverIp}:8080/casper/vmlinuz {kernelArgs}\necho Loading initrd...\ninitrd http://{serverIp}:8080/casper/initrd\necho Starting live system...\nboot\n";
+                string script=$"#!ipxe\necho Easy PXE - extracted image network boot\ndhcp\necho Loading Linux kernel...\nkernel http://{serverIp}:8080/casper/vmlinuz {kernelArgs}\necho Loading initrd...\ninitrd http://{serverIp}:8080/casper/initrd\necho Starting live system...\nboot\n";
                 var bytes=Encoding.UTF8.GetBytes(script);c.Response.ContentType="text/plain";c.Response.ContentLength64=bytes.Length;
                 if(c.Request.HttpMethod!="HEAD")await c.Response.OutputStream.WriteAsync(bytes,ct);
                 return;
             }
             string? file=path switch
             {
-                "/boot.iso"=>iso,
                 "/casper/vmlinuz"=>Path.Combine(root,"casper","vmlinuz"),
                 "/casper/initrd"=>Path.Combine(root,"casper","initrd"),
-                _=>null
+                _=>ResolveImagePath(path)
             };
             if(file is null||!File.Exists(file)){c.Response.StatusCode=404;Activity?.Invoke("HTTP 파일 없음 · "+path);return;}
             await ServeFile(c,file,ct);
@@ -320,15 +321,28 @@ internal sealed class PxeHost : IDisposable
 
     private string BuildCasperKernelArguments()
     {
-        // Set the initramfs ramdisk capacity from the ISO's actual size plus 256 MiB.
-        // ramdisk_size is expressed in KiB; this does not create physical RAM.
-        long isoBytes=new FileInfo(iso).Length;
-        bool isBodhi=Path.GetFileName(iso).Contains("bodhi",StringComparison.OrdinalIgnoreCase);
-        long ramdiskKiB=isBodhi?2500000L:Math.Min(int.MaxValue,(long)Math.Ceiling(isoBytes/1024d)+262144L);
-        string url=$"http://{serverIp}:8080/boot.iso";
-        string rootArg=isBodhi?" root=/dev/ram0 nomodeset":"";
-        Activity?.Invoke($"Casper 부팅 프로파일 · {(isBodhi?"Bodhi 실험(root=/dev/ram0, nomodeset)":"일반 Casper")} · ip=dhcp · boot=casper · netboot=url · url={url} · ramdisk_size={ramdiskKiB} KiB · ISO {isoBytes:N0} bytes");
-        return $"ip=dhcp boot=casper netboot=url url={url}{rootArg} ramdisk_size={ramdiskKiB} debug=1 ---";
+        string relative=analysis.SquashfsRelativePath??throw new InvalidOperationException("이미지에서 squashfs 경로를 찾지 못했습니다.");
+        string url="http://"+serverIp+":8080/image/"+string.Join("/",relative.Split('/').Select(Uri.EscapeDataString));
+        string bootMode=analysis.BootFamily=="live"?"boot=live":"boot=casper";
+        string special=analysis.OsName.Contains("Bodhi",StringComparison.OrdinalIgnoreCase)?" nomodeset":"";
+        Activity?.Invoke("Linux 네트워크 파일 부팅 · "+analysis.DisplayName+" · "+bootMode+" · fetch="+url+" · 원본 ISO 전체 전송 없음");
+        return "ip=dhcp "+bootMode+" fetch="+url+special+" ---";
+    }
+
+    private string? ResolveImagePath(string requestPath)
+    {
+        const string prefix="/image/";
+        if(!requestPath.StartsWith(prefix,StringComparison.OrdinalIgnoreCase))return null;
+        try
+        {
+            string relative=Uri.UnescapeDataString(requestPath.Substring(prefix.Length)).Replace('/',Path.DirectorySeparatorChar);
+            if(string.IsNullOrWhiteSpace(relative))return null;
+            string full=Path.GetFullPath(Path.Combine(imageRoot,relative));
+            string rootPrefix=Path.GetFullPath(imageRoot).TrimEnd(Path.DirectorySeparatorChar)+Path.DirectorySeparatorChar;
+            if(!full.StartsWith(rootPrefix,StringComparison.OrdinalIgnoreCase))return null;
+            return full;
+        }
+        catch{return null;}
     }
 
     private async Task ServeFile(HttpListenerContext c,string path,CancellationToken ct)
