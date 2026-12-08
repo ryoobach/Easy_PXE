@@ -235,10 +235,17 @@ internal sealed class MainForm : Form
                 }
                 AddActivity("PXE 부팅 파일 캐시 위치 · "+root);
                 progressDialog.SetStage("이미지 분석 시작","파일명 대신 ISO/WIM 내부 구조를 검사합니다.");
+                long lastPreparationProgress=0;
                 var analysis=await System.Threading.Tasks.Task.Run(()=>ImageAnalyzer.AnalyzeAndPrepare(
                     selectedIsoPath,preparedRoot,root,
                     message=>{if(!IsDisposed&&IsHandleCreated)BeginInvoke(new Action(()=>{AddActivity(message);progressDialog.SetStage("이미지 처리 중",message);}));},
-                    (message,percent)=>{if(!IsDisposed&&IsHandleCreated)BeginInvoke(new Action(()=>progressDialog.SetProgress(message,percent));}));
+                    (message,percent)=>
+                    {
+                        long now=Environment.TickCount64;
+                        if(percent<100&&now-Interlocked.Read(ref lastPreparationProgress)<200)return;
+                        Interlocked.Exchange(ref lastPreparationProgress,now);
+                        if(!IsDisposed&&IsHandleCreated)BeginInvoke(new Action(()=>progressDialog.SetProgress(message,percent)));
+                    }));
                 preparedAnalysis=analysis;preparedImagePath=selectedIsoPath;preparedRootPath=preparedRoot;
                 imageInfo.Text="OS: "+analysis.DisplayName+" · "+analysis.Architecture+" · "+analysis.ImageKind;
                 AddActivity("이미지 분석 및 압축 해제 완료 · "+analysis.DisplayName+" · "+analysis.Architecture);
