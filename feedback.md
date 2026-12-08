@@ -246,3 +246,11 @@
 - 앱 창/정보창/로그/Assembly/File/InformationalVersion/Actions 산출물 표기를 1.05로 통일.
 - CI 빌드/패키지 검증: SUCCESS (Actions run #150, run ID 47939959655, commit 7cd3e8bc6e58a04dd5e4449e85dfb97b05ef958d). Artifact: `EasyPXE-1.05-x64` (artifact ID 16113858038, 1,171,638 bytes). ZIP 내부 확인: EasyPXE.exe, BootFiles/ipxe.efi, BootFiles/undionly.kpxe, Resources/js_choiPD_icon.png 포함.
 - 물리 PXE 재시험 대기: 새 1.05 패키지에서 `/boot.iso` 요청 및 ISO 전송 완료, 라이브 데스크톱 진입 여부를 확인해야 함.
+
+
+## 1.06 부팅 이미지 선택 잠금 및 대용량 ISO 전송 재검증
+- 기준: 1.05 빌드 성공 후 다음 빌드 번호 1.06.
+- 최신 1.05 사용자 로그에서 Casper Wget의 /boot.iso 요청 확인. Bodhi ISO 1,290,584,064 bytes는 727,711,744 bytes(56%)에서, Zorin ISO 3,909,091,328 bytes는 981,467,136 bytes(25%)에서 클라이언트 연결 종료. 두 로그 모두 Range 헤더 없이 클라이언트 연결이 종료됨.
+- 서버 실행 중 부팅 이미지 찾기 버튼과 입력란을 비활성화하고, 서버 시작 실패 또는 연결 해제 시 다시 활성화하도록 수정.
+- 앱 창, 정보창, 진단 로그, Assembly/File/InformationalVersion 및 Actions 산출물 이름을 1.06으로 통일.
+- CI 빌드/패키지 검증 및 실제 PXE 재시험 대기. CI 성공만으로 실제 네트워크 부팅 성공으로 간주하지 않음.

@@ -26,7 +26,7 @@ internal sealed class MainForm : Form
     private readonly Color navy=Color.FromArgb(21,39,62),blue=Color.FromArgb(43,126,235),pale=Color.FromArgb(235,243,255);
     private readonly TextBox imagePath=new();
     private readonly Label status=new(),networkId=new(),serverState=new(),activityTitle=new(),transferText=new(),flowArrow=new();
-    private readonly Button connect=new(),disconnect=new(),logsButton=new();
+    private readonly Button connect=new(),disconnect=new(),logsButton=new(),browse=new();
     private Button? directModeButton,routerModeButton;
     private Label? startupGuide;
     private long lastProgressUiUpdate;
@@ -42,7 +42,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE Boot 1.05";MinimumSize=new Size(780,700);Size=new Size(800,760);
+        Text="Easy PXE Boot 1.06";MinimumSize=new Size(780,700);Size=new Size(800,760);
         StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(244,247,251);
         Font=new Font("Malgun Gothic",9.5F);ForeColor=navy;
         LoadSavedImagePath();
@@ -66,7 +66,7 @@ internal sealed class MainForm : Form
         var imageLabel=new Label{Text="부팅 이미지 선택",AutoSize=true,Location=new Point(184,8)};
         imagePath.SetBounds(184,30,230,32);imagePath.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
         imagePath.ReadOnly=true;imagePath.BorderStyle=BorderStyle.FixedSingle;imagePath.BackColor=Color.White;
-        var browse=MakeButton("찾기",72,32,424,30,Color.FromArgb(235,240,248),navy);browse.Anchor=AnchorStyles.Top|AnchorStyles.Right;browse.Click+=(_,_)=>ChooseImage();
+        browse=MakeButton("찾기",72,32,424,30,Color.FromArgb(235,240,248),navy);browse.Anchor=AnchorStyles.Top|AnchorStyles.Right;browse.Click+=(_,_)=>ChooseImage();
         connect.Text="서버 연결";connect.Size=new Size(84,32);connect.Location=new Point(504,30);connect.Anchor=AnchorStyles.Top|AnchorStyles.Right;connect.BackColor=blue;connect.ForeColor=Color.White;connect.Click+=(_,_)=>StartServer();
         disconnect.Text="연결 해제";disconnect.Size=new Size(88,32);disconnect.Location=new Point(596,30);disconnect.Anchor=AnchorStyles.Top|AnchorStyles.Right;disconnect.BackColor=navy;disconnect.ForeColor=Color.White;disconnect.Click+=(_,_)=>StopServer();
         directPanel.Controls.AddRange([networkId,imageLabel,imagePath,browse,connect,disconnect]);
@@ -115,7 +115,7 @@ internal sealed class MainForm : Form
         var appIcon=new PictureBox{Location=new Point(28,24),Size=new Size(72,72),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
         if(Icon is not null)appIcon.Image=Icon.ToBitmap();
         var appName=new Label{Text="Easy PXE",Location=new Point(120,28),Size=new Size(270,34),Font=new Font("Malgun Gothic",19,FontStyle.Bold),ForeColor=navy};
-        var version=new Label{Text="버전  1.05",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
+        var version=new Label{Text="버전  1.06",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
         var date=new Label{Text="개발일  2026년 12월 7일",Location=new Point(122,94),Size=new Size(270,22),ForeColor=Color.FromArgb(91,112,143)};
         var line=new Panel{Location=new Point(28,124),Size=new Size(374,1),BackColor=Color.FromArgb(220,230,243)};
         var teamLogo=new PictureBox{Location=new Point(32,148),Size=new Size(104,104),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
@@ -205,6 +205,7 @@ internal sealed class MainForm : Form
         try
         {
             if(startupGuide is not null)startupGuide.Visible=false;
+            browse.Enabled=false;imagePath.Enabled=false;
             if(directModeButton is not null)directModeButton.Enabled=false;
             if(routerModeButton is not null)routerModeButton.Enabled=false;
             connect.Enabled=false;
@@ -254,7 +255,7 @@ internal sealed class MainForm : Form
             flowArrow.ForeColor=Color.FromArgb(150,160,175);flowArrow.Text="서버  ───────────────  클라이언트 (요청 대기)";transferText.Text="전송 대기 · 현재 클라이언트 접속/요청이 확인되지 않았습니다.";
             AddActivity("서버 프로세스 시작 · "+nic.Name+" / 서버 IP "+serverAddress);AddActivity("DHCP 요청 수신 전 · 클라이언트 PXE 부팅 대기");transferText.Text="현재 작업: 클라이언트가 네트워크 부팅을 시작하기를 기다리는 중입니다. 다운로드는 아직 시작되지 않았습니다.";
         }
-        catch(Exception ex){host?.Dispose();host=null;RemoveFirewallRules();RestoreAdapter();if(startupGuide is not null)startupGuide.Visible=true;if(directModeButton is not null)directModeButton.Enabled=true;if(routerModeButton is not null)routerModeButton.Enabled=true;connect.Enabled=true;serverState.Text="서버 시작 실패";serverState.ForeColor=Color.Firebrick;stateDot.BackColor=Color.Firebrick;status.Text="상태: 서버 시작 실패";AddActivity("시작 실패 · "+ex.Message);MessageBox.Show(ex.Message,"PXE 서버 시작 실패",MessageBoxButtons.OK,MessageBoxIcon.Error);}
+        catch(Exception ex){host?.Dispose();host=null;RemoveFirewallRules();RestoreAdapter();if(startupGuide is not null)startupGuide.Visible=true;if(directModeButton is not null)directModeButton.Enabled=true;if(routerModeButton is not null)routerModeButton.Enabled=true;connect.Enabled=true;browse.Enabled=true;imagePath.Enabled=true;serverState.Text="서버 시작 실패";serverState.ForeColor=Color.Firebrick;stateDot.BackColor=Color.Firebrick;status.Text="상태: 서버 시작 실패";AddActivity("시작 실패 · "+ex.Message);MessageBox.Show(ex.Message,"PXE 서버 시작 실패",MessageBoxButtons.OK,MessageBoxIcon.Error);}
     }
 
     private void ShowStage(string title,string detail,bool busy)
@@ -382,7 +383,7 @@ internal sealed class MainForm : Form
             var lines=new System.Collections.Generic.List<string>
             {
                 "Easy PXE diagnostic log",
-                "App version: 1.05",
+                "App version: 1.06",
                 "Captured UTC: "+DateTime.UtcNow.ToString("O"),
                 "OS: "+Environment.OSVersion,
                 "Runtime: "+Environment.Version,
@@ -475,6 +476,6 @@ internal sealed class MainForm : Form
         networkId.Text="네트워크 ID\r\n연결 전";networkId.BackColor=pale;serverState.Text="서버 대기 중";serverState.ForeColor=Color.FromArgb(91,112,143);
         stateDot.BackColor=Color.DarkGray;flowArrow.ForeColor=Color.FromArgb(150,160,175);flowArrow.Text="서버  ───────────────  클라이언트";
         transfer.Value=0;transfer.Style=ProgressBarStyle.Blocks;transfer.MarqueeAnimationSpeed=0;transferText.Text="현재 작업: 서버가 중지되어 전송이 없습니다.";status.Text="상태: 대기 중";
-        connect.Enabled=true;connect.Text="서버 연결";AddActivity("서버 연결 해제");
+        connect.Enabled=true;connect.Text="서버 연결";browse.Enabled=true;imagePath.Enabled=true;AddActivity("서버 연결 해제");
     }
 }
