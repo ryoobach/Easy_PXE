@@ -311,3 +311,12 @@
 - Windows ISO/WIM/ESD의 OS 식별 및 부팅 파일 추출을 추가했으나, Windows 전용 PXE 부팅 프로파일은 아직 구현되지 않았다. XP/98 네트워크 부팅도 후속 작업이다.
 - 주의: fetch 방식은 ISO 전체 다운로드를 없애지만 squashfs 파일 자체는 클라이언트가 내려받는다. NFS/SMB 방식의 완전한 온디맨드 파일시스템 마운트로 오인하지 않는다.
 - 버전: 1.50 (사용자 지정 시작 번호). CI 빌드 및 실제 이미지 분석/네트워크 부팅 검증 대기.
+
+## 1.50 CI 빌드 결과 기록
+- 최종 소스 기준 커밋: a33dfc377a75deb83e38c03459940930146299b3.
+- GitHub Actions run #186 (48181559505): SUCCESS.
+- x64 .NET 8 Release publish, portable package assemble, artifact upload 단계 모두 성공.
+- Artifact: EasyPXE-1.50-x64 (artifact ID 16226876552, 1,179,639 bytes).
+- 앱 표시 버전/Assembly 버전/Actions artifact 이름: 1.50.
+- 실제 Windows PC에서 ISO 마운트·전체 파일 추출·OS 자동 식별을 실행한 검증은 아직 수행하지 않음.
+- 실제 PXE 클라이언트의 BIOS/UEFI 부팅 및 fetch 방식의 filesystem.squashfs 전달도 미검증. CI 성공은 실제 이미지 처리나 PXE 부팅 성공을 의미하지 않음.
