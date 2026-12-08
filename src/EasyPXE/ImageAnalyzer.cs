@@ -101,14 +101,19 @@ internal static class ImageAnalyzer
 
         if (ext.Equals(".iso", StringComparison.OrdinalIgnoreCase))
         {
-            string drive = MountIso(full, report);
+            var mounted = MountIso(full, report);
             try
             {
-                string sourceRoot = drive + @":\";
-                report("ISO 파일 목록 및 전체 용량 계산 중");
-                long totalBytes=EnumerateAccessibleFiles(sourceRoot).Sum(path=>new FileInfo(path).Length);
+                string sourceRoot = mounted.Drive + @":\";
+                if (mounted.Size <= 0 || mounted.Size > sourceInfo.Length * 2)
+                    throw new InvalidDataException("마운트된 드라이브 크기(" + mounted.Size.ToString("N0") + " bytes)가 원본 ISO 크기(" + sourceInfo.Length.ToString("N0") + " bytes)와 맞지 않습니다. 다른 드라이브는 추출하지 않았습니다.");
+                report("ISO 파일 목록 및 전체 용량 계산 중 · " + mounted.Label + " · 볼륨 " + mounted.Size.ToString("N0") + " bytes");
+                string[] imageFiles = EnumerateAccessibleFiles(sourceRoot);
+                long totalBytes=imageFiles.Sum(path=>new FileInfo(path).Length);
+                if (totalBytes > sourceInfo.Length * 2)
+                    throw new InvalidDataException("ISO 내부 파일 합계(" + totalBytes.ToString("N0") + " bytes)가 원본 ISO 크기(" + sourceInfo.Length.ToString("N0") + " bytes)의 2배를 초과하여 잘못된 드라이브로 판단했습니다. 파일 복사를 시작하지 않았습니다.");
                 long copiedBytes=0;
-                CopyDirectory(sourceRoot,preparedRoot,report,percent=>progress?.Invoke("ISO 내부 파일 추출 중 · "+copiedBytes.ToString("N0")+" / "+totalBytes.ToString("N0")+" bytes",percent),ref copiedBytes,totalBytes);
+                CopyImageFiles(sourceRoot,preparedRoot,imageFiles,percent=>progress?.Invoke("ISO 내부 파일 추출 중 · "+copiedBytes.ToString("N0")+" / "+totalBytes.ToString("N0")+" bytes",percent),ref copiedBytes,totalBytes);
             }
             finally
             {
@@ -149,19 +154,24 @@ internal static class ImageAnalyzer
         return result;
     }
 
-    private static string MountIso(string path, Action<string> report)
+    private static (string Drive,long Size,string Label) MountIso(string path, Action<string> report)
     {
         report("Windows 이미지 마운트 · ISO 전체를 클라이언트로 보내지 않고 서버에서 파일 추출");
         string escaped = path.Replace("'", "''");
         string script = "$ErrorActionPreference='Stop'; $p='" + escaped + "'; " +
             "$null=Mount-DiskImage -ImagePath $p -PassThru; " +
             "$v=Get-DiskImage -ImagePath $p | Get-Disk | Get-Partition | Get-Volume | Where-Object { $_.DriveLetter } | Select-Object -First 1; " +
-            "if($null -eq $v){throw 'Mounted ISO volume letter was not found'}; [Console]::WriteLine($v.DriveLetter)";
+            "if($null -eq $v){throw 'Mounted ISO volume letter was not found'}; " +
+            "[Console]::WriteLine('EASYPXE_VOLUME|' + $v.DriveLetter + '|' + [Int64]$v.Size + '|' + [string]$v.FileSystemLabel)";
         string output = RunProcess("powershell.exe", new[] { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script });
-        string drive = output.Trim().Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).LastOrDefault()?.Trim() ?? "";
-        if (drive.Length != 1 || !char.IsLetter(drive[0])) throw new InvalidOperationException("ISO를 마운트했지만 드라이브 문자를 확인하지 못했습니다. " + output);
-        report("ISO 마운트 완료 · " + drive.ToUpperInvariant() + @":\");
-        return drive.ToUpperInvariant();
+        string line = output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault(x => x.StartsWith("EASYPXE_VOLUME|", StringComparison.Ordinal)) ?? "";
+        string[] fields = line.Split('|',4);
+        if (fields.Length != 4 || fields[1].Length != 1 || !char.IsLetter(fields[1][0]) ||
+            !long.TryParse(fields[2], System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out long size))
+            throw new InvalidOperationException("마운트한 ISO의 드라이브/볼륨 크기를 확인하지 못했습니다. " + output);
+        string drive=fields[1].ToUpperInvariant();
+        report("ISO 마운트 확인 · " + drive + @":\ · 볼륨 " + size.ToString("N0") + " bytes · " + fields[3]);
+        return (drive,size,fields[3]);
     }
 
     private static void DismountIso(string path, Action<string> report)
@@ -188,18 +198,22 @@ internal static class ImageAnalyzer
         return stdout;
     }
 
-    private static void CopyDirectory(string source,string target,Action<string> report,Action<int> progress,ref long copiedBytes,long totalBytes)
+    private static void CopyImageFiles(string sourceRoot,string targetRoot,string[] files,Action<int> progress,ref long copiedBytes,long totalBytes)
     {
-        Directory.CreateDirectory(target);
-        foreach(string dir in Directory.EnumerateDirectories(source,"*",SearchOption.TopDirectoryOnly))
+        string prefix=Path.GetFullPath(sourceRoot).TrimEnd(Path.DirectorySeparatorChar,Path.AltDirectorySeparatorChar)+Path.DirectorySeparatorChar;
+        foreach(string file in files)
         {
-            string name=Path.GetFileName(dir);if(name.Equals("System Volume Information",StringComparison.OrdinalIgnoreCase))continue;
-            CopyDirectory(dir,Path.Combine(target,name),report,progress,ref copiedBytes,totalBytes);
-        }
-        foreach(string file in Directory.EnumerateFiles(source,"*",SearchOption.TopDirectoryOnly))
-        {
-            string dest=Path.Combine(target,Path.GetFileName(file));File.Copy(file,dest,true);
-            copiedBytes+=new FileInfo(file).Length;progress(totalBytes<=0?100:(int)Math.Clamp(copiedBytes*100/totalBytes,0,100));
+            string full=Path.GetFullPath(file);
+            if(!full.StartsWith(prefix,StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("ISO 외부 경로가 추출 목록에 포함되어 작업을 중단했습니다: "+full);
+            string relative=Path.GetRelativePath(sourceRoot,full);
+            if(relative==".." || relative.StartsWith(".."+Path.DirectorySeparatorChar,StringComparison.Ordinal))
+                throw new InvalidDataException("ISO 내부 상대 경로가 올바르지 않습니다: "+relative);
+            string dest=Path.Combine(targetRoot,relative);
+            Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+            File.Copy(full,dest,true);
+            copiedBytes+=new FileInfo(full).Length;
+            progress(totalBytes<=0?100:(int)Math.Clamp(copiedBytes*100/totalBytes,0,100));
         }
     }
 
