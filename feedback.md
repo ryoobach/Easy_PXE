@@ -361,3 +361,12 @@
 - GitHub Actions run #206 (run ID 48183874604), commit f1a3de1f9743e278839b1e53cd413cb9c04fa068: compile failed at Program.cs line 72 due to malformed browse-button constructor expression introduced while adjusting the button layout.
 - 정식 버전 번호는 유지(1.53). 생성자 인자 괄호를 바로잡고 재빌드한다.
 - No artifact was produced by the failed run.
+
+
+## 1.53 빌드 성공 및 ISO 추출 용량 이상 수정 계획
+- Actions run #212 (run ID 48186312958), commit 3d8769593252148b08920c53abc6fc0c4d7505bb: SUCCESS.
+- Artifact: EasyPXE-1.53-x64 (artifact ID 16228383658, 1,184,769 bytes). x64 publish, portable package assembly, artifact upload all completed.
+- 사용자 Bodhi 이미지 추출 중 전체 크기가 50,791,994,171 bytes로 표시되는 이상 현상 보고. 이전 Bodhi 7.0.0 원본 ISO 크기 기록은 1,290,584,064 bytes로, 마운트 대상 볼륨 또는 파일 탐색 범위를 잘못 선택했을 가능성이 있음.
+- 1.54 수정: Mount-DiskImage 결과에서 드라이브 문자뿐 아니라 볼륨 크기/레이블을 함께 확인. 마운트 볼륨 크기 또는 내부 파일 합계가 원본 ISO 크기의 2배를 초과하면 파일 복사 전에 중단. 실제 ISO 내부 파일 목록만 대상으로 상대 경로를 검증한 뒤 복사하고, 드라이브 전체를 재귀 복사하는 경로 제거.
+- 1.54는 원본 ISO 대비 비정상적으로 큰 추출을 방지하는 보호 조치이며, Bodhi 이미지 분석/실제 PXE 부팅은 새 빌드와 사용자 시험으로 별도 확인.
+- 1.54 CI 빌드 결과: pending.
