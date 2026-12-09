@@ -47,7 +47,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE Boot 1.66";MinimumSize=new Size(780,700);Size=new Size(800,760);
+        Text="Easy PXE Boot 1.67";MinimumSize=new Size(780,700);Size=new Size(800,760);
         StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(244,247,251);
         Font=new Font("Malgun Gothic",9.5F);ForeColor=navy;
         LoadSavedImagePath();
@@ -72,8 +72,8 @@ internal sealed class MainForm : Form
         imagePath.SetBounds(184,30,376,32);imagePath.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
         imagePath.ReadOnly=true;imagePath.BorderStyle=BorderStyle.FixedSingle;imagePath.BackColor=Color.White;
         browse=MakeButton("찾기",72,32,568,30,Color.FromArgb(235,240,248),navy);browse.Anchor=AnchorStyles.Top|AnchorStyles.Right;browse.Click+=(_,_)=>ChooseImage();
-        connect.Text="압축풀기";connect.Size=new Size(94,32);connect.Location=new Point(648,30);connect.Anchor=AnchorStyles.Top|AnchorStyles.Right;connect.BackColor=blue;connect.ForeColor=Color.White;connect.Enabled=false;connect.Click+=async (_,_)=>await HandleMainActionAsync();
-        imageInfo.SetBounds(184,66,ClientSize.Width-230,22);imageInfo.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;imageInfo.Text="OS 정보: 이미지를 선택하고 압축풀기를 누르면 내부를 자동 분석합니다.";imageInfo.ForeColor=Color.FromArgb(91,112,143);imageInfo.AutoEllipsis=true;
+        connect.Text="서버 준비";connect.Size=new Size(94,32);connect.Location=new Point(648,30);connect.Anchor=AnchorStyles.Top|AnchorStyles.Right;connect.BackColor=blue;connect.ForeColor=Color.White;connect.Enabled=false;connect.Click+=async (_,_)=>await HandleMainActionAsync();
+        imageInfo.SetBounds(184,66,ClientSize.Width-230,22);imageInfo.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;imageInfo.Text="OS 정보: 이미지를 선택하고 서버 준비를 누르면 내부를 자동 분석합니다.";imageInfo.ForeColor=Color.FromArgb(91,112,143);imageInfo.AutoEllipsis=true;
         directPanel.Controls.AddRange([networkId,imageLabel,imagePath,browse,connect,imageInfo]);
 
         routerPanel.SetBounds(24,128,ClientSize.Width-48,100);routerPanel.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
@@ -119,7 +119,7 @@ internal sealed class MainForm : Form
         var appIcon=new PictureBox{Location=new Point(28,24),Size=new Size(72,72),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
         if(Icon is not null)appIcon.Image=Icon.ToBitmap();
         var appName=new Label{Text="Easy PXE",Location=new Point(120,28),Size=new Size(270,34),Font=new Font("Malgun Gothic",19,FontStyle.Bold),ForeColor=navy};
-        var version=new Label{Text="버전  1.66",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
+        var version=new Label{Text="버전  1.67",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
         var date=new Label{Text="개발일  2026년 12월 9일",Location=new Point(122,94),Size=new Size(270,22),ForeColor=Color.FromArgb(91,112,143)};
         var line=new Panel{Location=new Point(28,124),Size=new Size(374,1),BackColor=Color.FromArgb(220,230,243)};
         var teamLogo=new PictureBox{Location=new Point(32,148),Size=new Size(104,104),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
@@ -144,7 +144,7 @@ internal sealed class MainForm : Form
             if(File.Exists(saved))
             {
                 imagePath.Text=Path.GetFullPath(saved);
-                connect.Text="압축풀기";connect.Enabled=true;
+                connect.Text="서버 준비";connect.Enabled=true;
                 imageInfo.Text="OS 정보: 준비 상태 확인 중 · "+Path.GetFileName(saved);
                 AddActivity("이전 부팅 이미지 경로 복원 · "+imagePath.Text);
                 string bootRoot=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"EasyPXE","BootFiles");
@@ -154,10 +154,10 @@ internal sealed class MainForm : Form
                 {
                     preparedAnalysis=cached;preparedImagePath=imagePath.Text;preparedRootPath=cacheRoot;
                     connect.Text="서버 연결";
-                    imageInfo.Text="OS: "+cached.DisplayName+" · "+cached.Architecture+" · "+cached.ImageKind+" · 기존 압축 해제본 재사용";
-                    AddActivity("기존 이미지 준비 기록 확인 · 재압축 해제 생략 · "+cached.DisplayName);
+                    imageInfo.Text="OS: "+cached.DisplayName+" · "+cached.Architecture+" · "+cached.ImageKind+" · 기존 서버 준비 데이터 재사용";
+                    AddActivity("기존 이미지 준비 기록 확인 · 서버 준비 데이터 재사용 · "+cached.DisplayName);
                 }
-                else AddActivity("기존 이미지 준비 기록 없음 · 압축풀기 필요");
+                else AddActivity("기존 이미지 준비 기록 없음 · 서버 준비 필요");
             }
             else AddActivity("이전 부팅 이미지 경로를 찾을 수 없음 · "+saved);
         }
@@ -198,7 +198,7 @@ internal sealed class MainForm : Form
             var info=new FileInfo(fullPath);
             imageInfo.Text="OS 정보: 분석 대기 · "+Path.GetFileName(fullPath);
             preparedAnalysis=null;preparedImagePath=null;preparedRootPath=null;
-            connect.Text="압축풀기";connect.Enabled=true;
+            connect.Text="서버 준비";connect.Enabled=true;
             AddActivity("부팅 이미지 선택 · "+fullPath);
             AddActivity("원본 이미지 확인 · "+info.Length.ToString("N0")+" bytes · 저장 위치에서 직접 읽기");
         }
@@ -261,7 +261,7 @@ internal sealed class MainForm : Form
                     }));
                 preparedAnalysis=analysis;preparedImagePath=selectedIsoPath;preparedRootPath=preparedRoot;
                 imageInfo.Text="OS: "+analysis.DisplayName+" · "+analysis.Architecture+" · "+analysis.ImageKind;
-                AddActivity("이미지 분석 및 압축 해제 완료 · "+analysis.DisplayName+" · "+analysis.Architecture);
+                AddActivity("이미지 분석 및 서버 준비 완료 · "+analysis.DisplayName+" · "+analysis.Architecture);
                 progressDialog.SetProgress("준비 완료",100);
             }
             finally
@@ -279,7 +279,7 @@ internal sealed class MainForm : Form
         catch(Exception ex)
         {
             preparedAnalysis=null;preparedImagePath=null;preparedRootPath=null;
-            browse.Enabled=true;imagePath.Enabled=true;connect.Enabled=true;connect.Text="압축풀기";
+            browse.Enabled=true;imagePath.Enabled=true;connect.Enabled=true;connect.Text="서버 준비";
             if(directModeButton is not null)directModeButton.Enabled=true;
             if(routerModeButton is not null)routerModeButton.Enabled=true;
             serverState.Text="이미지 준비 실패";serverState.ForeColor=Color.Firebrick;stateDot.BackColor=Color.Firebrick;
@@ -293,8 +293,8 @@ internal sealed class MainForm : Form
         if(routerSelected||host is not null)return;
         if(preparedAnalysis is null||preparedRootPath is null||!Directory.Exists(preparedRootPath))
         {
-            MessageBox.Show("먼저 이미지를 선택하고 압축풀기를 완료해 주세요.","Easy PXE",MessageBoxButtons.OK,MessageBoxIcon.Information);
-            connect.Text="압축풀기";return;
+            MessageBox.Show("먼저 이미지를 선택하고 서버 준비를 완료해 주세요.","Easy PXE",MessageBoxButtons.OK,MessageBoxIcon.Information);
+            connect.Text="서버 준비";return;
         }
         if(!preparedAnalysis.IsLinuxLive && !preparedAnalysis.IsWindowsPe)
         {
@@ -366,7 +366,7 @@ internal sealed class MainForm : Form
             networkId.Text="다이렉트 서버 IP\r\n"+serverAddress;networkId.BackColor=Color.FromArgb(225,246,235);
             transfer.Style=ProgressBarStyle.Blocks;transfer.MarqueeAnimationSpeed=0;transfer.Value=0;
             serverState.Text="5/5 · PXE 서버 실행 완료 · 클라이언트 요청 대기";serverState.ForeColor=Color.FromArgb(174,112,20);stateDot.BackColor=Color.FromArgb(232,166,48);
-            status.Text="상태: PXE 서버 실행 · 클라이언트 요청 대기 · "+nic.Name;connect.Enabled=true;connect.Text="연결 해제";
+            status.Text="상태: PXE 서버 실행 · 클라이언트 요청 대기 · "+nic.Name;connect.Enabled=true;connect.Text="서버 해제";
             flowArrow.ForeColor=Color.FromArgb(150,160,175);flowArrow.Text="서버  ───────────────  클라이언트 (요청 대기)";transferText.Text="전송 대기 · 현재 클라이언트 접속/요청이 확인되지 않았습니다.";
             AddActivity("서버 프로세스 시작 · "+nic.Name+" / 서버 IP "+serverAddress);AddActivity("DHCP 요청 수신 전 · 클라이언트 PXE 부팅 대기");transferText.Text="현재 작업: 클라이언트가 네트워크 부팅을 시작하기를 기다리는 중입니다. 다운로드는 아직 시작되지 않았습니다.";
         }
@@ -498,7 +498,7 @@ internal sealed class MainForm : Form
             var lines=new System.Collections.Generic.List<string>
             {
                 "Easy PXE diagnostic log",
-                "App version: 1.66",
+                "App version: 1.67",
                 "Captured UTC: "+DateTime.UtcNow.ToString("O"),
                 "OS: "+Environment.OSVersion,
                 "Runtime: "+Environment.Version,
@@ -685,7 +685,7 @@ internal sealed class MainForm : Form
         networkId.Text="네트워크 ID\r\n연결 전";networkId.BackColor=pale;serverState.Text="서버 대기 중";serverState.ForeColor=Color.FromArgb(91,112,143);
         stateDot.BackColor=Color.DarkGray;flowArrow.ForeColor=Color.FromArgb(150,160,175);flowArrow.Text="서버  ───────────────  클라이언트";
         transfer.Value=0;transfer.Style=ProgressBarStyle.Blocks;transfer.MarqueeAnimationSpeed=0;transferText.Text="현재 작업: 서버가 중지되어 전송이 없습니다.";status.Text="상태: 대기 중";
-        connect.Enabled=true;connect.Text=preparedAnalysis is null?"압축풀기":"서버 연결";browse.Enabled=true;imagePath.Enabled=true;AddActivity("서버 연결 해제");
+        connect.Enabled=true;connect.Text=preparedAnalysis is null?"서버 준비":"서버 연결";browse.Enabled=true;imagePath.Enabled=true;AddActivity("서버 해제");
     }
 }
 
@@ -696,7 +696,7 @@ internal sealed class ImagePreparationDialog : Form
     private readonly ProgressBar progress;
     public ImagePreparationDialog()
     {
-        Text="이미지 분석 및 압축 해제";
+        Text="이미지 분석 및 서버 준비";
         FormBorderStyle=FormBorderStyle.FixedDialog;StartPosition=FormStartPosition.CenterParent;
         ClientSize=new Size(520,170);MinimizeBox=false;MaximizeBox=false;ControlBox=false;ShowInTaskbar=false;
         BackColor=Color.White;Font=new Font("Malgun Gothic",9.5F);
@@ -711,7 +711,7 @@ internal sealed class ImagePreparationDialog : Form
     }
     public void SetProgress(string message,int percent)
     {
-        if(IsDisposed)return;stage.Text="이미지 압축 해제 진행 · "+Math.Clamp(percent,0,100)+"%";detail.Text=message;
+        if(IsDisposed)return;stage.Text="서버 준비 진행 · "+Math.Clamp(percent,0,100)+"%";detail.Text=message;
         progress.Style=ProgressBarStyle.Blocks;progress.MarqueeAnimationSpeed=0;progress.Value=Math.Clamp(percent,0,100);
     }
 }
