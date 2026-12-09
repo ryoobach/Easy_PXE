@@ -26,6 +26,10 @@ internal sealed record ImageAnalysisResult(
                                !string.IsNullOrWhiteSpace(KernelRelativePath) &&
                                !string.IsNullOrWhiteSpace(InitrdRelativePath) &&
                                !string.IsNullOrWhiteSpace(SquashfsRelativePath);
+    public bool IsWindowsPe => BootFamily == "windows-wim" &&
+                               File.Exists(Path.Combine(PreparedRoot,"sources","boot.wim")) &&
+                               File.Exists(Path.Combine(PreparedRoot,"boot","BCD")) &&
+                               File.Exists(Path.Combine(PreparedRoot,"boot","boot.sdi"));
 }
 
 internal static class ImageAnalyzer
@@ -96,6 +100,7 @@ internal static class ImageAnalyzer
                 CopyFileNormalized(Path.Combine(preparedRoot,result.InitrdRelativePath!.Replace('/',Path.DirectorySeparatorChar)),Path.Combine(bootDir,"initrd"));
             }
             else if(!Directory.EnumerateFiles(preparedRoot,"*",SearchOption.AllDirectories).Any())return null;
+            if(result.BootFamily=="windows-wim")PrepareWindowsBootFiles(preparedRoot,bootRoot,report??(_=>{}));
             report?.Invoke("기존 이미지 준비 캐시 검증 완료 · "+result.DisplayName);
             return result;
         }
