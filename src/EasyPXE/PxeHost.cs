@@ -45,6 +45,8 @@ internal sealed class PxeHost : IDisposable
         {
             string nfsPath=Path.Combine(AppContext.BaseDirectory,"BootFiles","WinNFSd.exe");
             if(!File.Exists(nfsPath))throw new FileNotFoundException("Linux 네트워크 파일시스템 서버가 패키지에 없습니다.",nfsPath);
+            Activity?.Invoke("NFS 바인딩 대상 IP · "+serverIp);
+            LogNfsBindPreflight();
             // WinNFSd runs an interactive stdin command loop after starting its RPC services.
             // If stdin is left unattached, fgets() receives EOF and the server exits immediately.
             var psi=new ProcessStartInfo(nfsPath)
@@ -90,6 +92,35 @@ internal sealed class PxeHost : IDisposable
                     Activity?.Invoke("Casper 준비 파일 · "+Path.GetFileName(file)+" · "+new FileInfo(file).Length.ToString("N0")+" bytes");
         }
         _ = DhcpLoop(stop.Token); _ = TftpLoop(stop.Token); _ = HttpLoop(stop.Token);
+    }
+
+    private void LogNfsBindPreflight()
+    {
+        foreach (int port in new[] { 111, 2049, 1058 })
+        {
+            foreach (bool tcp in new[] { true, false })
+            {
+                try
+                {
+                    using var probe = new Socket(
+                        AddressFamily.InterNetwork,
+                        tcp ? SocketType.Stream : SocketType.Dgram,
+                        tcp ? ProtocolType.Tcp : ProtocolType.Udp);
+                    probe.Bind(new IPEndPoint(serverIp, port));
+                    if (tcp) probe.Listen(1);
+                    Activity?.Invoke("NFS 바인딩 사전 점검 · " + (tcp ? "TCP" : "UDP") + " " + port + " · " + serverIp + " · 성공");
+                }
+                catch (SocketException ex)
+                {
+                    Activity?.Invoke("NFS 바인딩 사전 점검 실패 · " + (tcp ? "TCP" : "UDP") + " " + port + " · " + serverIp +
+                        " · SocketError=" + ex.SocketErrorCode + " · NativeError=" + ex.NativeErrorCode + " · " + ex.Message);
+                }
+                catch (Exception ex)
+                {
+                    Activity?.Invoke("NFS 바인딩 사전 점검 오류 · " + (tcp ? "TCP" : "UDP") + " " + port + " · " + ex.GetType().Name + ": " + ex.Message);
+                }
+            }
+        }
     }
 
     private void LogNfsPortOwners()
@@ -150,6 +181,7 @@ internal sealed class PxeHost : IDisposable
         // and the relevant service states when WinNFSd reports a Portmap startup failure.
         string[] commands =
         {
+            "netsh interface ipv4 show addresses",
             "netsh interface ipv4 show excludedportrange protocol=tcp",
             "netsh interface ipv4 show excludedportrange protocol=udp",
             "netsh interface ipv6 show excludedportrange protocol=tcp",

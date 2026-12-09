@@ -146,3 +146,10 @@
 - `netstat -ano`에서는 TCP/UDP 111, 2049, 1058의 점유 프로세스가 발견되지 않음. 따라서 일반적인 리스닝 프로세스 충돌로 단정하지 않음.
 - Windows HNS/Hyper-V/WinNAT의 포트 제외 예약은 리스닝 프로세스가 없어도 bind를 막을 수 있으므로, 실패 시 IPv4/IPv6 TCP/UDP excludedportrange와 HNS/WinNAT/VMCompute/VMMS 서비스 상태를 진단 로그에 수집한다.
 - 예약 범위와 NFS 포트가 실제로 겹치는지 확인하기 전에는 HNS/WinNAT/Hyper-V 서비스를 자동 중지하거나 시스템 네트워크 설정을 변경하지 않는다.
+
+## 1.60 WinNFSd 소켓 바인딩 사전 진단
+- 1.59 사용자 로그 logs/EasyPXE_20261209_055354_116_e16f48b9.txt에서 앱 버전 1.59 및 Windows 10.0.18363.0을 확인. Bodhi 7.0 이미지 준비와 DHCP/TFTP/HTTP 시작은 성공했으나 WinNFSd가 Portmap daemon starts failed.를 출력하고 종료 코드 0으로 종료함.
+- IPv4/IPv6 excludedportrange에는 TCP 5357/8080만 보였고 NFS 관련 111/2049/1058은 포함되지 않음. HNS/VMCompute/VMMS는 설치되어 있지 않고 WinNAT은 STOPPED. netstat에서도 세 포트의 점유 PID가 발견되지 않음. 따라서 1.59 로그로는 HNS/포트 예약 또는 일반 리스닝 프로세스 충돌을 원인으로 확인할 수 없음.
+- 1.60에서는 WinNFSd 실행 직전 동일한 서버 IP에서 TCP/UDP 111, 2049, 1058 각각의 bind 가능 여부를 앱 내부에서 사전 점검하고 SocketErrorCode/NativeErrorCode를 기록한다. IPv4 인터페이스 주소 상태도 함께 수집한다.
+- 사전 점검은 포트를 잠시 열었다가 즉시 해제하는 진단이며, 다른 프로세스 종료나 Windows 네트워크 설정 변경은 하지 않는다.
+- 1.60 CI 성공 여부와 실제 WinNFSd/NFS 마운트/PXE 부팅 성공 여부는 별도로 기록.

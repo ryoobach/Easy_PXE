@@ -451,3 +451,13 @@
 - 1.59에서는 Portmap 실패 시 netstat 결과에 더해 IPv4/IPv6 TCP/UDP excludedportrange와 HNS/WinNAT/VMCompute/VMMS 서비스 상태를 자동 기록하도록 진단을 확장함.
 - 사용자 PC의 HNS/WinNAT/Hyper-V 서비스나 포트 예약을 자동 변경/중지하지 않음. 해당 진단 결과 확인 후 안전한 해결책을 결정함.
 - 1.59 빌드 성공 여부 및 실제 PXE 서버 시작 여부는 별도 기록.
+
+## 1.59 사용자 실기동 로그 분석 및 1.60 진단
+- 사용자 로그 logs/EasyPXE_20261209_055354_116_e16f48b9.txt 확인. App version 1.59, Windows 10.0.18363.0, .NET 8.0.34, Bodhi 7.0.0-64 ISO(1,290,584,064 bytes).
+- 이미지 분석/추출 캐시 재사용, DHCP UDP 67, TFTP UDP 69, HTTP TCP 8080 시작은 정상. WinNFSd 2.4.0은 Portmap daemon starts failed.를 출력하고 종료 코드 0으로 즉시 종료. 두 차례 시작 시도 모두 같은 결과.
+- netstat -ano: TCP/UDP 111, 2049, 1058의 점유 PID 없음.
+- IPv4/IPv6 excludedportrange: TCP 5357 및 8080만 확인, UDP 제외 범위는 비어 있음. 111/2049/1058은 제외 범위에 포함되지 않음.
+- HNS, VMCompute, VMMS 서비스는 설치되어 있지 않음. WinNAT은 STOPPED. 따라서 HNS/Hyper-V 포트 예약 가설은 이번 환경에서 뒷받침되지 않음.
+- 다음 진단에서는 WinNFSd 실행 직전 앱 프로세스가 실제 서버 IP에 TCP/UDP 111, 2049, 1058을 bind해 보고, 성공/실패와 SocketErrorCode/NativeErrorCode를 기록한다. netsh interface ipv4 show addresses도 추가해 지정 IP의 인터페이스 적용 상태를 대조한다.
+- 이 단계는 진단 전용이며 기존 프로세스 종료, 서비스 중지, 방화벽/네트워크 설정 변경을 하지 않는다. 1.59 빌드는 성공했으므로 다음 수정 버전은 1.60이다.
+- 1.60 CI 빌드 및 사용자 실기동 결과: pending.
