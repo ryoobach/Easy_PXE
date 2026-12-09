@@ -74,13 +74,30 @@ internal sealed class PxeHost : IDisposable
             // Keep StandardInput open for the lifetime of the server process.
             nfsServer.BeginOutputReadLine();
             nfsServer.BeginErrorReadLine();
-            if(!ready.Wait(TimeSpan.FromSeconds(8)))
+
+            // Redirected console output can be buffered. Confirm the RPC sockets
+            // owned by WinNFSd rather than requiring a particular output sentence.
+            bool listening=false;
+            var startupTimer=Stopwatch.StartNew();
+            while(startupTimer.Elapsed<TimeSpan.FromSeconds(15))
             {
+                if(nfsServer.HasExited)
+                    throw new InvalidOperationException("NFS 서버가 시작 중 종료되었습니다. 종료 코드: "+nfsServer.ExitCode);
+                if(ready.IsSet || IsNfsProcessListening(nfsServer.Id))
+                {
+                    listening=true;
+                    break;
+                }
+                await Task.Delay(250);
+            }
+            if(!listening)
+            {
+                LogNfsProcessPorts(nfsServer.Id);
                 if(nfsServer.HasExited)throw new InvalidOperationException("NFS 서버가 시작 직후 종료되었습니다. 종료 코드: "+nfsServer.ExitCode);
-                throw new TimeoutException("NFS 서버 준비 시간 초과 · WinNFSd의 'Listening on' 응답을 확인하지 못했습니다.");
+                throw new TimeoutException("NFS 서버 준비 시간 초과 · WinNFSd 프로세스는 실행 중이나 RPC 포트 111/2049/1058의 실제 수신 상태를 확인하지 못했습니다. PID="+nfsServer.Id);
             }
             if(nfsServer.HasExited)throw new InvalidOperationException("NFS 서버 준비 직후 종료되었습니다. 종료 코드: "+nfsServer.ExitCode);
-            Activity?.Invoke("NFSv3 서버 준비 완료 · "+serverIp+":/images · NFS RPC 수신 대기 · ISO 추출 디렉터리 실시간 공유");
+            Activity?.Invoke("NFSv3 서버 준비 완료 · "+serverIp+":/images · NFS RPC 포트 실제 수신 확인 · ISO 추출 디렉터리 실시간 공유");
         }
         if(Directory.Exists(root))
         {
@@ -92,6 +109,72 @@ internal sealed class PxeHost : IDisposable
                     Activity?.Invoke("Casper 준비 파일 · "+Path.GetFileName(file)+" · "+new FileInfo(file).Length.ToString("N0")+" bytes");
         }
         _ = DhcpLoop(stop.Token); _ = TftpLoop(stop.Token); _ = HttpLoop(stop.Token);
+    }
+
+    private bool IsNfsProcessListening(int processId)
+    {
+        try
+        {
+            using var probe=new Process
+            {
+                StartInfo=new ProcessStartInfo("netstat.exe","-ano")
+                {
+                    UseShellExecute=false,CreateNoWindow=true,
+                    RedirectStandardOutput=true,RedirectStandardError=true
+                }
+            };
+            probe.Start();
+            string output=probe.StandardOutput.ReadToEnd();
+            if(!probe.WaitForExit(3000))return false;
+            var found=new HashSet<string>(StringComparer.Ordinal);
+            foreach(string line in output.Split(new[]{(char)13,(char)10},StringSplitOptions.RemoveEmptyEntries))
+            {
+                string[] columns=line.Split((char[]?)null,StringSplitOptions.RemoveEmptyEntries);
+                if(columns.Length<4||!int.TryParse(columns[^1],out int pid)||pid!=processId)continue;
+                string protocol=columns[0].ToUpperInvariant();
+                if(protocol!="TCP"&&protocol!="UDP")continue;
+                string local=columns[1];
+                if(!local.StartsWith(serverIp.ToString()+":",StringComparison.OrdinalIgnoreCase)&&
+                   !local.StartsWith("0.0.0.0:",StringComparison.OrdinalIgnoreCase)&&
+                   !local.StartsWith("[::]:",StringComparison.OrdinalIgnoreCase))continue;
+                int port=new[]{111,2049,1058}.FirstOrDefault(p=>local.EndsWith(":"+p,StringComparison.Ordinal));
+                if(port==0)continue;
+                if(protocol=="TCP"&&(columns.Length<5||!columns[^2].Equals("LISTENING",StringComparison.OrdinalIgnoreCase)))continue;
+                found.Add(protocol+":"+port);
+            }
+            return new[]{"TCP:111","UDP:111","TCP:2049","UDP:2049","TCP:1058","UDP:1058"}.All(found.Contains);
+        }
+        catch(Exception ex)
+        {
+            Activity?.Invoke("NFS 프로세스 포트 확인 오류 · "+ex.GetType().Name+": "+ex.Message);
+            return false;
+        }
+    }
+
+    private void LogNfsProcessPorts(int processId)
+    {
+        try
+        {
+            using var probe=new Process
+            {
+                StartInfo=new ProcessStartInfo("netstat.exe","-ano")
+                {
+                    UseShellExecute=false,CreateNoWindow=true,
+                    RedirectStandardOutput=true,RedirectStandardError=true
+                }
+            };
+            probe.Start();
+            string output=probe.StandardOutput.ReadToEnd();
+            probe.WaitForExit(3000);
+            foreach(string line in output.Split(new[]{(char)13,(char)10},StringSplitOptions.RemoveEmptyEntries))
+            {
+                string[] columns=line.Split((char[]?)null,StringSplitOptions.RemoveEmptyEntries);
+                if(columns.Length>=4&&int.TryParse(columns[^1],out int pid)&&pid==processId)
+                    Activity?.Invoke("WinNFSd 프로세스 포트 · "+line.Trim());
+            }
+            Activity?.Invoke("WinNFSd 프로세스 상태 · PID="+processId+" · 실제 RPC 포트 점검 실패");
+        }
+        catch(Exception ex){Activity?.Invoke("WinNFSd 포트 진단 실패 · "+ex.Message);}
     }
 
     private void LogNfsBindPreflight()

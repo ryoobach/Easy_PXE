@@ -163,3 +163,9 @@
 - 직접 연결 IP는 .NET의 NetworkInterface 캐시만으로 확인 완료 처리하지 않는다. 선택한 어댑터의 netsh 주소 목록에서 정확한 IP 문자열을 확인하고, 해당 IP에 실제 소켓 bind가 성공해야 한다.
 - NFS 실행 직전에도 주소와 소켓 bind를 재확인한다. 누락 시 주소 재등록 후 제한 시간 동안 재시도하고, 실패하면 NFS 시작을 중단한 뒤 기존 DHCP 설정을 복구한다.
 - NFS/실제 PXE 클라이언트 부팅 성공은 사용자 로그와 실기동 시험으로 별도 확인한다.
+
+
+## 1.63 WinNFSd readiness
+- Do not rely solely on redirected stdout containing the literal "Listening on". WinNFSd may buffer console output when redirected.
+- Verify the WinNFSd process owns TCP LISTENING and UDP endpoints for RPC ports 111, 2049, and 1058 on the selected server address (wildcard listener accepted). Poll up to 15 seconds, then log PID-specific netstat rows and fail safely.
+- A successful readiness check confirms server sockets only; NFS client mount and real PXE boot remain separate acceptance tests.
