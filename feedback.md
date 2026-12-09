@@ -406,3 +406,5 @@
 - Add WinNFSd 2.4.0 as the Windows-hosted NFSv3 service. It is bound to the PXE server address, exports the prepared image root as `/images`, and is stopped with the PXE host. Add a temporary firewall application rule for the helper process.
 - Add official iPXE wimboot to the package and generate a Windows PE boot script using the ISO's `boot/BCD`, `boot/boot.sdi` and `sources/boot.wim`. Windows PE is enabled only when all three files exist. XP/98 and other legacy media are not declared supported.
 - CI result: pending. Physical tests for Bodhi, HamoniKR, Zorin and Windows PE: pending. No boot success is claimed by this source change alone.
+
+- CI workflow repair: corrected the 1.56 workflow file after the first malformed workflow attempt. The repaired workflow now downloads and validates WinNFSd and wimboot before compiling and packaging. Rebuild status: pending.
