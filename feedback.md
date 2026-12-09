@@ -474,3 +474,12 @@
 - In 1.61, after assigning 192.168.77.1, poll the selected adapter by stable interface ID and require the exact address to appear before starting any PXE service. On timeout, log the adapter's current address configuration and abort safely; normal DHCP restoration remains in place.
 - Prepared-image cache manifests now store SHA-256 and byte length for the Linux kernel, initrd, and filesystem.squashfs (and Windows PE boot-critical files). Cache reuse rechecks those files; any missing, size-mismatched, or hash-mismatched file invalidates the cache and triggers a fresh extraction. Other image types hash all prepared files.
 - Build version is 1.61 because the 1.60 workflow build completed successfully; only successful builds advance the version.
+
+
+## 1.62 실제 IP 확인과 NFS 직전 재검증
+- 사용자 1.61 로그 `logs/EasyPXE_20261209_061917_301_a079ef2b.txt` 확인: 앱은 이더넷 3에 `192.168.77.1/24`가 적용되었다고 기록했지만, WinNFSd 실패 시점의 `netsh interface ipv4 show addresses`에는 해당 어댑터가 DHCP 사용 안 함으로 표시되면서 IPv4 주소가 전혀 나타나지 않음. 같은 시점 TCP/UDP 111, 2049, 1058 바인딩은 모두 `AddressNotAvailable`(10049). 포트 점유 PID 및 제외 포트 범위 문제는 확인되지 않음.
+- 원인 범위를 IP 적용/유지 상태로 좁힘. .NET 네트워크 인터페이스 열거 결과만으로 IP 적용을 판정하지 않도록 변경.
+- 1.62에서는 선택 어댑터에 대한 `netsh interface ipv4 show addresses name=...` 결과에서 기대 IP가 정확히 나타나는지 확인하고, 해당 IP에 실제 UDP 소켓 바인딩이 되는지도 검사한다. 실패하면 주소를 한 번 재등록하고 최대 10초 재확인.
+- DHCP/TFTP/HTTP 서비스를 열기 직전이 아니라 **NFS 서버를 시작하기 직전에도** 같은 검증을 다시 수행해 IP 유실을 방지/탐지한다. 확인 실패 시 NFS를 시작하지 않고 기존 DHCP 설정 복구.
+- 이미지 캐시 무결성 검증은 1.61의 SHA-256 검증 구조를 유지.
+- 1.61은 성공 빌드이므로 다음 버전 1.62. CI 및 사용자 PXE 부팅 검증은 별도 기록.

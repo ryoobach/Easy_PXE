@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.NetworkInformation;
+using System.Net.Sockets;
 using System.Windows.Forms;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -46,7 +47,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE Boot 1.61";MinimumSize=new Size(780,700);Size=new Size(800,760);
+        Text="Easy PXE Boot 1.62";MinimumSize=new Size(780,700);Size=new Size(800,760);
         StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(244,247,251);
         Font=new Font("Malgun Gothic",9.5F);ForeColor=navy;
         LoadSavedImagePath();
@@ -118,7 +119,7 @@ internal sealed class MainForm : Form
         var appIcon=new PictureBox{Location=new Point(28,24),Size=new Size(72,72),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
         if(Icon is not null)appIcon.Image=Icon.ToBitmap();
         var appName=new Label{Text="Easy PXE",Location=new Point(120,28),Size=new Size(270,34),Font=new Font("Malgun Gothic",19,FontStyle.Bold),ForeColor=navy};
-        var version=new Label{Text="버전  1.61",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
+        var version=new Label{Text="버전  1.62",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
         var date=new Label{Text="개발일  2026년 12월 9일",Location=new Point(122,94),Size=new Size(270,22),ForeColor=Color.FromArgb(91,112,143)};
         var line=new Panel{Location=new Point(28,124),Size=new Size(374,1),BackColor=Color.FromArgb(220,230,243)};
         var teamLogo=new PictureBox{Location=new Point(32,148),Size=new Size(104,104),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
@@ -323,12 +324,7 @@ internal sealed class MainForm : Form
                 AddActivity("다이렉트 IP 설정 명령 완료 · "+(string.IsNullOrWhiteSpace(setAddressOutput)?"netsh 출력 없음":setAddressOutput.Trim()));
                 RunNetsh("interface ipv4 set dnsservers name="+Quote(nic.Name)+" source=dhcp");
                 serverAddress=IPAddress.Parse("192.168.77.1");subnetMask=IPAddress.Parse("255.255.255.0");
-                bool addressReady=await WaitForAdapterAddressAsync(nic.Id,serverAddress,10000);
-                if(!addressReady)
-                {
-                    string addressState=RunNetsh("interface ipv4 show addresses name="+Quote(nic.Name));
-                    throw new InvalidOperationException("유선 랜에 서버 IP 192.168.77.1이 실제 적용되지 않았습니다. 현재 어댑터 상태: "+addressState);
-                }
+                await EnsureAdapterAddressAsync(nic.Name,nic.Id,serverAddress);
                 AddActivity("다이렉트 서버 IP 적용 확인 완료 · "+nic.Name+" · "+serverAddress+"/24");
             }
             var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"EasyPXE","BootFiles");
@@ -359,6 +355,11 @@ internal sealed class MainForm : Form
             InstallFirewallRules();
             ShowStage("4/5 · PXE 서버 시작 중","DHCP, TFTP, HTTP 서비스를 열고 부트 경로를 준비합니다.",true);Application.DoEvents();
             AddActivity("준비된 이미지 참조 · "+selectedIsoPath+" · 클라이언트 요청 파일은 서버 임시폴더에서 제공");
+            if(!string.IsNullOrWhiteSpace(adapterToRestore))
+            {
+                await EnsureAdapterAddressAsync(nic.Name,nic.Id,serverAddress);
+                AddActivity("NFS 시작 직전 서버 IP 재확인 완료 · "+nic.Name+" · "+serverAddress);
+            }
             host=new PxeHost(root,selectedIsoPath,preparedRoot,analysis,serverAddress,subnetMask);
             host.Activity+=OnHostActivity;host.TransferProgress+=OnTransferProgress;host.Start();
             networkId.Text="다이렉트 서버 IP\r\n"+serverAddress;networkId.BackColor=Color.FromArgb(225,246,235);
@@ -496,7 +497,7 @@ internal sealed class MainForm : Form
             var lines=new System.Collections.Generic.List<string>
             {
                 "Easy PXE diagnostic log",
-                "App version: 1.61",
+                "App version: 1.62",
                 "Captured UTC: "+DateTime.UtcNow.ToString("O"),
                 "OS: "+Environment.OSVersion,
                 "Runtime: "+Environment.Version,
@@ -592,6 +593,48 @@ internal sealed class MainForm : Form
         }
         return false;
     }
+    private async System.Threading.Tasks.Task EnsureAdapterAddressAsync(string adapterName,string adapterId,IPAddress expected)
+    {
+        async System.Threading.Tasks.Task<(bool Ready,string State)> CheckAsync()
+        {
+            var timer=System.Diagnostics.Stopwatch.StartNew();
+            string state="";
+            while(timer.ElapsedMilliseconds<10000)
+            {
+                state=RunNetsh("interface ipv4 show addresses name="+Quote(adapterName));
+                bool listed=state.Split(new[]{'\\r','\\n'},StringSplitOptions.RemoveEmptyEntries)
+                    .Any(line=>line.Split((char[]?)null,StringSplitOptions.RemoveEmptyEntries).Any(token=>token.Trim()==expected.ToString()));
+                if(listed)
+                {
+                    try
+                    {
+                        using var probe=new Socket(AddressFamily.InterNetwork,SocketType.Dgram,ProtocolType.Udp);
+                        probe.Bind(new IPEndPoint(expected,0));
+                        return (true,state);
+                    }
+                    catch(SocketException ex)
+                    {
+                        AddActivity("서버 IP 소켓 확인 대기 · "+expected+" · "+ex.SocketErrorCode+" · "+ex.NativeErrorCode);
+                    }
+                }
+                await System.Threading.Tasks.Task.Delay(250);
+            }
+            return (false,state);
+        }
+
+        var check=await CheckAsync();
+        if(!check.Ready)
+        {
+            AddActivity("netsh IP 확인 실패 · "+adapterName+" · "+check.State.Replace("\\r"," ").Replace("\\n"," | "));
+            string addOutput=RunNetsh("interface ipv4 add address name="+Quote(adapterName)+" address="+expected+" mask=255.255.255.0");
+            AddActivity("다이렉트 서버 IP 재등록 명령 · "+(string.IsNullOrWhiteSpace(addOutput)?"netsh 출력 없음":addOutput.Trim()));
+            check=await CheckAsync();
+        }
+        if(!check.Ready)
+            throw new InvalidOperationException("유선 랜의 실제 IP 주소 또는 소켓 바인딩을 확인하지 못했습니다. 어댑터="+adapterName+" · 기대 주소="+expected+" · 현재 상태="+check.State);
+        AddActivity("Windows netsh 및 실제 소켓 바인딩 확인 · "+adapterName+" · "+expected);
+    }
+
     private void RestoreAdapter()
     {
         if(string.IsNullOrWhiteSpace(adapterToRestore))return;
