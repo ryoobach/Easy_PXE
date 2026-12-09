@@ -1,0 +1,62 @@
+Easy PXE diagnostic log
+App version: 1.64
+Captured UTC: 2026-12-09T06:56:21.0090668Z
+OS: Microsoft Windows NT 10.0.18363.0
+Runtime: 8.0.34
+Selected image: bodhi-7.0.0-64.iso
+Current status: 상태: PXE 서버 실행 · 클라이언트 요청 대기 · 이더넷 3
+
+Activity (newest first):
+15:56:21  GitHub 로그 전송 시작
+15:55:03  Casper 준비 파일 · vmlinuz · 11,586,408 bytes
+15:55:03  Casper 준비 파일 · initrd · 117,857,411 bytes
+15:55:03  TFTP 준비 파일 · wimboot · 76,064 bytes
+15:55:03  TFTP 준비 파일 · undionly.kpxe · 79,446 bytes
+15:55:03  TFTP 준비 파일 · ipxe.efi · 1,148,416 bytes
+15:55:03  TFTP 준비 파일 · boot.ipxe · 324 bytes
+15:55:03  NFSv3 서버 준비 완료 · 192.168.77.1:/images · NFS RPC 포트 실제 수신 확인 · ISO 추출 디렉터리 실시간 공유
+15:55:03  NFS 바인딩 사전 점검 · UDP 1058 · 192.168.77.1 · 성공
+15:55:03  NFS 바인딩 사전 점검 · TCP 1058 · 192.168.77.1 · 성공
+15:55:03  NFS 바인딩 사전 점검 · UDP 2049 · 192.168.77.1 · 성공
+15:55:03  NFS 바인딩 사전 점검 · TCP 2049 · 192.168.77.1 · 성공
+15:55:03  NFS 바인딩 사전 점검 · UDP 111 · 192.168.77.1 · 성공
+15:55:03  NFS 바인딩 사전 점검 · TCP 111 · 192.168.77.1 · 성공
+15:55:03  NFS 바인딩 대상 IP · 192.168.77.1
+15:55:02  TFTP/커널 캐시 경로 · C:\Users\Administrator\AppData\Local\EasyPXE\BootFiles
+15:55:02  서버 추출 이미지 루트 · C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40
+15:55:02  선택한 원본 이미지 · D:\recovery\windows backup\bodhi-7.0.0-64.iso · 1,290,584,064 bytes · 원본 ISO 전체는 HTTP로 제공하지 않음
+15:55:02  HTTP TCP 8080 시작 · 커널/initrd 및 요청된 추출 파일 제공 대기
+15:55:02  TFTP UDP 69 시작 · BIOS/UEFI 부트 파일 대기
+15:55:02  DHCP UDP 67 시작 · 클라이언트 주소 할당 대기
+15:55:02  DHCP 요청 수신 전 · 클라이언트 PXE 부팅 대기
+15:55:02  서버 프로세스 시작 · 이더넷 3 / 서버 IP 192.168.77.1
+15:55:02  NFS 시작 직전 서버 IP 재확인 완료 · 이더넷 3 · 192.168.77.1
+15:55:02  Windows netsh 및 실제 소켓 바인딩 확인 · 이더넷 3 · 192.168.77.1
+15:55:02  준비된 이미지 참조 · D:\recovery\windows backup\bodhi-7.0.0-64.iso · 클라이언트 요청 파일은 서버 임시폴더에서 제공
+15:55:02  4/5 · PXE 서버 시작 중 · DHCP, TFTP, HTTP 서비스를 열고 부트 경로를 준비합니다.
+15:55:02  Windows 방화벽 허용 규칙 적용 · DHCP/TFTP/HTTP 및 NFS 서버 프로세스
+15:55:02  3/5 · Windows 방화벽 규칙 설정 중 · PXE 클라이언트가 DHCP, TFTP, HTTP 포트에 접근할 수 있도록 허용합니다.
+15:55:02  iPXE 부팅 스크립트 준비 완료 · TFTP boot.ipxe
+15:55:02  TFTP boot.ipxe 커널 인자 적용 · ip=dhcp boot=casper netboot=nfs nfsroot=192.168.77.1:/images nfsopts=vers=3,tcp nomodeset ---
+15:55:02  filesystem.squashfs 개별 RAM 다운로드 중단 · ISO 추출 폴더를 NFS로 직접 읽음
+15:55:02  Linux NFS 네트워크 부팅 프로파일 · Bodhi Linux 22.04 · boot=casper · NFSv3 · 192.168.77.1:/images
+15:55:02  2/5 · 네트워크 부팅 구성 생성 중 · 분석된 운영체제에 맞는 부팅 스크립트를 구성합니다.
+15:55:02  다이렉트 서버 IP 적용 확인 완료 · 이더넷 3 · 192.168.77.1/24
+15:55:02  Windows netsh 및 실제 소켓 바인딩 확인 · 이더넷 3 · 192.168.77.1
+15:54:59  다이렉트 IP 설정 명령 완료 · netsh 출력 없음
+15:54:59  1/5 · 다이렉트 서버 IP 설정 중 · 클라이언트 통신용 192.168.77.1 주소를 유선 랜에 설정합니다.
+15:54:58  1/5 · 네트워크 어댑터 확인 중 · 이 PC의 유선 랜 연결과 서버 IP를 확인하고 있습니다.
+15:54:33  이미지 분석 및 압축 해제 완료 · Bodhi Linux 22.04 · x64
+15:54:33  기존 압축 해제본 재사용 · 전체 추출 생략
+15:54:33  기존 이미지 필수 파일 SHA-256 검증 완료 · 3개 · Bodhi Linux 22.04
+15:54:25  PXE 부팅 파일 캐시 위치 · C:\Users\Administrator\AppData\Local\EasyPXE\BootFiles
+15:54:25  PXE 펌웨어 파일 준비 · wimboot · 76,064 bytes
+15:54:25  PXE 펌웨어 파일 준비 · undionly.kpxe · 79,446 bytes
+15:54:25  PXE 펌웨어 파일 준비 · ipxe.efi · 1,148,416 bytes
+15:54:25  원본 이미지 크기 · 1,290,584,064 bytes · 원본은 변경하지 않음
+15:54:25  이미지 준비 시작 · D:\recovery\windows backup\bodhi-7.0.0-64.iso
+15:54:22  원본 이미지 확인 · 1,290,584,064 bytes · 저장 위치에서 직접 읽기
+15:54:22  부팅 이미지 선택 · D:\recovery\windows backup\bodhi-7.0.0-64.iso
+15:54:15  기존 이미지 준비 기록 확인 · 재압축 해제 생략 · Bodhi Linux 22.04
+15:54:15  기존 이미지 필수 파일 SHA-256 검증 완료 · 3개 · Bodhi Linux 22.04
+15:54:06  이전 부팅 이미지 경로 복원 · D:\recovery\windows backup\bodhi-7.0.0-64.iso
