@@ -119,3 +119,10 @@
 - 이미지 경로 칸을 넓히고 단일 상태 버튼 폭을 줄인다.
 - 이전에 성공적으로 추출한 이미지는 원본 경로·크기·수정 시각을 조합한 지문과 성공 manifest로 식별한다. 앱 시작 시 캐시가 유효하면 재추출하지 않고 "서버 연결" 상태로 복원한다.
 - 이미지마다 캐시 폴더를 분리하고, Linux 재사용 시 해당 이미지의 커널/initrd를 PXE 부팅 폴더에 복원한다.
+
+
+## 1.56 Linux NFS and Windows PE network boot profiles
+- Replace the unsupported Casper `fetch=filesystem.squashfs` path. Ubuntu Casper recognizes `netboot=nfs`, `nfsroot=` and `nfsopts=`; Debian live-boot also supports NFS network mounts. The server exports the prepared ISO root over NFSv3 so the client reads files on demand rather than copying the squashfs image into RAM.
+- Bundle WinNFSd 2.4.0 for Windows-hosted NFSv3 service. Bind it to the selected PXE server IPv4 address and export the prepared image root as `/images`. Stop the child process when the PXE server stops. Add a temporary Windows Firewall application rule for the NFS server executable.
+- Add official iPXE wimboot to the x64 package. For Windows PE ISO images containing `boot/BCD`, `boot/boot.sdi` and `sources/boot.wim`, generate a wimboot script and serve these files over HTTP. Other Windows/legacy media remain unsupported until their own boot profiles are implemented.
+- Update all version labels and artifact names to 1.56. CI success is not proof of physical PXE boot; Bodhi, HamoniKR, Zorin and Windows PE still require client tests.
