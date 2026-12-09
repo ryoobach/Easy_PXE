@@ -1,0 +1,44 @@
+Easy PXE diagnostic log
+App version: 1.54
+Captured UTC: 2026-12-09T03:23:01.3124886Z
+OS: Microsoft Windows NT 10.0.18363.0
+Runtime: 8.0.34
+Selected image: bodhi-7.0.0-64.iso
+Current status: 상태: 이미지 준비 실패
+
+Activity (newest first):
+12:23:01  GitHub 로그 전송 시작
+12:22:45  진단 상세 · System.InvalidOperationException: powershell.exe 실패 · Get-Disk : '1'��(��) ���� 'Number' �Ӽ��� ���� MSFT_Disk ��ü�� �����ϴ�. �Ӽ� ���� �����ϰ� �ٽ� �õ��Ͻʽÿ�.
+��ġ ��:1 ����:164
++ ... ePath $p -PassThru; $v=Get-DiskImage -ImagePath $p | Get-Disk | Get-P ...
++                                                          ~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (1:UInt32) [Get-Disk], CimJobException
+    + FullyQualifiedErrorId : CmdletizationQuery_NotFound_Number,Get-Disk
+   at EasyPXE.ImageAnalyzer.RunProcess(String file, String[] args)
+   at EasyPXE.ImageAnalyzer.MountIso(String path, Action`1 report)
+   at EasyPXE.ImageAnalyzer.AnalyzeAndPrepare(String imagePath, String preparedRoot, String bootRoot, Action`1 report, Action`2 progress)
+   at EasyPXE.MainForm.<>c__DisplayClass41_1.<PrepareImageAsync>b__0()
+   at System.Threading.Tasks.Task`1.InnerInvoke()
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at EasyPXE.MainForm.PrepareImageAsync()
+12:22:45  이미지 준비 실패 · powershell.exe 실패 · Get-Disk : '1'��(��) ���� 'Number' �Ӽ��� ���� MSFT_Disk ��ü�� �����ϴ�. �Ӽ� ���� �����ϰ� �ٽ� �õ��Ͻʽÿ�.
+��ġ ��:1 ����:164
++ ... ePath $p -PassThru; $v=Get-DiskImage -ImagePath $p | Get-Disk | Get-P ...
++                                                          ~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (1:UInt32) [Get-Disk], CimJobException
+    + FullyQualifiedErrorId : CmdletizationQuery_NotFound_Number,Get-Disk
+12:22:42  Windows 이미지 마운트 · ISO 전체를 클라이언트로 보내지 않고 서버에서 파일 추출
+12:22:42  이미지 자동 분석 시작 · 파일명 대신 내부 구조 검사 · bodhi-7.0.0-64.iso
+12:22:42  PXE 부팅 파일 캐시 위치 · C:\Users\Administrator\AppData\Local\EasyPXE\BootFiles
+12:22:42  PXE 펌웨어 파일 준비 · undionly.kpxe · 79,446 bytes
+12:22:42  PXE 펌웨어 파일 준비 · ipxe.efi · 1,148,416 bytes
+12:22:42  원본 이미지 크기 · 1,290,584,064 bytes · 원본은 변경하지 않음
+12:22:42  이미지 준비 시작 · D:\recovery\windows backup\bodhi-7.0.0-64.iso
+12:22:40  원본 이미지 확인 · 1,290,584,064 bytes · 저장 위치에서 직접 읽기
+12:22:40  부팅 이미지 선택 · D:\recovery\windows backup\bodhi-7.0.0-64.iso
+12:22:17  기존 이미지 준비 기록 없음 · 압축풀기 필요
+12:22:16  이전 부팅 이미지 경로 복원 · D:\recovery\windows backup\bodhi-7.0.0-64.iso
