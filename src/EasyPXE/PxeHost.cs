@@ -329,11 +329,34 @@ internal sealed class PxeHost : IDisposable
             UdpReceiveResult packet;
             try { packet=await dhcp!.ReceiveAsync(ct); } catch { break; }
             var req=packet.Buffer;
-            if(req.Length<240 || req[0]!=1 || req[1]!=1 || req[2]<6) continue;
+            string source=packet.RemoteEndPoint.ToString();
+            if(req.Length<240)
+            {
+                Activity?.Invoke("DHCP 패킷 수신 · 길이 부족 · "+req.Length+" bytes · 출발지 "+source);
+                continue;
+            }
+            string xid=BitConverter.ToString(req,4,4);
+            string packetMac=req.Length>=34?BitConverter.ToString(req,28,6).Replace("-",":"):"MAC 미확인";
+            Activity?.Invoke("DHCP UDP 패킷 수신 · "+req.Length+" bytes · 출발지 "+source+" · BOOTP op="+req[0]+" htype="+req[1]+" hlen="+req[2]+" · XID="+xid+" · MAC="+packetMac);
+            if(req[0]!=1 || req[1]!=1 || req[2]<6)
+            {
+                Activity?.Invoke("DHCP 패킷 제외 · BOOTP 요청 형식 불일치 · XID="+xid);
+                continue;
+            }
             var options=ReadOptions(req);
-            if(!options.TryGetValue(53,out var type) || type.Length==0) continue;
+            if(!options.TryGetValue(53,out var type) || type.Length==0)
+            {
+                Activity?.Invoke("DHCP 패킷 제외 · Option 53 메시지 유형 없음 · XID="+xid);
+                continue;
+            }
+            string dhcpType=type[0] switch {1=>"DISCOVER",3=>"REQUEST",4=>"DECLINE",7=>"RELEASE",8=>"INFORM",_=>"UNKNOWN("+type[0]+")"};
+            Activity?.Invoke("DHCP 메시지 해석 · "+dhcpType+" · XID="+xid+" · MAC="+packetMac);
             byte msg=type[0]==1?(byte)2:type[0]==3?(byte)5:(byte)0;
-            if(msg==0) continue;
+            if(msg==0)
+            {
+                Activity?.Invoke("DHCP 메시지 수신했으나 응답 미지원 · "+dhcpType+" · XID="+xid);
+                continue;
+            }
             var mac=BitConverter.ToString(req,28,6).Replace("-",":");
             bool hasArch=options.TryGetValue(93,out var a)&&a.Length>=2;
             int arch=hasArch?(a[0]<<8)|a[1]:0;
@@ -378,7 +401,8 @@ internal sealed class PxeHost : IDisposable
             try
             {
                 await dhcp!.SendAsync(offer.AsMemory(0,p+1),new IPEndPoint(IPAddress.Broadcast,68),ct);
-                Activity?.Invoke($"PXE 요청 수신 · DHCP {(msg==2?"DISCOVER/OFFER":"REQUEST/ACK")} · {mac} · {archName} · Option 93 {(hasArch?arch.ToString():"미전달")} · {client} · {boot}");
+                Activity?.Invoke($"DHCP 응답 송신 · {(msg==2?"OFFER":"ACK")} · 목적지 255.255.255.255:68 · XID={xid} · MAC={mac} · 할당={client} · 부트파일={boot}");
+                Activity?.Invoke($"PXE 요청 처리 · DHCP {dhcpType} · {mac} · {archName} · Option 93 {(hasArch?arch.ToString():"미전달")} · {client} · {boot}");
                 if(!isIpxe&&(arch==6||arch==11))Activity?.Invoke("지원하지 않는 펌웨어 아키텍처 · 현재 패키지는 BIOS x86 및 UEFI x64 부트 파일만 포함합니다.");
                 if(isIpxe)Activity?.Invoke("iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정");
             }

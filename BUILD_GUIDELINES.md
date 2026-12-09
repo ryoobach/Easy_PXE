@@ -175,3 +175,12 @@
 - All UI, assembly, informational, workflow and artifact version strings must be 1.63.
 - NFS readiness is verified from WinNFSd PID-owned TCP/UDP RPC sockets, not solely from redirected console text.
 - Successful CI build is not proof of a successful client-side NFS mount or Bodhi PXE boot.
+
+
+## 1.64 DHCP/TFTP/HTTP/NFS 요청 추적
+- DHCP 수신 패킷은 유효성 검사 전부터 출발지 IP/포트, 길이, BOOTP 헤더, XID 및 MAC을 기록한다. 메시지 유형(DISCOVER/REQUEST 등), 응답 OFFER/ACK 송신 및 제외 사유도 기록한다.
+- TFTP RRQ/파일명/클라이언트/옵션/전송 완료 및 오류를 기록한다.
+- HTTP 요청 경로/클라이언트/상태/파일 전송 진행·완료·중단을 기록한다.
+- WinNFSd stdout/stderr와 프로세스 종료를 수집한다. RPC 소켓 준비는 NFS 클라이언트 마운트 성공과 구분한다.
+- 진단 로그에 인증 토큰이나 불필요한 개인정보를 기록하지 않는다.
+- 1.64 합격 기준은 x64 빌드/ZIP 검증 및 단계별 로그 구현 확인이며, 실제 PXE 부팅은 사용자 실기동 로그로 별도 판정한다.
