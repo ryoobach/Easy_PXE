@@ -1,0 +1,109 @@
+Easy PXE diagnostic log
+App version: 1.60
+Captured UTC: 2026-12-09T06:02:13.4330722Z
+OS: Microsoft Windows NT 10.0.18363.0
+Runtime: 8.0.34
+Selected image: bodhi-7.0.0-64.iso
+Current status: 상태: NFS 환경 진단 · sc.exe query vmms · [SC] EnumQueryServicesStatus:OpenService 실패 1060: | 지정된 서비스가 설치된 서비스로는 없습니다.
+
+Activity (newest first):
+15:02:13  GitHub 로그 전송 시작
+15:02:09  NFS 환경 진단 · sc.exe query vmms · [SC] EnumQueryServicesStatus:OpenService 실패 1060: | 지정된 서비스가 설치된 서비스로는 없습니다.
+15:02:09  NFS 환경 진단 · sc.exe query vmcompute · [SC] EnumQueryServicesStatus:OpenService 실패 1060: | 지정된 서비스가 설치된 서비스로는 없습니다.
+15:02:09  NFS 환경 진단 · sc.exe query winnat · SERVICE_NAME: winnat | 종류               : 1  KERNEL_DRIVER | 상태              : 1  STOPPED | WIN32_EXIT_CODE    : 1077  (0x435) | SERVICE_EXIT_CODE  : 0  (0x0) | 검사점         : 0x0 | WAIT_HINT          : 0x0
+15:02:09  NFS 환경 진단 · sc.exe query hns · [SC] EnumQueryServicesStatus:OpenService 실패 1060: | 지정된 서비스가 설치된 서비스로는 없습니다.
+15:02:09  NFS 환경 진단 · netsh interface ipv6 show excludedportrange protocol=udp · 프로토콜 udp 포트 제외 범위 | 시작 포트    끝 포트 | ----------    -------- | * - 관리 포트 제외입니다.
+15:02:09  NFS 환경 진단 · netsh interface ipv6 show excludedportrange protocol=tcp · 프로토콜 tcp 포트 제외 범위 | 시작 포트    끝 포트 | ----------    -------- | 5357        5357 | 8080        8080 | * - 관리 포트 제외입니다.
+15:02:09  NFS 환경 진단 · netsh interface ipv4 show excludedportrange protocol=udp · 프로토콜 udp 포트 제외 범위 | 시작 포트    끝 포트 | ----------    -------- | * - 관리 포트 제외입니다.
+15:02:09  NFS 환경 진단 · netsh interface ipv4 show excludedportrange protocol=tcp · 프로토콜 tcp 포트 제외 범위 | 시작 포트    끝 포트 | ----------    -------- | 5357        5357 | 8080        8080 | * - 관리 포트 제외입니다.
+15:02:09  NFS 환경 진단 · netsh interface ipv4 show addresses · "이더넷" 인터페이스에 대한 구성 | DHCP 사용:                         Yes | 인터페이스 메트릭:                      5 | "로컬 영역 연결* 1" 인터페이스에 대한 구성 | DHCP 사용:                         Yes | 인터페이스 메트릭:                      25 | "로컬 영역 연결* 10" 인터페이스에 대한 구성 | DHCP 사용:                         Yes | 인터페이스 메트릭:                      25 | "이더넷 3" 인터페이스에 대한 구성 | DHCP 사용:                         No | 인터페이스 메트릭:                      35 | "Wi-Fi" 인터페이스에 대한 구성 | DHCP 사용:                         Yes | IP 주소:                           192.168.0.105 | 서브넷 접두사:                        192.168.0.0/24(마스크 255.255.255.0) | 기본 게이트웨이:                         192.168.0.1 | 게이트웨이 메트릭:                       0 | 인터페이스 메트릭:                      50 | "Bluetooth 네트워크 연결" 인터페이스에 대한 구성 | DHCP 사용:                         Yes | 인터페이스 메트릭:                      65 | "Loopback Pseudo-Interface 1" 인터페이스에 대한 구성 | DHCP 사용:                         No | IP 주소:                           127.0.0.1 | 서브넷 접두사:                        127.0.0.0/8(마스크 255.0.0.0) | 인터페이스 메트릭:                      75
+15:02:09  NFS 포트 사용 진단 · netstat에서 111/2049/1058 포트 점유 프로세스를 찾지 못함
+15:02:09  WinNFSd · Portmap daemon starts failed.
+15:02:09  WinNFSd · Path #1 is: C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40, path alias is: /images
+15:02:09  WinNFSd · =====================================================
+15:02:09  WinNFSd · Edited in 2016 by Peter Philipp (Cando Image GmbH), Marc Harding
+15:02:09  WinNFSd · Edited in 2014 2015 by Yann Schepens
+15:02:09  WinNFSd · Edited in 2013 by Alexander Schneider (Jankowfsky AG)
+15:02:09  WinNFSd · Edited in 2011 by ZeWaren
+15:02:09  WinNFSd · Copyright (C) 2005 Ming-Yang Kao
+15:02:09  WinNFSd · Network File System server for Windows
+15:02:09  WinNFSd · WinNFSd 2.4.0 [5f7f224]
+15:02:09  WinNFSd · =====================================================
+15:02:09  NFS 바인딩 사전 점검 실패 · UDP 1058 · 192.168.77.1 · SocketError=AddressNotAvailable · NativeError=10049 · 요청한 주소는 해당 컨텍스트에서 유효하지 않습니다.
+15:02:09  NFS 바인딩 사전 점검 실패 · TCP 1058 · 192.168.77.1 · SocketError=AddressNotAvailable · NativeError=10049 · 요청한 주소는 해당 컨텍스트에서 유효하지 않습니다.
+15:02:09  NFS 바인딩 사전 점검 실패 · UDP 2049 · 192.168.77.1 · SocketError=AddressNotAvailable · NativeError=10049 · 요청한 주소는 해당 컨텍스트에서 유효하지 않습니다.
+15:02:09  NFS 바인딩 사전 점검 실패 · TCP 2049 · 192.168.77.1 · SocketError=AddressNotAvailable · NativeError=10049 · 요청한 주소는 해당 컨텍스트에서 유효하지 않습니다.
+15:02:09  NFS 바인딩 사전 점검 실패 · UDP 111 · 192.168.77.1 · SocketError=AddressNotAvailable · NativeError=10049 · 요청한 주소는 해당 컨텍스트에서 유효하지 않습니다.
+15:02:09  NFS 바인딩 사전 점검 실패 · TCP 111 · 192.168.77.1 · SocketError=AddressNotAvailable · NativeError=10049 · 요청한 주소는 해당 컨텍스트에서 유효하지 않습니다.
+15:02:09  NFS 바인딩 대상 IP · 192.168.77.1
+15:02:09  TFTP/커널 캐시 경로 · C:\Users\Administrator\AppData\Local\EasyPXE\BootFiles
+15:02:09  서버 추출 이미지 루트 · C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40
+15:02:09  선택한 원본 이미지 · D:\recovery\windows backup\bodhi-7.0.0-64.iso · 1,290,584,064 bytes · 원본 ISO 전체는 HTTP로 제공하지 않음
+15:02:09  HTTP TCP 8080 시작 · 커널/initrd 및 요청된 추출 파일 제공 대기
+15:02:09  TFTP UDP 69 시작 · BIOS/UEFI 부트 파일 대기
+15:02:09  DHCP UDP 67 시작 · 클라이언트 주소 할당 대기
+15:02:09  시작 실패 · NFS 서버가 시작 직후 종료되었습니다. 종료 코드: 0
+15:02:09  기존 유선 랜 자동 IP 설정 복구 완료 · 이더넷 3
+15:02:09  Windows 방화벽 임시 허용 규칙 제거
+15:02:00  준비된 이미지 참조 · D:\recovery\windows backup\bodhi-7.0.0-64.iso · 클라이언트 요청 파일은 서버 임시폴더에서 제공
+15:02:00  4/5 · PXE 서버 시작 중 · DHCP, TFTP, HTTP 서비스를 열고 부트 경로를 준비합니다.
+15:02:00  Windows 방화벽 허용 규칙 적용 · DHCP/TFTP/HTTP 및 NFS 서버 프로세스
+15:02:00  3/5 · Windows 방화벽 규칙 설정 중 · PXE 클라이언트가 DHCP, TFTP, HTTP 포트에 접근할 수 있도록 허용합니다.
+15:02:00  iPXE 부팅 스크립트 준비 완료 · TFTP boot.ipxe
+15:02:00  TFTP boot.ipxe 커널 인자 적용 · ip=dhcp boot=casper netboot=nfs nfsroot=192.168.77.1:/images nfsopts=vers=3,tcp nomodeset ---
+15:02:00  filesystem.squashfs 개별 RAM 다운로드 중단 · ISO 추출 폴더를 NFS로 직접 읽음
+15:02:00  Linux NFS 네트워크 부팅 프로파일 · Bodhi Linux 22.04 · boot=casper · NFSv3 · 192.168.77.1:/images
+15:02:00  2/5 · 네트워크 부팅 구성 생성 중 · 분석된 운영체제에 맞는 부팅 스크립트를 구성합니다.
+15:02:00  다이렉트 서버 IP 설정 완료 · 192.168.77.1/24
+15:01:59  1/5 · 다이렉트 서버 IP 설정 중 · 클라이언트 통신용 192.168.77.1 주소를 유선 랜에 설정합니다.
+15:01:58  1/5 · 네트워크 어댑터 확인 중 · 이 PC의 유선 랜 연결과 서버 IP를 확인하고 있습니다.
+15:01:54  시작 실패 · 연결된 유선 네트워크 어댑터와 IPv4 주소를 찾지 못했습니다.
+15:01:54  1/5 · 네트워크 어댑터 확인 중 · 이 PC의 유선 랜 연결과 서버 IP를 확인하고 있습니다.
+15:01:50  시작 실패 · 연결된 유선 네트워크 어댑터와 IPv4 주소를 찾지 못했습니다.
+15:01:50  1/5 · 네트워크 어댑터 확인 중 · 이 PC의 유선 랜 연결과 서버 IP를 확인하고 있습니다.
+15:01:45  NFS 환경 진단 · sc.exe query vmms · [SC] EnumQueryServicesStatus:OpenService 실패 1060: | 지정된 서비스가 설치된 서비스로는 없습니다.
+15:01:45  NFS 환경 진단 · sc.exe query vmcompute · [SC] EnumQueryServicesStatus:OpenService 실패 1060: | 지정된 서비스가 설치된 서비스로는 없습니다.
+15:01:45  NFS 환경 진단 · sc.exe query winnat · SERVICE_NAME: winnat | 종류               : 1  KERNEL_DRIVER | 상태              : 1  STOPPED | WIN32_EXIT_CODE    : 1077  (0x435) | SERVICE_EXIT_CODE  : 0  (0x0) | 검사점         : 0x0 | WAIT_HINT          : 0x0
+15:01:45  NFS 환경 진단 · sc.exe query hns · [SC] EnumQueryServicesStatus:OpenService 실패 1060: | 지정된 서비스가 설치된 서비스로는 없습니다.
+15:01:45  NFS 환경 진단 · netsh interface ipv6 show excludedportrange protocol=udp · 프로토콜 udp 포트 제외 범위 | 시작 포트    끝 포트 | ----------    -------- | * - 관리 포트 제외입니다.
+15:01:45  NFS 환경 진단 · netsh interface ipv6 show excludedportrange protocol=tcp · 프로토콜 tcp 포트 제외 범위 | 시작 포트    끝 포트 | ----------    -------- | 5357        5357 | 8080        8080 | * - 관리 포트 제외입니다.
+15:01:45  NFS 환경 진단 · netsh interface ipv4 show excludedportrange protocol=udp · 프로토콜 udp 포트 제외 범위 | 시작 포트    끝 포트 | ----------    -------- | * - 관리 포트 제외입니다.
+15:01:45  NFS 환경 진단 · netsh interface ipv4 show excludedportrange protocol=tcp · 프로토콜 tcp 포트 제외 범위 | 시작 포트    끝 포트 | ----------    -------- | 5357        5357 | 8080        8080 | * - 관리 포트 제외입니다.
+15:01:45  NFS 환경 진단 · netsh interface ipv4 show addresses · "이더넷" 인터페이스에 대한 구성 | DHCP 사용:                         Yes | 인터페이스 메트릭:                      5 | "로컬 영역 연결* 1" 인터페이스에 대한 구성 | DHCP 사용:                         Yes | 인터페이스 메트릭:                      25 | "로컬 영역 연결* 10" 인터페이스에 대한 구성 | DHCP 사용:                         Yes | 인터페이스 메트릭:                      25 | "이더넷 3" 인터페이스에 대한 구성 | DHCP 사용:                         No | 인터페이스 메트릭:                      35 | "Wi-Fi" 인터페이스에 대한 구성 | DHCP 사용:                         Yes | IP 주소:                           192.168.0.105 | 서브넷 접두사:                        192.168.0.0/24(마스크 255.255.255.0) | 기본 게이트웨이:                         192.168.0.1 | 게이트웨이 메트릭:                       0 | 인터페이스 메트릭:                      50 | "Bluetooth 네트워크 연결" 인터페이스에 대한 구성 | DHCP 사용:                         Yes | 인터페이스 메트릭:                      65 | "Loopback Pseudo-Interface 1" 인터페이스에 대한 구성 | DHCP 사용:                         No | IP 주소:                           127.0.0.1 | 서브넷 접두사:                        127.0.0.0/8(마스크 255.0.0.0) | 인터페이스 메트릭:                      75
+15:01:45  NFS 포트 사용 진단 · netstat에서 111/2049/1058 포트 점유 프로세스를 찾지 못함
+15:01:45  WinNFSd · Portmap daemon starts failed.
+15:01:45  WinNFSd · Path #1 is: C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40, path alias is: /images
+15:01:45  WinNFSd · =====================================================
+15:01:45  WinNFSd · Edited in 2016 by Peter Philipp (Cando Image GmbH), Marc Harding
+15:01:45  WinNFSd · Edited in 2014 2015 by Yann Schepens
+15:01:45  WinNFSd · Edited in 2013 by Alexander Schneider (Jankowfsky AG)
+15:01:45  WinNFSd · Edited in 2011 by ZeWaren
+15:01:45  WinNFSd · Copyright (C) 2005 Ming-Yang Kao
+15:01:45  WinNFSd · Network File System server for Windows
+15:01:45  WinNFSd · WinNFSd 2.4.0 [5f7f224]
+15:01:45  WinNFSd · =====================================================
+15:01:45  NFS 바인딩 사전 점검 실패 · UDP 1058 · 192.168.77.1 · SocketError=AddressNotAvailable · NativeError=10049 · 요청한 주소는 해당 컨텍스트에서 유효하지 않습니다.
+15:01:45  NFS 바인딩 사전 점검 실패 · TCP 1058 · 192.168.77.1 · SocketError=AddressNotAvailable · NativeError=10049 · 요청한 주소는 해당 컨텍스트에서 유효하지 않습니다.
+15:01:45  NFS 바인딩 사전 점검 실패 · UDP 2049 · 192.168.77.1 · SocketError=AddressNotAvailable · NativeError=10049 · 요청한 주소는 해당 컨텍스트에서 유효하지 않습니다.
+15:01:45  NFS 바인딩 사전 점검 실패 · TCP 2049 · 192.168.77.1 · SocketError=AddressNotAvailable · NativeError=10049 · 요청한 주소는 해당 컨텍스트에서 유효하지 않습니다.
+15:01:45  NFS 바인딩 사전 점검 실패 · UDP 111 · 192.168.77.1 · SocketError=AddressNotAvailable · NativeError=10049 · 요청한 주소는 해당 컨텍스트에서 유효하지 않습니다.
+15:01:45  NFS 바인딩 사전 점검 실패 · TCP 111 · 192.168.77.1 · SocketError=AddressNotAvailable · NativeError=10049 · 요청한 주소는 해당 컨텍스트에서 유효하지 않습니다.
+15:01:45  NFS 바인딩 대상 IP · 192.168.77.1
+15:01:45  TFTP/커널 캐시 경로 · C:\Users\Administrator\AppData\Local\EasyPXE\BootFiles
+15:01:45  서버 추출 이미지 루트 · C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40
+15:01:45  선택한 원본 이미지 · D:\recovery\windows backup\bodhi-7.0.0-64.iso · 1,290,584,064 bytes · 원본 ISO 전체는 HTTP로 제공하지 않음
+15:01:45  HTTP TCP 8080 시작 · 커널/initrd 및 요청된 추출 파일 제공 대기
+15:01:45  TFTP UDP 69 시작 · BIOS/UEFI 부트 파일 대기
+15:01:45  DHCP UDP 67 시작 · 클라이언트 주소 할당 대기
+15:01:45  시작 실패 · NFS 서버가 시작 직후 종료되었습니다. 종료 코드: 0
+15:01:45  기존 유선 랜 자동 IP 설정 복구 완료 · 이더넷 3
+15:01:45  Windows 방화벽 임시 허용 규칙 제거
+15:01:36  준비된 이미지 참조 · D:\recovery\windows backup\bodhi-7.0.0-64.iso · 클라이언트 요청 파일은 서버 임시폴더에서 제공
+15:01:36  4/5 · PXE 서버 시작 중 · DHCP, TFTP, HTTP 서비스를 열고 부트 경로를 준비합니다.
+15:01:36  Windows 방화벽 허용 규칙 적용 · DHCP/TFTP/HTTP 및 NFS 서버 프로세스
+15:01:36  3/5 · Windows 방화벽 규칙 설정 중 · PXE 클라이언트가 DHCP, TFTP, HTTP 포트에 접근할 수 있도록 허용합니다.
+15:01:36  iPXE 부팅 스크립트 준비 완료 · TFTP boot.ipxe
+15:01:36  TFTP boot.ipxe 커널 인자 적용 · ip=dhcp boot=casper netboot=nfs nfsroot=192.168.77.1:/images nfsopts=vers=3,tcp nomodeset ---
+15:01:36  filesystem.squashfs 개별 RAM 다운로드 중단 · ISO 추출 폴더를 NFS로 직접 읽음
+15:01:36  Linux NFS 네트워크 부팅 프로파일 · Bodhi Linux 22.04 · boot=casper · NFSv3 · 192.168.77.1:/images
+15:01:36  2/5 · 네트워크 부팅 구성 생성 중 · 분석된 운영체제에 맞는 부팅 스크립트를 구성합니다.
