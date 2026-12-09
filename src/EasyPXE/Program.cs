@@ -21,7 +21,7 @@ internal static class Program
     [STAThread] private static void Main(){ApplicationConfiguration.Initialize();Application.Run(new MainForm());}
 }
 
-// 1.54 rebuild: compact header and validated prepared-image cache.
+// 1.55 rebuild: compact header and validated prepared-image cache.
 internal sealed class MainForm : Form
 {
     private readonly Color navy=Color.FromArgb(21,39,62),blue=Color.FromArgb(43,126,235),pale=Color.FromArgb(235,243,255);
@@ -46,7 +46,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE Boot 1.54";MinimumSize=new Size(780,700);Size=new Size(800,760);
+        Text="Easy PXE Boot 1.55";MinimumSize=new Size(780,700);Size=new Size(800,760);
         StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(244,247,251);
         Font=new Font("Malgun Gothic",9.5F);ForeColor=navy;
         LoadSavedImagePath();
@@ -118,7 +118,7 @@ internal sealed class MainForm : Form
         var appIcon=new PictureBox{Location=new Point(28,24),Size=new Size(72,72),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
         if(Icon is not null)appIcon.Image=Icon.ToBitmap();
         var appName=new Label{Text="Easy PXE",Location=new Point(120,28),Size=new Size(270,34),Font=new Font("Malgun Gothic",19,FontStyle.Bold),ForeColor=navy};
-        var version=new Label{Text="버전  1.54",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
+        var version=new Label{Text="버전  1.55",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
         var date=new Label{Text="개발일  2026년 12월 9일",Location=new Point(122,94),Size=new Size(270,22),ForeColor=Color.FromArgb(91,112,143)};
         var line=new Panel{Location=new Point(28,124),Size=new Size(374,1),BackColor=Color.FromArgb(220,230,243)};
         var teamLogo=new PictureBox{Location=new Point(32,148),Size=new Size(104,104),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
@@ -242,7 +242,7 @@ internal sealed class MainForm : Form
                     var source=Path.Combine(packagedRoot,name);
                     if(!File.Exists(source))throw new FileNotFoundException("패키지에 PXE 부트 파일이 없습니다: "+source);
                     var target=Path.Combine(root,name);
-                    if(!File.Exists(target)||new FileInfo(target).Length!=new FileInfo(source).Length)File.Copy(source,target,true);
+                    if(!File.Exists(target)||new FileInfo(target).Length!=new FileInfo(source).Length)ImageAnalyzer.CopyFileNormalized(source,target);
                     AddActivity("PXE 펌웨어 파일 준비 · "+name+" · "+new FileInfo(target).Length.ToString("N0")+" bytes");
                 }
                 AddActivity("PXE 부팅 파일 캐시 위치 · "+root);
@@ -479,7 +479,7 @@ internal sealed class MainForm : Form
             var lines=new System.Collections.Generic.List<string>
             {
                 "Easy PXE diagnostic log",
-                "App version: 1.54",
+                "App version: 1.55",
                 "Captured UTC: "+DateTime.UtcNow.ToString("O"),
                 "OS: "+Environment.OSVersion,
                 "Runtime: "+Environment.Version,

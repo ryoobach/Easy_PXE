@@ -388,3 +388,12 @@
 - PXE DHCP 및 iPXE 체인로딩 확인. vmlinuz 11,586,408 bytes와 initrd 117,857,411 bytes가 HTTP로 각각 100% 전송 완료. undionly.kpxe TFTP 옵션 ACK 재시도/시간초과 기록이 있으나 이후 boot.ipxe 요청 및 커널/initrd 전송이 진행됨.
 - 이 로그에는 filesystem.squashfs 요청/전송 기록과 실제 Bodhi 라이브 환경 진입 기록이 없음. 따라서 이미지 준비 및 커널/initrd 전달은 성공, 실제 라이브 부팅은 미확인으로 기록.
 - 버전 관리: 1.54는 성공 빌드로 확정. 이후 새 기능/수정 빌드는 1.55부터 시작. 실패한 1.55 시도는 1.55로 재빌드하며 성공 전에는 1.56으로 올리지 않는다. 앱 표시/Assembly/File/InformationalVersion/ZIP artifact 이름을 모두 동일 버전으로 맞춘다.
+
+
+## 1.55 Windows ISO cache read-only attribute cleanup
+- 기준: 1.54 성공 빌드 이후 다음 정식 버전 1.55.
+- 사용자 1.54 로그 `logs/EasyPXE_20261209_033912_555_462070db.txt`: Bodhi 7.0.0 ISO 이미지 준비 중 `UnauthorizedAccessException`; `Directory.Delete(preparedRoot, true)`의 재귀 삭제에서 `base_installable` 경로 접근 거부. 캐시 복원 단계에서도 `AppData\\Local\\EasyPXE\\BootFiles\\casper\\vmlinuz` 덮어쓰기 접근 거부가 선행 기록됨.
+- 원인 판단: ISO9660에서 복사된 파일/폴더의 읽기 전용 속성이 준비 캐시에 남아 기존 파일 덮어쓰기 및 캐시 재귀 삭제를 차단할 가능성이 높음.
+- 수정: 이미지 파일을 캐시에 복사한 뒤 읽기 전용 속성을 제거하고, 캐시 삭제 전 하위 파일/폴더 속성을 정규화. Linux 커널/initrd 및 Windows 부팅 파일 복사, PXE 펌웨어 캐시 덮어쓰기에도 동일한 안전 복사 함수를 사용.
+- 앱 제목, 정보창, 진단 로그, Version/FileVersion/InformationalVersion 및 Actions artifact 이름을 1.55로 통일.
+- CI 빌드 및 실제 Windows 10 1909 Bodhi 이미지 재시험: pending.

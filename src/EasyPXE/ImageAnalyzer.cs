@@ -33,6 +33,33 @@ internal static class ImageAnalyzer
     private sealed record PreparedManifest(string SourcePath,long SourceLength,long SourceLastWriteUtcTicks,ImageAnalysisResult Result);
     private const string ManifestName=".easypxe-prepared.json";
 
+    // ISO9660 media commonly marks files/directories read-only. File.Copy can carry
+    // that attribute into the writable cache, which later prevents overwrite/delete.
+    public static void CopyFileNormalized(string source, string destination)
+    {
+        string? parent = Path.GetDirectoryName(destination);
+        if (!string.IsNullOrWhiteSpace(parent)) Directory.CreateDirectory(parent);
+        if (File.Exists(destination)) File.SetAttributes(destination, FileAttributes.Normal);
+        File.Copy(source, destination, true);
+        File.SetAttributes(destination, FileAttributes.Normal);
+    }
+
+    private static void DeletePreparedDirectory(string path)
+    {
+        if (!Directory.Exists(path)) return;
+        // Clear attributes bottom-up before recursive deletion. In particular,
+        // read-only files copied from ISO9660 can make Directory.Delete fail with
+        // UnauthorizedAccessException on Windows.
+        foreach (string file in Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories))
+            File.SetAttributes(file, FileAttributes.Normal);
+        foreach (string directory in Directory.EnumerateDirectories(path, "*", SearchOption.AllDirectories)
+                     .OrderByDescending(x => x.Length))
+            File.SetAttributes(directory, FileAttributes.Normal);
+        File.SetAttributes(path, FileAttributes.Normal);
+        Directory.Delete(path, true);
+    }
+
+
     public static string GetPreparedRoot(string imagePath)
     {
         string full=Path.GetFullPath(imagePath);
@@ -65,8 +92,8 @@ internal static class ImageAnalyzer
                    !File.Exists(Path.Combine(preparedRoot,result.InitrdRelativePath!.Replace('/',Path.DirectorySeparatorChar))) ||
                    !File.Exists(Path.Combine(preparedRoot,result.SquashfsRelativePath!.Replace('/',Path.DirectorySeparatorChar))))return null;
                 string bootDir=Path.Combine(bootRoot,"casper");Directory.CreateDirectory(bootDir);
-                File.Copy(Path.Combine(preparedRoot,result.KernelRelativePath!.Replace('/',Path.DirectorySeparatorChar)),Path.Combine(bootDir,"vmlinuz"),true);
-                File.Copy(Path.Combine(preparedRoot,result.InitrdRelativePath!.Replace('/',Path.DirectorySeparatorChar)),Path.Combine(bootDir,"initrd"),true);
+                CopyFileNormalized(Path.Combine(preparedRoot,result.KernelRelativePath!.Replace('/',Path.DirectorySeparatorChar)),Path.Combine(bootDir,"vmlinuz"));
+                CopyFileNormalized(Path.Combine(preparedRoot,result.InitrdRelativePath!.Replace('/',Path.DirectorySeparatorChar)),Path.Combine(bootDir,"initrd"));
             }
             else if(!Directory.EnumerateFiles(preparedRoot,"*",SearchOption.AllDirectories).Any())return null;
             report?.Invoke("기존 이미지 준비 캐시 검증 완료 · "+result.DisplayName);
@@ -94,7 +121,11 @@ internal static class ImageAnalyzer
             !ext.Equals(".esd", StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("지원하는 입력 형식은 ISO, WIM, ESD입니다.");
 
-        if (Directory.Exists(preparedRoot)) Directory.Delete(preparedRoot, true);
+        if (Directory.Exists(preparedRoot))
+        {
+            report("기존 이미지 캐시 정리 · 읽기 전용 속성 해제 후 삭제");
+            DeletePreparedDirectory(preparedRoot);
+        }
         Directory.CreateDirectory(preparedRoot);
         Directory.CreateDirectory(bootRoot);
         report("이미지 자동 분석 시작 · 파일명 대신 내부 구조 검사 · " + Path.GetFileName(full));
@@ -212,7 +243,7 @@ internal static class ImageAnalyzer
                 throw new InvalidDataException("ISO 내부 상대 경로가 올바르지 않습니다: "+relative);
             string dest=Path.Combine(targetRoot,relative);
             Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
-            File.Copy(full,dest,true);
+            CopyFileNormalized(full,dest);
             copiedBytes+=new FileInfo(full).Length;
             progress(totalBytes<=0?100:(int)Math.Clamp(copiedBytes*100/totalBytes,0,100));
         }
@@ -380,7 +411,7 @@ internal static class ImageAnalyzer
         string prefix = Path.GetFullPath(root) + Path.DirectorySeparatorChar;
         if (!source.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) || !File.Exists(source))
             throw new InvalidDataException("이미지 내부 부팅 파일 경로가 올바르지 않습니다: " + relative);
-        File.Copy(source, target, true);
+        CopyFileNormalized(source, target);
         if (new FileInfo(target).Length < 1024 * 1024) throw new InvalidDataException("추출된 Linux 부팅 파일 크기가 비정상적으로 작습니다: " + relative);
     }
 
@@ -394,7 +425,7 @@ internal static class ImageAnalyzer
             if (!File.Exists(source)) continue;
             string dest = Path.Combine(target, relative.Replace('/', Path.DirectorySeparatorChar));
             Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
-            File.Copy(source, dest, true);
+            CopyFileNormalized(source, dest);
             report("Windows 부팅 구성 파일 추출 · " + relative);
         }
     }
