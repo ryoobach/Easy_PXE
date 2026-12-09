@@ -1,0 +1,109 @@
+Easy PXE diagnostic log
+App version: 1.66
+Captured UTC: 2026-12-09T23:06:22.4635072Z
+OS: Microsoft Windows NT 10.0.18363.0
+Runtime: 8.0.34
+Selected image: bodhi-7.0.0-64.iso
+Current status: 상태: 실제 전송 데이터량을 측정 중
+
+Activity (newest first):
+08:06:22  GitHub 로그 전송 시작
+08:06:20  HTTP 전송 완료 · initrd · 클라이언트 192.168.77.100 · 117,857,411 / 117,857,411 bytes · 100% · Content-Length · 평균 10.6 MiB/s
+08:06:20  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 117,857,411 / 117,857,411 bytes · 100% · 파일 전체 117,857,411 bytes
+08:06:20  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 117,440,512 / 117,857,411 bytes · 99% · 파일 전체 117,857,411 bytes
+08:06:20  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 111,149,056 / 117,857,411 bytes · 94% · 파일 전체 117,857,411 bytes
+08:06:19  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 105,906,176 / 117,857,411 bytes · 89% · 파일 전체 117,857,411 bytes
+08:06:19  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 99,614,720 / 117,857,411 bytes · 84% · 파일 전체 117,857,411 bytes
+08:06:18  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 93,323,264 / 117,857,411 bytes · 79% · 파일 전체 117,857,411 bytes
+08:06:17  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 88,080,384 / 117,857,411 bytes · 74% · 파일 전체 117,857,411 bytes
+08:06:17  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 81,788,928 / 117,857,411 bytes · 69% · 파일 전체 117,857,411 bytes
+08:06:16  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 75,497,472 / 117,857,411 bytes · 64% · 파일 전체 117,857,411 bytes
+08:06:16  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 70,254,592 / 117,857,411 bytes · 59% · 파일 전체 117,857,411 bytes
+08:06:15  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 63,963,136 / 117,857,411 bytes · 54% · 파일 전체 117,857,411 bytes
+08:06:15  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 58,720,256 / 117,857,411 bytes · 49% · 파일 전체 117,857,411 bytes
+08:06:14  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 52,428,800 / 117,857,411 bytes · 44% · 파일 전체 117,857,411 bytes
+08:06:14  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 46,137,344 / 117,857,411 bytes · 39% · 파일 전체 117,857,411 bytes
+08:06:13  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 40,894,464 / 117,857,411 bytes · 34% · 파일 전체 117,857,411 bytes
+08:06:13  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 34,603,008 / 117,857,411 bytes · 29% · 파일 전체 117,857,411 bytes
+08:06:12  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 28,311,552 / 117,857,411 bytes · 24% · 파일 전체 117,857,411 bytes
+08:06:12  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 23,068,672 / 117,857,411 bytes · 19% · 파일 전체 117,857,411 bytes
+08:06:11  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 16,777,216 / 117,857,411 bytes · 14% · 파일 전체 117,857,411 bytes
+08:06:11  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 11,534,336 / 117,857,411 bytes · 9% · 파일 전체 117,857,411 bytes
+08:06:10  TFTP 전송 오류 · undionly.kpxe · TFTP 옵션 확인(ACK 0) 시간 초과
+08:06:10  TFTP 옵션 응답 대기 · undionly.kpxe · 재시도 5/5
+08:06:10  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 5,242,880 / 117,857,411 bytes · 4% · 파일 전체 117,857,411 bytes
+08:06:10  HTTP 부트 파일 전송 시작 · initrd · 클라이언트 192.168.77.100 · 전송 대상 117,857,411 / 파일 전체 117,857,411 bytes · 시작 위치 0 · HTTP 200 · Content-Length · User-Agent iPXE/2.0.0 (g12798)
+08:06:10  HTTP 전송 완료 · vmlinuz · 클라이언트 192.168.77.100 · 11,586,408 / 11,586,408 bytes · 100% · Content-Length · 평균 10.0 MiB/s
+08:06:10  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 11,586,408 / 11,586,408 bytes · 100% · 파일 전체 11,586,408 bytes
+08:06:10  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 11,534,336 / 11,586,408 bytes · 99% · 파일 전체 11,586,408 bytes
+08:06:09  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 10,485,760 / 11,586,408 bytes · 90% · 파일 전체 11,586,408 bytes
+08:06:09  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 9,437,184 / 11,586,408 bytes · 81% · 파일 전체 11,586,408 bytes
+08:06:09  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 8,388,608 / 11,586,408 bytes · 72% · 파일 전체 11,586,408 bytes
+08:06:09  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 7,340,032 / 11,586,408 bytes · 63% · 파일 전체 11,586,408 bytes
+08:06:09  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 6,291,456 / 11,586,408 bytes · 54% · 파일 전체 11,586,408 bytes
+08:06:09  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 5,242,880 / 11,586,408 bytes · 45% · 파일 전체 11,586,408 bytes
+08:06:09  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 4,194,304 / 11,586,408 bytes · 36% · 파일 전체 11,586,408 bytes
+08:06:09  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 3,145,728 / 11,586,408 bytes · 27% · 파일 전체 11,586,408 bytes
+08:06:09  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 2,097,152 / 11,586,408 bytes · 18% · 파일 전체 11,586,408 bytes
+08:06:09  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 1,048,576 / 11,586,408 bytes · 9% · 파일 전체 11,586,408 bytes
+08:06:08  HTTP 부트 파일 전송 시작 · vmlinuz · 클라이언트 192.168.77.100 · 전송 대상 11,586,408 / 파일 전체 11,586,408 bytes · 시작 위치 0 · HTTP 200 · Content-Length · User-Agent iPXE/2.0.0 (g12798)
+08:06:08  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+08:06:08  PXE 요청 처리 · DHCP REQUEST · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+08:06:08  DHCP 응답 송신 · ACK · 목적지 255.255.255.255:68 · XID=05-DA-63-5D · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=boot.ipxe
+08:06:08  DHCP 메시지 해석 · REQUEST · XID=05-DA-63-5D · MAC=00:13:77:5B:7A:52
+08:06:08  DHCP UDP 패킷 수신 · 411 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=05-DA-63-5D · MAC=00:13:77:5B:7A:52
+08:06:07  TFTP 옵션 응답 대기 · undionly.kpxe · 재시도 4/5
+08:06:06  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+08:06:06  PXE 요청 처리 · DHCP DISCOVER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+08:06:06  DHCP 응답 송신 · OFFER · 목적지 255.255.255.255:68 · XID=05-DA-63-5D · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=boot.ipxe
+08:06:06  DHCP 메시지 해석 · DISCOVER · XID=05-DA-63-5D · MAC=00:13:77:5B:7A:52
+08:06:06  DHCP UDP 패킷 수신 · 399 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=05-DA-63-5D · MAC=00:13:77:5B:7A:52
+08:06:05  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+08:06:05  PXE 요청 처리 · DHCP DISCOVER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+08:06:05  DHCP 응답 송신 · OFFER · 목적지 255.255.255.255:68 · XID=05-DA-63-5D · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=boot.ipxe
+08:06:05  DHCP 메시지 해석 · DISCOVER · XID=05-DA-63-5D · MAC=00:13:77:5B:7A:52
+08:06:05  DHCP UDP 패킷 수신 · 399 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=05-DA-63-5D · MAC=00:13:77:5B:7A:52
+08:06:05  TFTP 전송 완료 · boot.ipxe · 324/324 bytes
+08:06:05  TFTP 전송 시작 · boot.ipxe · 324 bytes · 블록 1432 bytes
+08:06:05  TFTP 요청 수신 · boot.ipxe · 파일 324 bytes · 192.168.77.100
+08:06:05  iPXE 스크립트 요청 · 192.168.77.100
+08:06:05  TFTP RRQ 수신 · 요청=boot.ipxe · 정규화=boot.ipxe · 모드=octet · 옵션=blksize=1432, tsize=0
+08:06:05  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+08:06:05  PXE 요청 처리 · DHCP REQUEST · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+08:06:05  DHCP 응답 송신 · ACK · 목적지 255.255.255.255:68 · XID=CC-D5-A5-29 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=boot.ipxe
+08:06:05  DHCP 메시지 해석 · REQUEST · XID=CC-D5-A5-29 · MAC=00:13:77:5B:7A:52
+08:06:05  DHCP UDP 패킷 수신 · 411 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=CC-D5-A5-29 · MAC=00:13:77:5B:7A:52
+08:06:04  TFTP 옵션 응답 대기 · undionly.kpxe · 재시도 3/5
+08:06:03  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+08:06:03  PXE 요청 처리 · DHCP DISCOVER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+08:06:03  DHCP 응답 송신 · OFFER · 목적지 255.255.255.255:68 · XID=CC-D5-A5-29 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=boot.ipxe
+08:06:03  DHCP 메시지 해석 · DISCOVER · XID=CC-D5-A5-29 · MAC=00:13:77:5B:7A:52
+08:06:03  DHCP UDP 패킷 수신 · 399 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=CC-D5-A5-29 · MAC=00:13:77:5B:7A:52
+08:06:02  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+08:06:02  PXE 요청 처리 · DHCP DISCOVER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+08:06:02  DHCP 응답 송신 · OFFER · 목적지 255.255.255.255:68 · XID=CC-D5-A5-29 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=boot.ipxe
+08:06:02  DHCP 메시지 해석 · DISCOVER · XID=CC-D5-A5-29 · MAC=00:13:77:5B:7A:52
+08:06:02  DHCP UDP 패킷 수신 · 399 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=CC-D5-A5-29 · MAC=00:13:77:5B:7A:52
+08:06:01  TFTP 옵션 응답 대기 · undionly.kpxe · 재시도 2/5
+08:05:58  TFTP 전송 완료 · undionly.kpxe · 79,446/79,446 bytes
+08:05:58  TFTP 전송 시작 · undionly.kpxe · 79,446 bytes · 블록 1456 bytes
+08:05:58  TFTP 요청 수신 · undionly.kpxe · 파일 79,446 bytes · 192.168.77.100
+08:05:58  TFTP RRQ 수신 · 요청=undionly.kpxe? · 정규화=undionly.kpxe · 모드=octet · 옵션=blksize=1456
+08:05:58  TFTP 요청 수신 · undionly.kpxe · 파일 79,446 bytes · 192.168.77.100
+08:05:58  TFTP RRQ 수신 · 요청=undionly.kpxe? · 정규화=undionly.kpxe · 모드=octet · 옵션=tsize=0
+08:05:58  PXE 요청 처리 · DHCP REQUEST · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · undionly.kpxe
+08:05:58  DHCP 응답 송신 · ACK · 목적지 255.255.255.255:68 · XID=78-5B-7A-52 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=undionly.kpxe
+08:05:58  DHCP 메시지 해석 · REQUEST · XID=78-5B-7A-52 · MAC=00:13:77:5B:7A:52
+08:05:58  DHCP UDP 패킷 수신 · 548 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=78-5B-7A-52 · MAC=00:13:77:5B:7A:52
+08:05:54  PXE 요청 처리 · DHCP DISCOVER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · undionly.kpxe
+08:05:54  DHCP 응답 송신 · OFFER · 목적지 255.255.255.255:68 · XID=78-5B-7A-52 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=undionly.kpxe
+08:05:54  DHCP 메시지 해석 · DISCOVER · XID=78-5B-7A-52 · MAC=00:13:77:5B:7A:52
+08:05:54  DHCP UDP 패킷 수신 · 548 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=78-5B-7A-52 · MAC=00:13:77:5B:7A:52
+08:03:15  GitHub 로그 저장 성공 · logs/EasyPXE_20261209_230313_543_feeeb5b6.txt
+08:03:13  GitHub 로그 전송 시작
+08:01:54  WinNFSd · [07:58:48] NFS ACCESS \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\.disk\base_installable  
+08:01:54  WinNFSd · [07:58:48] NFS GETATTR \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\.disk\base_installable  
+08:01:54  WinNFSd · [07:58:48] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\.disk\info  
+08:01:54  WinNFSd · [07:58:48] NFS GETATTR \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\.disk\info  
+08:01:54  WinNFSd · [07:58:48] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\.disk\cd_type  
+08:01:54  WinNFSd · [07:58:48] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\.disk\cd_type  
