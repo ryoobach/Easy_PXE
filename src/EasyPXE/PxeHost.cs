@@ -181,13 +181,13 @@ internal sealed class PxeHost : IDisposable
                 string error = probe.StandardError.ReadToEnd();
                 probe.WaitForExit(5000);
                 string details = string.Join(" | ", (output + " " + error)
-                    .Split(new[] { '\\r', '\\n' }, StringSplitOptions.RemoveEmptyEntries)
+                    .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
                     .Select(line => line.Trim()).Where(line => line.Length > 0));
                 Activity?.Invoke("NFS 환경 진단 · " + command + " · " +
                     (details.Length == 0 ? "출력 없음" : details));
                 if (command.Contains("excludedportrange", StringComparison.OrdinalIgnoreCase))
                 {
-                    foreach (string line in (output + " " + error).Split(new[] { '\\r', '\\n' }, StringSplitOptions.RemoveEmptyEntries))
+                    foreach (string line in (output + " " + error).Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
                     {
                         string[] columns = line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
                         if (columns.Length >= 2 && int.TryParse(columns[0], out int first) &&
