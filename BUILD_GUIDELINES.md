@@ -126,3 +126,9 @@
 - Bundle WinNFSd 2.4.0 for Windows-hosted NFSv3 service. Bind it to the selected PXE server IPv4 address and export the prepared image root as `/images`. Stop the child process when the PXE server stops. Add a temporary Windows Firewall application rule for the NFS server executable.
 - Add official iPXE wimboot to the x64 package. For Windows PE ISO images containing `boot/BCD`, `boot/boot.sdi` and `sources/boot.wim`, generate a wimboot script and serve these files over HTTP. Other Windows/legacy media remain unsupported until their own boot profiles are implemented.
 - Update all version labels and artifact names to 1.56. CI success is not proof of physical PXE boot; Bodhi, HamoniKR, Zorin and Windows PE still require client tests.
+
+
+### 1.56 WinNFSd 프로세스 유지 및 준비 확인 보완
+- WinNFSd 2.4.0은 NFS RPC 서비스 시작 후 표준 입력을 읽는 대화형 명령 루프를 유지한다. 숨김 프로세스의 표준 입력을 연결하지 않으면 EOF로 즉시 종료할 수 있으므로, `RedirectStandardInput=true`로 실행하고 StandardInput을 프로세스 종료까지 열어 둔다.
+- stdout/stderr는 비동기 수집하여 앱 활동 로그에 남긴다. 단순히 프로세스가 500ms 살아 있는지만 확인하지 않고, 공식 서버 시작 출력 `Listening on`을 최대 8초 대기하여 NFS 준비 완료를 판정한다. 프로세스 조기 종료/준비 시간 초과는 실패 처리한다.
+- 실제 NFS 마운트와 PXE 클라이언트 부팅 검증은 별도이며, 성공 확인 전 완료로 표시하지 않는다.
