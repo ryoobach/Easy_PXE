@@ -160,7 +160,8 @@ internal static class ImageAnalyzer
         string escaped = path.Replace("'", "''");
         string script = "$ErrorActionPreference='Stop'; $p='" + escaped + "'; " +
             "$null=Mount-DiskImage -ImagePath $p -PassThru; " +
-            "$v=Get-DiskImage -ImagePath $p | Get-Disk | Get-Partition | Get-Volume | Where-Object { $_.DriveLetter } | Select-Object -First 1; " +
+            "$image=Get-DiskImage -ImagePath $p; " +
+            "$v=$image | Get-Volume | Where-Object { $_.DriveLetter } | Select-Object -First 1; " +
             "if($null -eq $v){throw 'Mounted ISO volume letter was not found'}; " +
             "[Console]::WriteLine('EASYPXE_VOLUME|' + $v.DriveLetter + '|' + [Int64]$v.Size + '|' + [string]$v.FileSystemLabel)";
         string output = RunProcess("powershell.exe", new[] { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script });
