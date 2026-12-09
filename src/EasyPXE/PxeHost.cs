@@ -122,6 +122,41 @@ internal sealed class PxeHost : IDisposable
         _ = DhcpLoop(stop.Token); _ = TftpLoop(stop.Token); _ = HttpLoop(stop.Token);
     }
 
+    private bool TryAggregateNfsOperation(string line)
+    {
+        string operation=line.Contains("NFS READ",StringComparison.OrdinalIgnoreCase)?"READ":
+            line.Contains("NFS GETATTR",StringComparison.OrdinalIgnoreCase)?"GETATTR":
+            line.Contains("NFS ACCESS",StringComparison.OrdinalIgnoreCase)?"ACCESS":
+            line.Contains("NFS ",StringComparison.OrdinalIgnoreCase)?"OTHER":"";
+        if(operation.Length==0)return false;
+        if(operation=="READ")Interlocked.Increment(ref nfsReadOperations);
+        else if(operation=="GETATTR")Interlocked.Increment(ref nfsGetAttrOperations);
+        else if(operation=="ACCESS")Interlocked.Increment(ref nfsAccessOperations);
+        else Interlocked.Increment(ref nfsOtherOperations);
+
+        if(line.Contains("filesystem.squashfs",StringComparison.OrdinalIgnoreCase))
+        {
+            if(operation=="READ")Interlocked.Increment(ref squashfsReadOperations);
+            if(operation=="GETATTR")Interlocked.Increment(ref squashfsGetAttrOperations);
+        }
+        int marker=line.IndexOf("NFS ",StringComparison.OrdinalIgnoreCase);
+        Interlocked.Exchange(ref lastNfsPath,marker>=0?line[(marker+4)..].Trim():line.Trim());
+
+        long now=Environment.TickCount64;
+        long previous=Interlocked.Read(ref lastNfsSummaryTick);
+        if(now-previous>=5000 && Interlocked.CompareExchange(ref lastNfsSummaryTick,now,previous)==previous)
+        {
+            Activity?.Invoke("NFS 요청 집계 · READ="+Interlocked.Read(ref nfsReadOperations)+
+                " · GETATTR="+Interlocked.Read(ref nfsGetAttrOperations)+
+                " · ACCESS="+Interlocked.Read(ref nfsAccessOperations)+
+                " · 기타="+Interlocked.Read(ref nfsOtherOperations)+
+                " · filesystem.squashfs READ="+Interlocked.Read(ref squashfsReadOperations)+
+                " GETATTR="+Interlocked.Read(ref squashfsGetAttrOperations)+
+                " · 마지막 요청="+Volatile.Read(ref lastNfsPath));
+        }
+        return true;
+    }
+
     private bool IsNfsProcessListening(int processId)
     {
         try

@@ -543,3 +543,9 @@
 - 1.68 수정: 일반 NFS 요청은 UI에서 5초 단위 집계로 처리하고 squashfs READ/GETATTR 수를 분리 집계. WinNFSd 비정상 종료 PID/종료 코드 이벤트 추가. 폐기된 readiness 이벤트에 뒤늦은 stdout callback이 접근할 수 있는 경합 제거. 활동 목록 텍스트 폭 계산을 신규 행 1개로 제한.
 - 정식 버전은 1.68 유지. CI 성공, 패키지 검증, 사용자 R60 실기동 결과를 각각 별도 기록.
 - Build result: pending.
+
+
+### 1.68 첫 빌드 실패 및 동일 버전 수정
+- Actions run #298 (run ID 48432723593), commit f8f9d04daa122ccc48d43f8466e2bbc77f5d5792: 컴파일 단계에서 `TryAggregateNfsOperation` 메서드 누락(CS0103)으로 실패. 의존성 다운로드와 준비 단계는 통과했으나 앱 컴파일이 중단됨.
+- 정식 버전은 1.68 유지. PxeHost.cs에 NFS 요청 집계 메서드를 추가하고 같은 1.68로 재빌드한다.
+- 첫 시도 실패 artifact는 생성되지 않았으며 사용자에게 배포하지 않는다.
