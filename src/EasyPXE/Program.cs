@@ -46,7 +46,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE Boot 1.55";MinimumSize=new Size(780,700);Size=new Size(800,760);
+        Text="Easy PXE Boot 1.56";MinimumSize=new Size(780,700);Size=new Size(800,760);
         StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(244,247,251);
         Font=new Font("Malgun Gothic",9.5F);ForeColor=navy;
         LoadSavedImagePath();
@@ -118,7 +118,7 @@ internal sealed class MainForm : Form
         var appIcon=new PictureBox{Location=new Point(28,24),Size=new Size(72,72),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
         if(Icon is not null)appIcon.Image=Icon.ToBitmap();
         var appName=new Label{Text="Easy PXE",Location=new Point(120,28),Size=new Size(270,34),Font=new Font("Malgun Gothic",19,FontStyle.Bold),ForeColor=navy};
-        var version=new Label{Text="버전  1.55",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
+        var version=new Label{Text="버전  1.56",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
         var date=new Label{Text="개발일  2026년 12월 9일",Location=new Point(122,94),Size=new Size(270,22),ForeColor=Color.FromArgb(91,112,143)};
         var line=new Panel{Location=new Point(28,124),Size=new Size(374,1),BackColor=Color.FromArgb(220,230,243)};
         var teamLogo=new PictureBox{Location=new Point(32,148),Size=new Size(104,104),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
@@ -237,7 +237,7 @@ internal sealed class MainForm : Form
                 var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"EasyPXE","BootFiles");
                 var preparedRoot=ImageAnalyzer.GetPreparedRoot(selectedIsoPath);
                 Directory.CreateDirectory(root);
-                foreach(var name in new[]{"ipxe.efi","undionly.kpxe"})
+                foreach(var name in new[]{"ipxe.efi","undionly.kpxe","wimboot"})
                 {
                     var source=Path.Combine(packagedRoot,name);
                     if(!File.Exists(source))throw new FileNotFoundException("패키지에 PXE 부트 파일이 없습니다: "+source);
@@ -295,7 +295,7 @@ internal sealed class MainForm : Form
             MessageBox.Show("먼저 이미지를 선택하고 압축풀기를 완료해 주세요.","Easy PXE",MessageBoxButtons.OK,MessageBoxIcon.Information);
             connect.Text="압축풀기";return;
         }
-        if(!preparedAnalysis.IsLinuxLive)
+        if(!preparedAnalysis.IsLinuxLive && !preparedAnalysis.IsWindowsPe)
         {
             MessageBox.Show("이미지 식별과 파일 준비는 완료했습니다. "+preparedAnalysis.DisplayName+"의 네트워크 부팅 전송 프로파일은 아직 구현되지 않았습니다.","Easy PXE",MessageBoxButtons.OK,MessageBoxIcon.Information);
             return;
@@ -327,15 +327,24 @@ internal sealed class MainForm : Form
             var preparedRoot=preparedRootPath!;
             var analysis=preparedAnalysis!;
             ShowStage("2/5 · 네트워크 부팅 구성 생성 중","분석된 운영체제에 맞는 부팅 스크립트를 구성합니다.",true);Application.DoEvents();
-            string squashRelative=analysis.SquashfsRelativePath!;
-            string squashUrl="http://"+serverAddress+":8080/image/"+string.Join("/",squashRelative.Split('/').Select(Uri.EscapeDataString));
-            string bootMode=analysis.BootFamily=="live"?"boot=live":"boot=casper";
-            string specialArgs=analysis.OsName.Contains("Bodhi",StringComparison.OrdinalIgnoreCase)?" nomodeset":"";
-            string kernelArgs="ip=dhcp "+bootMode+" fetch="+squashUrl+specialArgs+" ---";
-            AddActivity("네트워크 파일 부팅 프로파일 · "+analysis.DisplayName+" · "+bootMode+" · fetch="+squashUrl);
-            AddActivity("ISO 원본 전체 전송 비활성화 · 클라이언트에는 커널/initrd와 요청된 filesystem.squashfs만 제공");
-            AddActivity("TFTP boot.ipxe 커널 인자 적용 · "+kernelArgs);
-            var bootScript="#!ipxe\necho Easy PXE - network filesystem boot\ndhcp\necho Loading Linux kernel...\nkernel http://"+serverAddress+":8080/casper/vmlinuz "+kernelArgs+"\necho Loading initrd...\ninitrd http://"+serverAddress+":8080/casper/initrd\necho Starting live system...\nboot\n";
+            string bootScript;
+            if(analysis.IsWindowsPe)
+            {
+                string wimboot=Path.Combine(root,"wimboot");
+                if(!File.Exists(wimboot))throw new FileNotFoundException("Windows PE용 wimboot 파일이 없습니다.",wimboot);
+                bootScript="#!ipxe\necho Easy PXE - Windows PE via wimboot\ndhcp\nkernel http://"+serverAddress+":8080/windows/wimboot\ninitrd http://"+serverAddress+":8080/image/boot/BCD BCD\ninitrd http://"+serverAddress+":8080/image/boot/boot.sdi boot.sdi\ninitrd http://"+serverAddress+":8080/image/sources/boot.wim boot.wim\nboot\n";
+                AddActivity("Windows PE 부팅 프로파일 · wimboot + BCD + boot.sdi + boot.wim · HTTP 전송");
+            }
+            else
+            {
+                string bootMode=analysis.BootFamily=="live"?"boot=live":"boot=casper";
+                string specialArgs=analysis.OsName.Contains("Bodhi",StringComparison.OrdinalIgnoreCase)?" nomodeset":"";
+                string kernelArgs="ip=dhcp "+bootMode+" netboot=nfs nfsroot="+serverAddress+":/images nfsopts=vers=3,tcp"+specialArgs+" ---";
+                AddActivity("Linux NFS 네트워크 부팅 프로파일 · "+analysis.DisplayName+" · "+bootMode+" · NFSv3 · "+serverAddress+":/images");
+                AddActivity("filesystem.squashfs 개별 RAM 다운로드 중단 · ISO 추출 폴더를 NFS로 직접 읽음");
+                AddActivity("TFTP boot.ipxe 커널 인자 적용 · "+kernelArgs);
+                bootScript="#!ipxe\necho Easy PXE - Linux NFS network boot\ndhcp\necho Loading Linux kernel...\nkernel http://"+serverAddress+":8080/casper/vmlinuz "+kernelArgs+"\necho Loading initrd...\ninitrd http://"+serverAddress+":8080/casper/initrd\necho Starting live system...\nboot\n";
+            }
             File.WriteAllText(Path.Combine(root,"boot.ipxe"),bootScript,new System.Text.UTF8Encoding(false));
             AddActivity("iPXE 부팅 스크립트 준비 완료 · TFTP boot.ipxe");
             ShowStage("3/5 · Windows 방화벽 규칙 설정 중","PXE 클라이언트가 DHCP, TFTP, HTTP 포트에 접근할 수 있도록 허용합니다.",true);Application.DoEvents();
@@ -479,7 +488,7 @@ internal sealed class MainForm : Form
             var lines=new System.Collections.Generic.List<string>
             {
                 "Easy PXE diagnostic log",
-                "App version: 1.55",
+                "App version: 1.56",
                 "Captured UTC: "+DateTime.UtcNow.ToString("O"),
                 "OS: "+Environment.OSVersion,
                 "Runtime: "+Environment.Version,
@@ -537,12 +546,15 @@ internal sealed class MainForm : Form
         RemoveFirewallRules();
         firewallRulesInstalled=true;
         RunNetsh("advfirewall firewall add rule name=EasyPXE-Direct-UDP dir=in action=allow protocol=UDP localport=67,69 profile=any");
-        RunNetsh("advfirewall firewall add rule name=EasyPXE-Direct-HTTP dir=in action=allow protocol=TCP localport=8080 profile=any");AddActivity("Windows 방화벽 허용 규칙 적용 · UDP 67/69, TCP 8080");
+        RunNetsh("advfirewall firewall add rule name=EasyPXE-Direct-HTTP dir=in action=allow protocol=TCP localport=8080 profile=any");
+        string nfsPath=Path.Combine(AppContext.BaseDirectory,"BootFiles","WinNFSd.exe");
+        if(File.Exists(nfsPath))RunNetsh("advfirewall firewall add rule name=EasyPXE-NFS dir=in action=allow program="+Quote(nfsPath)+" enable=yes profile=any");
+        AddActivity("Windows 방화벽 허용 규칙 적용 · DHCP/TFTP/HTTP 및 NFS 서버 프로세스");
     }
     private void RemoveFirewallRules()
     {
         if(!firewallRulesInstalled)return;
-        try{RunNetsh("advfirewall firewall delete rule name=EasyPXE-Direct-UDP");RunNetsh("advfirewall firewall delete rule name=EasyPXE-Direct-HTTP");AddActivity("Windows 방화벽 임시 허용 규칙 제거");}
+        try{RunNetsh("advfirewall firewall delete rule name=EasyPXE-Direct-UDP");RunNetsh("advfirewall firewall delete rule name=EasyPXE-Direct-HTTP");RunNetsh("advfirewall firewall delete rule name=EasyPXE-NFS");AddActivity("Windows 방화벽 임시 허용 규칙 제거");}
         catch(Exception ex){AddActivity("주의 · 방화벽 규칙 정리 실패 · "+ex.Message);}
         firewallRulesInstalled=false;
     }
