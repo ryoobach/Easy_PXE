@@ -31,11 +31,12 @@ internal sealed class PxeHost : IDisposable
     {
         Directory.CreateDirectory(root);
         dhcp = new UdpClient(new IPEndPoint(IPAddress.Any,67)) { EnableBroadcast=true };
+        Activity?.Invoke("DHCP 수신 소켓 바인딩 확인 · "+dhcp.Client.LocalEndPoint+" · 브로드캐스트 허용="+dhcp.EnableBroadcast);
         tftp = new UdpClient(new IPEndPoint(IPAddress.Any,69));
         http = new HttpListener();
         http.Prefixes.Add("http://+:8080/");
         http.Start();
-        Activity?.Invoke("DHCP UDP 67 시작 · 클라이언트 주소 할당 대기");
+        Activity?.Invoke("DHCP UDP 67 시작 · 클라이언트 주소 할당 대기 · 0.0.0.0:67 전체 IPv4 인터페이스 수신");
         Activity?.Invoke("TFTP UDP 69 시작 · BIOS/UEFI 부트 파일 대기");
         Activity?.Invoke("HTTP TCP 8080 시작 · 커널/initrd 및 요청된 추출 파일 제공 대기");
         Activity?.Invoke("선택한 원본 이미지 · "+Path.GetFullPath(iso)+" · "+new FileInfo(iso).Length.ToString("N0")+" bytes · 원본 ISO 전체는 HTTP로 제공하지 않음");

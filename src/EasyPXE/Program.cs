@@ -47,7 +47,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE Boot 1.64";MinimumSize=new Size(780,700);Size=new Size(800,760);
+        Text="Easy PXE Boot 1.65";MinimumSize=new Size(780,700);Size=new Size(800,760);
         StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(244,247,251);
         Font=new Font("Malgun Gothic",9.5F);ForeColor=navy;
         LoadSavedImagePath();
@@ -119,7 +119,7 @@ internal sealed class MainForm : Form
         var appIcon=new PictureBox{Location=new Point(28,24),Size=new Size(72,72),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
         if(Icon is not null)appIcon.Image=Icon.ToBitmap();
         var appName=new Label{Text="Easy PXE",Location=new Point(120,28),Size=new Size(270,34),Font=new Font("Malgun Gothic",19,FontStyle.Bold),ForeColor=navy};
-        var version=new Label{Text="버전  1.64",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
+        var version=new Label{Text="버전  1.65",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
         var date=new Label{Text="개발일  2026년 12월 9일",Location=new Point(122,94),Size=new Size(270,22),ForeColor=Color.FromArgb(91,112,143)};
         var line=new Panel{Location=new Point(28,124),Size=new Size(374,1),BackColor=Color.FromArgb(220,230,243)};
         var teamLogo=new PictureBox{Location=new Point(32,148),Size=new Size(104,104),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
@@ -353,6 +353,7 @@ internal sealed class MainForm : Form
             AddActivity("iPXE 부팅 스크립트 준비 완료 · TFTP boot.ipxe");
             ShowStage("3/5 · Windows 방화벽 규칙 설정 중","PXE 클라이언트가 DHCP, TFTP, HTTP 포트에 접근할 수 있도록 허용합니다.",true);Application.DoEvents();
             InstallFirewallRules();
+            LogNetworkDiagnostics(nic.Name,serverAddress);
             ShowStage("4/5 · PXE 서버 시작 중","DHCP, TFTP, HTTP 서비스를 열고 부트 경로를 준비합니다.",true);Application.DoEvents();
             AddActivity("준비된 이미지 참조 · "+selectedIsoPath+" · 클라이언트 요청 파일은 서버 임시폴더에서 제공");
             if(!string.IsNullOrWhiteSpace(adapterToRestore))
@@ -497,7 +498,7 @@ internal sealed class MainForm : Form
             var lines=new System.Collections.Generic.List<string>
             {
                 "Easy PXE diagnostic log",
-                "App version: 1.64",
+                "App version: 1.65",
                 "Captured UTC: "+DateTime.UtcNow.ToString("O"),
                 "OS: "+Environment.OSVersion,
                 "Runtime: "+Environment.Version,
@@ -554,12 +555,44 @@ internal sealed class MainForm : Form
     {
         RemoveFirewallRules();
         firewallRulesInstalled=true;
-        RunNetsh("advfirewall firewall add rule name=EasyPXE-Direct-UDP dir=in action=allow protocol=UDP localport=67,69 profile=any");
-        RunNetsh("advfirewall firewall add rule name=EasyPXE-Direct-HTTP dir=in action=allow protocol=TCP localport=8080 profile=any");
+        string udp=RunNetsh("advfirewall firewall add rule name=EasyPXE-Direct-UDP dir=in action=allow protocol=UDP localport=67,69 profile=any");
+        AddActivity("방화벽 DHCP/TFTP 규칙 명령 결과 · "+udp.Trim().Replace("\r"," ").Replace("\n"," "));
+        string http=RunNetsh("advfirewall firewall add rule name=EasyPXE-Direct-HTTP dir=in action=allow protocol=TCP localport=8080 profile=any");
+        AddActivity("방화벽 HTTP 규칙 명령 결과 · "+http.Trim().Replace("\r"," ").Replace("\n"," "));
         string nfsPath=Path.Combine(AppContext.BaseDirectory,"BootFiles","WinNFSd.exe");
-        if(File.Exists(nfsPath))RunNetsh("advfirewall firewall add rule name=EasyPXE-NFS dir=in action=allow program="+Quote(nfsPath)+" enable=yes profile=any");
+        if(File.Exists(nfsPath))
+        {
+            string nfs=RunNetsh("advfirewall firewall add rule name=EasyPXE-NFS dir=in action=allow program="+Quote(nfsPath)+" enable=yes profile=any");
+            AddActivity("방화벽 NFS 규칙 명령 결과 · "+nfs.Trim().Replace("\r"," ").Replace("\n"," "));
+        }
         AddActivity("Windows 방화벽 허용 규칙 적용 · DHCP/TFTP/HTTP 및 NFS 서버 프로세스");
     }
+
+    private void LogNetworkDiagnostics(string adapterName,IPAddress serverAddress)
+    {
+        try
+        {
+            var nic=NetworkInterface.GetAllNetworkInterfaces().FirstOrDefault(n=>string.Equals(n.Name,adapterName,StringComparison.OrdinalIgnoreCase));
+            if(nic is null){AddActivity("네트워크 진단 · 선택 어댑터를 다시 찾지 못함 · "+adapterName);return;}
+            var props=nic.GetIPProperties();
+            int index=-1;try{index=props.GetIPv4Properties()?.Index??-1;}catch{}
+            AddActivity("네트워크 진단 · 어댑터="+nic.Name+" · ID="+nic.Id+" · 상태="+nic.OperationalStatus+" · 유형="+nic.NetworkInterfaceType+" · IPv4 인덱스="+index+" · 속도="+nic.Speed);
+            AddActivity("네트워크 진단 · MAC="+nic.GetPhysicalAddress()+" · DHCP="+(props.GetIPv4Properties()?.IsDhcpEnabled.ToString()??"확인 불가")+" · 서버 IP="+serverAddress);
+            foreach(var address in props.UnicastAddresses.Where(a=>a.Address.AddressFamily==AddressFamily.InterNetwork))
+                AddActivity("네트워크 진단 · IPv4="+address.Address+" · 마스크="+(address.IPv4Mask?.ToString()??"없음")+" · 어댑터="+nic.Name);
+            foreach(var gateway in props.GatewayAddresses.Where(g=>g.Address.AddressFamily==AddressFamily.InterNetwork))
+                AddActivity("네트워크 진단 · 기본 게이트웨이="+gateway.Address);
+            string profiles=RunNetsh("advfirewall show allprofiles");
+            AddActivity("방화벽 프로필 상태 · "+profiles.Trim().Replace("\r"," ").Replace("\n"," | "));
+            foreach(string rule in new[]{"EasyPXE-Direct-UDP","EasyPXE-Direct-HTTP"})
+            {
+                string detail=RunNetsh("advfirewall firewall show rule name="+rule+" verbose");
+                AddActivity("방화벽 규칙 확인 · "+rule+" · "+detail.Trim().Replace("\r"," ").Replace("\n"," | "));
+            }
+        }
+        catch(Exception ex){AddActivity("네트워크/방화벽 진단 수집 실패 · "+ex.GetType().Name+": "+ex.Message);}
+    }
+
     private void RemoveFirewallRules()
     {
         if(!firewallRulesInstalled)return;
