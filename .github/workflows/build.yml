@@ -1,4 +1,4 @@
-name: Easy PXE x64 Build # 1.55 compact UI and prepared-image cache
+name: Easy PXE x64 Build # 1.56 compact UI and prepared-image cache
 on:
   push:
     branches: [main]
@@ -51,23 +51,60 @@ jobs:
           Copy-Item $bios.FullName BootFiles/undionly.kpxe
           Copy-Item $uefi.FullName BootFiles/ipxe.efi
           if ((Get-Item BootFiles/undionly.kpxe).Length -lt 10000 -or (Get-Item BootFiles/ipxe.efi).Length -lt 10000) { throw 'Downloaded iPXE payload validation failed' }
+      - name: Download NFSv3 server for Linux network boot
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $release = Invoke-RestMethod -Headers @{ 'User-Agent' = 'EasyPXE-Build' } 'https://api.github.com/repos/winnfsd/winnfsd/releases/tags/2.4.0'
+          $asset = $release.assets | Where-Object { $_.name -match '(?i)winnfsd.*\.exe
+        run: dotnet publish src/EasyPXE/EasyPXE.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false -o publish
+      - name: Assemble portable package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path EasyPXE-1.56-x64/BootFiles,EasyPXE-1.56-x64/Resources | Out-Null
+          Copy-Item publish/EasyPXE.exe EasyPXE-1.56-x64/EasyPXE.exe
+          Copy-Item BootFiles/* EasyPXE-1.56-x64/BootFiles/
+          Copy-Item src/EasyPXE/Resources/js_choiPD_icon.png EasyPXE-1.56-x64/Resources/
+          if (!(Test-Path EasyPXE-1.56-x64/EasyPXE.exe)) { throw 'Application executable missing' }
+          if (!(Test-Path EasyPXE-1.56-x64/BootFiles/ipxe.efi)) { throw 'UEFI boot file missing' }
+          if (!(Test-Path EasyPXE-1.56-x64/BootFiles/wimboot)) { throw 'Windows PE wimboot file missing' }
+          if (!(Test-Path EasyPXE-1.56-x64/BootFiles/WinNFSd.exe)) { throw 'Linux NFS server missing' }
+          if (!(Test-Path EasyPXE-1.56-x64/BootFiles/undionly.kpxe)) { throw 'BIOS boot file missing' }
+          Get-ChildItem EasyPXE-1.56-x64 -Recurse -File | ForEach-Object { "{0} {1:N0} bytes" -f $_.FullName,$_.Length } | Out-File package-files.txt
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EasyPXE-1.56-x64
+          path: EasyPXE-1.56-x64/
+          if-no-files-found: error
+ } | Select-Object -First 1
+          if (!$asset) { throw 'WinNFSd 2.4.0 executable asset was not found' }
+          Invoke-WebRequest $asset.browser_download_url -OutFile 'BootFiles/WinNFSd.exe'
+          if ((Get-Item 'BootFiles/WinNFSd.exe').Length -lt 100000) { throw 'WinNFSd download validation failed' }
+      - name: Download iPXE wimboot for Windows PE
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Invoke-WebRequest 'https://github.com/ipxe/wimboot/releases/latest/download/wimboot' -OutFile 'BootFiles/wimboot'
+          if ((Get-Item 'BootFiles/wimboot').Length -lt 10000) { throw 'wimboot download validation failed' }
       - name: Build x64 application
         run: dotnet publish src/EasyPXE/EasyPXE.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false -o publish
       - name: Assemble portable package
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path EasyPXE-1.55-x64/BootFiles,EasyPXE-1.55-x64/Resources | Out-Null
-          Copy-Item publish/EasyPXE.exe EasyPXE-1.55-x64/EasyPXE.exe
-          Copy-Item BootFiles/* EasyPXE-1.55-x64/BootFiles/
-          Copy-Item src/EasyPXE/Resources/js_choiPD_icon.png EasyPXE-1.55-x64/Resources/
-          if (!(Test-Path EasyPXE-1.55-x64/EasyPXE.exe)) { throw 'Application executable missing' }
-          if (!(Test-Path EasyPXE-1.55-x64/BootFiles/ipxe.efi)) { throw 'UEFI boot file missing' }
-          if (!(Test-Path EasyPXE-1.55-x64/BootFiles/undionly.kpxe)) { throw 'BIOS boot file missing' }
-          Get-ChildItem EasyPXE-1.55-x64 -Recurse -File | ForEach-Object { "{0} {1:N0} bytes" -f $_.FullName,$_.Length } | Out-File package-files.txt
+          New-Item -ItemType Directory -Force -Path EasyPXE-1.56-x64/BootFiles,EasyPXE-1.56-x64/Resources | Out-Null
+          Copy-Item publish/EasyPXE.exe EasyPXE-1.56-x64/EasyPXE.exe
+          Copy-Item BootFiles/* EasyPXE-1.56-x64/BootFiles/
+          Copy-Item src/EasyPXE/Resources/js_choiPD_icon.png EasyPXE-1.56-x64/Resources/
+          if (!(Test-Path EasyPXE-1.56-x64/EasyPXE.exe)) { throw 'Application executable missing' }
+          if (!(Test-Path EasyPXE-1.56-x64/BootFiles/ipxe.efi)) { throw 'UEFI boot file missing' }
+          if (!(Test-Path EasyPXE-1.56-x64/BootFiles/undionly.kpxe)) { throw 'BIOS boot file missing' }
+          Get-ChildItem EasyPXE-1.56-x64 -Recurse -File | ForEach-Object { "{0} {1:N0} bytes" -f $_.FullName,$_.Length } | Out-File package-files.txt
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: EasyPXE-1.55-x64
-          path: EasyPXE-1.55-x64/
+          name: EasyPXE-1.56-x64
+          path: EasyPXE-1.56-x64/
           if-no-files-found: error
