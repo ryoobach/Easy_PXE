@@ -51,15 +51,14 @@ jobs:
           Copy-Item $bios.FullName BootFiles/undionly.kpxe
           Copy-Item $uefi.FullName BootFiles/ipxe.efi
           if ((Get-Item BootFiles/undionly.kpxe).Length -lt 10000 -or (Get-Item BootFiles/ipxe.efi).Length -lt 10000) { throw 'Downloaded iPXE payload validation failed' }
-      - name: Download NFSv3 server for Linux network boot
+      - name: Download and verify NFSv3 server for Linux network boot
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $release = Invoke-RestMethod -Headers @{ 'User-Agent' = 'EasyPXE-Build' } 'https://api.github.com/repos/winnfsd/winnfsd/releases/tags/2.4.0'
-          $asset = $release.assets | Where-Object { $_.name -match '(?i)winnfsd.*\.exe$' } | Select-Object -First 1
-          if (!$asset) { throw 'WinNFSd 2.4.0 executable asset was not found' }
-          Invoke-WebRequest $asset.browser_download_url -OutFile 'BootFiles/WinNFSd.exe'
-          if ((Get-Item 'BootFiles/WinNFSd.exe').Length -lt 100000) { throw 'WinNFSd download validation failed' }
+          Invoke-WebRequest 'https://github.com/winnfsd/winnfsd/releases/download/2.4.0/WinNFSd.exe' -OutFile 'BootFiles/WinNFSd.exe'
+          $actualHash = (Get-FileHash 'BootFiles/WinNFSd.exe' -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actualHash -ne '35cb5a74b2bf2aaa94302f5c9ed70786b61f245b96dc1f20214fe337c24af6b2') { throw "WinNFSd SHA256 mismatch: $actualHash" }
+          Invoke-WebRequest 'https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt' -OutFile 'BootFiles/WinNFSd-GPL-2.0.txt'
       - name: Download iPXE wimboot for Windows PE
         shell: pwsh
         run: |
