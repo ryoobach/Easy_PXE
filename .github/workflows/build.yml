@@ -58,7 +58,26 @@ jobs:
           Invoke-WebRequest 'https://github.com/winnfsd/winnfsd/releases/download/2.4.0/WinNFSd.exe' -OutFile 'BootFiles/WinNFSd.exe'
           $actualHash = (Get-FileHash 'BootFiles/WinNFSd.exe' -Algorithm SHA256).Hash.ToLowerInvariant()
           if ($actualHash -ne '35cb5a74b2bf2aaa94302f5c9ed70786b61f245b96dc1f20214fe337c24af6b2') { throw "WinNFSd SHA256 mismatch: $actualHash" }
-          Invoke-WebRequest 'https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt' -OutFile 'BootFiles/WinNFSd-GPL-2.0.txt'
+          $licenseUrls = @(
+            'https://raw.githubusercontent.com/spdx/license-list-data/main/text/GPL-2.0-only.txt',
+            'https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt'
+          )
+          $licenseDownloaded = $false
+          foreach ($url in $licenseUrls) {
+            for ($attempt = 1; $attempt -le 3 -and !$licenseDownloaded; $attempt++) {
+              try {
+                Invoke-WebRequest $url -OutFile 'BootFiles/WinNFSd-GPL-2.0.txt' -TimeoutSec 30
+                if ((Get-Item 'BootFiles/WinNFSd-GPL-2.0.txt').Length -lt 10000) { throw 'GPL license file is unexpectedly small' }
+                $licenseDownloaded = $true
+              } catch {
+                Write-Warning "License download attempt $attempt failed from $url : $($_.Exception.Message)"
+                Remove-Item 'BootFiles/WinNFSd-GPL-2.0.txt' -Force -ErrorAction SilentlyContinue
+                Start-Sleep -Seconds 2
+              }
+            }
+            if ($licenseDownloaded) { break }
+          }
+          if (!$licenseDownloaded) { throw 'Unable to download the WinNFSd GPL-2.0 license from either verified source' }
       - name: Download iPXE wimboot for Windows PE
         shell: pwsh
         run: |
