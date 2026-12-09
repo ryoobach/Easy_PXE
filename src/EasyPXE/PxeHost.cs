@@ -60,6 +60,8 @@ internal sealed class PxeHost : IDisposable
             {
                 if(string.IsNullOrWhiteSpace(e.Data))return;
                 Activity?.Invoke("WinNFSd · "+e.Data);
+                if(e.Data.Contains("Portmap daemon starts failed",StringComparison.OrdinalIgnoreCase))
+                    LogNfsPortOwners();
                 if(e.Data.Contains("Listening on",StringComparison.OrdinalIgnoreCase))ready.Set();
             };
             nfsServer.ErrorDataReceived+=(_,e)=>{if(!string.IsNullOrWhiteSpace(e.Data))Activity?.Invoke("WinNFSd 오류 · "+e.Data);};
@@ -85,6 +87,57 @@ internal sealed class PxeHost : IDisposable
                     Activity?.Invoke("Casper 준비 파일 · "+Path.GetFileName(file)+" · "+new FileInfo(file).Length.ToString("N0")+" bytes");
         }
         _ = DhcpLoop(stop.Token); _ = TftpLoop(stop.Token); _ = HttpLoop(stop.Token);
+    }
+
+    private void LogNfsPortOwners()
+    {
+        try
+        {
+            using var probe = new Process
+            {
+                StartInfo = new ProcessStartInfo("netstat.exe", "-ano")
+                {
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true
+                }
+            };
+            probe.Start();
+            string output = probe.StandardOutput.ReadToEnd();
+            probe.WaitForExit(3000);
+            bool found = false;
+            foreach (string line in output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string[] columns = line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+                if (columns.Length < 4 || !(columns[0].Equals("TCP", StringComparison.OrdinalIgnoreCase) || columns[0].Equals("UDP", StringComparison.OrdinalIgnoreCase)))
+                    continue;
+                string local = columns[1];
+                int port = new[] { 111, 2049, 1058 }.FirstOrDefault(p => local.EndsWith(":" + p, StringComparison.Ordinal));
+                if (port == 0 || !int.TryParse(columns[^1], out int pid) || pid == 0)
+                    continue;
+                found = true;
+                string owner = "프로세스 정보 확인 불가";
+                try
+                {
+                    using Process process = Process.GetProcessById(pid);
+                    owner = process.ProcessName;
+                    try
+                    {
+                        string? executable = process.MainModule?.FileName;
+                        if (!string.IsNullOrWhiteSpace(executable)) owner += " · " + executable;
+                    }
+                    catch { }
+                }
+                catch { owner = "종료된 프로세스 또는 접근 불가"; }
+                Activity?.Invoke("NFS 포트 사용 진단 · " + columns[0] + " " + local + " · PID " + pid + " · " + owner);
+            }
+            if (!found) Activity?.Invoke("NFS 포트 사용 진단 · netstat에서 111/2049/1058 포트 점유 프로세스를 찾지 못함");
+        }
+        catch (Exception ex)
+        {
+            Activity?.Invoke("NFS 포트 사용 진단 실패 · " + ex.Message);
+        }
     }
 
     private async Task DhcpLoop(CancellationToken ct)
