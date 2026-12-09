@@ -215,4 +215,4 @@
 - WinNFSd 비정상 종료 감지 시 PID와 종료 코드를 활동 로그 및 상태 영역에 표시한다. 서버 해제에 의한 정상 종료는 비정상 종료로 기록하지 않는다.
 - 리디렉션된 표준 출력 이벤트가 시작 메서드 종료 후 도착할 수 있으므로, 메서드 종료 시 폐기되는 readiness 이벤트 객체에 뒤늦게 접근하는 구조를 제거한다. RPC 포트 소유 상태를 폴링해 초기 준비를 판정한다.
 - 모든 앱/어셈블리/정보창/진단 로그/workflow/package/artifact 버전을 1.68로 정렬한다. Windows x64만 빌드한다. CI 성공과 실기동 NFS/클라이언트 부팅 성공은 별도로 판정한다.
-- Build result: pending.
+- Build result: SUCCESS (Actions run #299, run ID 48432980284; commit 42bf47290a5474d090f3064c2795037e64de2ebc). Artifact: EasyPXE-1.68-x64 (artifact ID 16347861342). ZIP contents and version strings verified; physical PXE boot remains pending.

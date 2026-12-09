@@ -549,3 +549,7 @@
 - Actions run #298 (run ID 48432723593), commit f8f9d04daa122ccc48d43f8466e2bbc77f5d5792: 컴파일 단계에서 `TryAggregateNfsOperation` 메서드 누락(CS0103)으로 실패. 의존성 다운로드와 준비 단계는 통과했으나 앱 컴파일이 중단됨.
 - 정식 버전은 1.68 유지. PxeHost.cs에 NFS 요청 집계 메서드를 추가하고 같은 1.68로 재빌드한다.
 - 첫 시도 실패 artifact는 생성되지 않았으며 사용자에게 배포하지 않는다.
+
+- 1.68 corrected rebuild: SUCCESS (Actions run #299, run ID 48432980284; commit 42bf47290a5474d090f3064c2795037e64de2ebc).
+- Artifact: `EasyPXE-1.68-x64`, artifact ID `16347861342`, size 1,387,175 bytes, SHA-256 `c9910616aecf4cc8b74cf4a3f785bda4b4dedfdae7450bd22bb939a194c6942f`.
+- ZIP validation: top-level `EasyPXE.exe`, `BootFiles/`, and `Resources/` confirmed; executable strings confirm window title and diagnostic version 1.68. Package contains BIOS/UEFI iPXE, wimboot, WinNFSd and GPL license. CI/package validation passed; client-side NFS/squashfs and R60 boot are not yet validated.
