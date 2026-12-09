@@ -139,3 +139,10 @@
 - WinNFSd는 Portmap TCP/UDP 111, NFS TCP/UDP 2049, Mount TCP/UDP 1058 포트를 사용한다. Portmap 시작 실패는 해당 포트의 선점 또는 소켓 바인딩 실패와 연관될 수 있다.
 - WinNFSd가 Portmap 시작 실패를 출력하면 netstat -ano로 세 포트의 TCP/UDP 점유 PID를 조회하고, 가능한 경우 프로세스 이름과 실행 경로를 앱 활동 로그에 기록한다. 외부 프로세스는 자동 종료하지 않는다.
 - CI 성공과 별개로 사용자 로그에서 실제 점유 프로세스 및 NFS 마운트/PXE 부팅을 확인한다.
+
+
+## 1.59 WinNFSd Portmap 숨은 포트 예약 진단
+- 1.58 사용자 실기동 로그에서 앱 버전 1.58임을 확인했으며, 이미지 준비 및 DHCP/TFTP/HTTP 시작 뒤 WinNFSd가 `Portmap daemon starts failed.`를 출력하고 종료함.
+- `netstat -ano`에서는 TCP/UDP 111, 2049, 1058의 점유 프로세스가 발견되지 않음. 따라서 일반적인 리스닝 프로세스 충돌로 단정하지 않음.
+- Windows HNS/Hyper-V/WinNAT의 포트 제외 예약은 리스닝 프로세스가 없어도 bind를 막을 수 있으므로, 실패 시 IPv4/IPv6 TCP/UDP excludedportrange와 HNS/WinNAT/VMCompute/VMMS 서비스 상태를 진단 로그에 수집한다.
+- 예약 범위와 NFS 포트가 실제로 겹치는지 확인하기 전에는 HNS/WinNAT/Hyper-V 서비스를 자동 중지하거나 시스템 네트워크 설정을 변경하지 않는다.

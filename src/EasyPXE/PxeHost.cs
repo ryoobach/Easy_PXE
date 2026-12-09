@@ -61,7 +61,10 @@ internal sealed class PxeHost : IDisposable
                 if(string.IsNullOrWhiteSpace(e.Data))return;
                 Activity?.Invoke("WinNFSd · "+e.Data);
                 if(e.Data.Contains("Portmap daemon starts failed",StringComparison.OrdinalIgnoreCase))
+                {
                     LogNfsPortOwners();
+                    LogNfsPortEnvironment();
+                }
                 if(e.Data.Contains("Listening on",StringComparison.OrdinalIgnoreCase))ready.Set();
             };
             nfsServer.ErrorDataReceived+=(_,e)=>{if(!string.IsNullOrWhiteSpace(e.Data))Activity?.Invoke("WinNFSd 오류 · "+e.Data);};
@@ -137,6 +140,70 @@ internal sealed class PxeHost : IDisposable
         catch (Exception ex)
         {
             Activity?.Invoke("NFS 포트 사용 진단 실패 · " + ex.Message);
+        }
+    }
+
+    private void LogNfsPortEnvironment()
+    {
+        // netstat cannot show ports that Windows has reserved/excluded without a listening process.
+        // HNS/Hyper-V/WinNAT can reserve ports invisibly, so capture both IPv4/IPv6 ranges
+        // and the relevant service states when WinNFSd reports a Portmap startup failure.
+        string[] commands =
+        {
+            "netsh interface ipv4 show excludedportrange protocol=tcp",
+            "netsh interface ipv4 show excludedportrange protocol=udp",
+            "netsh interface ipv6 show excludedportrange protocol=tcp",
+            "netsh interface ipv6 show excludedportrange protocol=udp",
+            "sc.exe query hns",
+            "sc.exe query winnat",
+            "sc.exe query vmcompute",
+            "sc.exe query vmms"
+        };
+        foreach (string command in commands)
+        {
+            try
+            {
+                int split = command.IndexOf(' ');
+                string executable = command.Substring(0, split);
+                string arguments = command.Substring(split + 1);
+                using var probe = new Process
+                {
+                    StartInfo = new ProcessStartInfo(executable, arguments)
+                    {
+                        UseShellExecute = false,
+                        CreateNoWindow = true,
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true
+                    }
+                };
+                probe.Start();
+                string output = probe.StandardOutput.ReadToEnd();
+                string error = probe.StandardError.ReadToEnd();
+                probe.WaitForExit(5000);
+                string details = string.Join(" | ", (output + " " + error)
+                    .Split(new[] { '\\r', '\\n' }, StringSplitOptions.RemoveEmptyEntries)
+                    .Select(line => line.Trim()).Where(line => line.Length > 0));
+                Activity?.Invoke("NFS 환경 진단 · " + command + " · " +
+                    (details.Length == 0 ? "출력 없음" : details));
+                if (command.Contains("excludedportrange", StringComparison.OrdinalIgnoreCase))
+                {
+                    foreach (string line in (output + " " + error).Split(new[] { '\\r', '\\n' }, StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        string[] columns = line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+                        if (columns.Length >= 2 && int.TryParse(columns[0], out int first) &&
+                            int.TryParse(columns[1], out int last))
+                        {
+                            foreach (int port in new[] { 111, 2049, 1058 })
+                                if (port >= first && port <= last)
+                                    Activity?.Invoke("NFS 포트 예약 감지 · " + command + " · " + port + "번 포트가 Windows 제외 범위 " + first + "-" + last + "에 포함됨");
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Activity?.Invoke("NFS 환경 진단 실패 · " + command + " · " + ex.Message);
+            }
         }
     }
 

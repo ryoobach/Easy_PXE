@@ -442,3 +442,12 @@
 - Corrected all three embedded labels in Program.cs to 1.58. This correction remains part of version 1.58; do not increment the version for this failed/inconsistent package.
 - Rebuild the corrected 1.58 package and verify the executable's visible title/About version and generated log version before delivery.
 - The previously delivered 1.58 artifact is superseded and must not be used.
+
+
+## 1.58 사용자 실기동 재시험 및 1.59 진단 보강
+- 사용자 로그 `logs/EasyPXE_20261209_054320_134_7a874e1b.txt` 확인: App version 1.58. Bodhi 7.0 ISO 분석/추출 및 준비 완료, DHCP UDP 67/TFTP UDP 69/HTTP TCP 8080 시작 후 WinNFSd 2.4.0이 `Portmap daemon starts failed.`를 출력하고 종료 코드 0으로 즉시 종료.
+- netstat 진단에서는 TCP/UDP 111, 2049, 1058의 점유 PID가 발견되지 않음. 기존 1.58 진단만으로 포트 점유 여부를 배제할 수 없음.
+- WinNFSd upstream issue #72에는 Windows 10에서 HNS/Hyper-V 네트워크 서비스가 포트 바인딩 실패와 연관된 사례가 보고되어 있음. 이는 사용자 PC의 원인으로 확정된 것이 아니며, #63의 숨은 NFS 데몬 사례와 함께 추가 확인 대상임.
+- 1.59에서는 Portmap 실패 시 netstat 결과에 더해 IPv4/IPv6 TCP/UDP excludedportrange와 HNS/WinNAT/VMCompute/VMMS 서비스 상태를 자동 기록하도록 진단을 확장함.
+- 사용자 PC의 HNS/WinNAT/Hyper-V 서비스나 포트 예약을 자동 변경/중지하지 않음. 해당 진단 결과 확인 후 안전한 해결책을 결정함.
+- 1.59 빌드 성공 여부 및 실제 PXE 서버 시작 여부는 별도 기록.
