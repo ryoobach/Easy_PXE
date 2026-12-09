@@ -197,3 +197,12 @@
 - Keep every visible, assembly, diagnostic-log, workflow, package and artifact version string aligned at 1.66.
 - Windows x64 only; one-extraction portable package with EasyPXE.exe at the top level and BootFiles/Resources folders.
 - Advance to 1.67 only after a successful build and baseline package validation. A failed attempt remains 1.66.
+
+
+## 1.67 서버 준비·서버 연결·서버 해제 단계
+- 기존 UI의 "압축풀기" 표기를 "서버 준비"로 변경한다. 이미지 분석과 필요한 파일의 추출·캐시 준비 작업을 이 단계에 포함한다.
+- 이미지 준비가 성공하면 주 동작 버튼은 "서버 연결"로 바뀌며, 이를 누르면 네트워크 어댑터 확인, 부팅 구성, 방화벽 규칙 및 PXE 서비스 시작을 수행한다.
+- PXE 서버가 실행 중일 때 버튼은 "서버 해제"로 표시한다. 이를 누르면 PXE/NFS 프로세스와 임시 방화벽 규칙을 정리하고, 변경했던 네트워크 주소를 복구한다.
+- 서버 해제 후 준비된 이미지가 유지되면 버튼은 "서버 연결", 준비 데이터가 없으면 "서버 준비"로 돌아간다.
+- 버튼, 진행 창 제목·단계, 안내 문구 및 활동 로그의 사용자 노출 용어를 동일하게 맞춘다. 내부 파일 추출 동작 자체는 변경하지 않는다.
+- 모든 앱/어셈블리/정보창/진단 로그/workflow/artifact 버전을 1.67로 정렬한다. 실패 빌드는 1.67을 유지한다.
