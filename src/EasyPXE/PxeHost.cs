@@ -27,7 +27,7 @@ internal sealed class PxeHost : IDisposable
     public PxeHost(string bootRoot, string image, string preparedImageRoot, ImageAnalysisResult imageAnalysis, IPAddress address, IPAddress subnetMask)
     { root=bootRoot; iso=image; imageRoot=preparedImageRoot; analysis=imageAnalysis; serverIp=address; mask=subnetMask; }
 
-    public void Start()
+    public async Task StartAsync()
     {
         Directory.CreateDirectory(root);
         dhcp = new UdpClient(new IPEndPoint(IPAddress.Any,67)) { EnableBroadcast=true };

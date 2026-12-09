@@ -361,7 +361,7 @@ internal sealed class MainForm : Form
                 AddActivity("NFS 시작 직전 서버 IP 재확인 완료 · "+nic.Name+" · "+serverAddress);
             }
             host=new PxeHost(root,selectedIsoPath,preparedRoot,analysis,serverAddress,subnetMask);
-            host.Activity+=OnHostActivity;host.TransferProgress+=OnTransferProgress;host.Start();
+            host.Activity+=OnHostActivity;host.TransferProgress+=OnTransferProgress;await host.StartAsync();
             networkId.Text="다이렉트 서버 IP\r\n"+serverAddress;networkId.BackColor=Color.FromArgb(225,246,235);
             transfer.Style=ProgressBarStyle.Blocks;transfer.MarqueeAnimationSpeed=0;transfer.Value=0;
             serverState.Text="5/5 · PXE 서버 실행 완료 · 클라이언트 요청 대기";serverState.ForeColor=Color.FromArgb(174,112,20);stateDot.BackColor=Color.FromArgb(232,166,48);
