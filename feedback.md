@@ -370,3 +370,12 @@
 - 1.54 수정: Mount-DiskImage 결과에서 드라이브 문자뿐 아니라 볼륨 크기/레이블을 함께 확인. 마운트 볼륨 크기 또는 내부 파일 합계가 원본 ISO 크기의 2배를 초과하면 파일 복사 전에 중단. 실제 ISO 내부 파일 목록만 대상으로 상대 경로를 검증한 뒤 복사하고, 드라이브 전체를 재귀 복사하는 경로 제거.
 - 1.54는 원본 ISO 대비 비정상적으로 큰 추출을 방지하는 보호 조치이며, Bodhi 이미지 분석/실제 PXE 부팅은 새 빌드와 사용자 시험으로 별도 확인.
 - 1.54 CI 빌드 결과: pending.
+
+
+## 1.54 Bodhi ISO 마운트 호환성 수정
+- 사용자 진단 로그: `logs/EasyPXE_20261209_032301_309_25d649d1.txt`.
+- 테스트 환경: Windows 10.0.18363.0, .NET 8.0.34, Bodhi 7.0.0 ISO, 원본 크기 1,290,584,064 bytes.
+- 실제 실패 지점은 ISO 내부 추출이 아니라 MountIso의 PowerShell 파이프라인 `Get-DiskImage | Get-Disk | Get-Partition | Get-Volume` 중 `Get-Disk` 단계. Windows 10 1909에서 Disk CIM 객체에 Number 속성이 없다는 오류가 발생.
+- 수정: ISO에 한해 `Get-DiskImage -ImagePath $p | Get-Volume`를 직접 사용해 해당 디스크 이미지의 볼륨을 조회. 불필요한 Get-Disk/Get-Partition 의존성을 제거하고, 기존 볼륨 크기 및 내부 파일 합계 검증은 유지.
+- 정식 버전은 1.54 유지. 1.54 CI 빌드 결과는 이전 기록에서 pending이므로 성공 전 버전 번호를 올리지 않음.
+- CI 빌드 및 Windows 10 1909 실제 Bodhi 마운트/추출 재시험 대기.
