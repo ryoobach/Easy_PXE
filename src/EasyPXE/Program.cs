@@ -46,7 +46,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE Boot 1.60";MinimumSize=new Size(780,700);Size=new Size(800,760);
+        Text="Easy PXE Boot 1.61";MinimumSize=new Size(780,700);Size=new Size(800,760);
         StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(244,247,251);
         Font=new Font("Malgun Gothic",9.5F);ForeColor=navy;
         LoadSavedImagePath();
@@ -118,7 +118,7 @@ internal sealed class MainForm : Form
         var appIcon=new PictureBox{Location=new Point(28,24),Size=new Size(72,72),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
         if(Icon is not null)appIcon.Image=Icon.ToBitmap();
         var appName=new Label{Text="Easy PXE",Location=new Point(120,28),Size=new Size(270,34),Font=new Font("Malgun Gothic",19,FontStyle.Bold),ForeColor=navy};
-        var version=new Label{Text="버전  1.60",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
+        var version=new Label{Text="버전  1.61",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
         var date=new Label{Text="개발일  2026년 12월 9일",Location=new Point(122,94),Size=new Size(270,22),ForeColor=Color.FromArgb(91,112,143)};
         var line=new Panel{Location=new Point(28,124),Size=new Size(374,1),BackColor=Color.FromArgb(220,230,243)};
         var teamLogo=new PictureBox{Location=new Point(32,148),Size=new Size(104,104),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
@@ -319,9 +319,17 @@ internal sealed class MainForm : Form
                 if(!nic.GetIPProperties().GetIPv4Properties().IsDhcpEnabled)throw new InvalidOperationException("유선 랜이 169.254.x.x 고정 주소입니다. 자동 복구 가능한 DHCP 어댑터가 아니므로 네트워크 설정을 변경하지 않았습니다.");
                 ShowStage("1/5 · 다이렉트 서버 IP 설정 중","클라이언트 통신용 192.168.77.1 주소를 유선 랜에 설정합니다.",true);Application.DoEvents();
                 adapterToRestore=nic.Name;
-                RunNetsh("interface ipv4 set address name="+Quote(nic.Name)+" source=static address=192.168.77.1 mask=255.255.255.0 gateway=none");
-                RunNetsh("interface ipv4 set dnsservers name="+Quote(nic.Name)+" source=dhcp");serverAddress=IPAddress.Parse("192.168.77.1");subnetMask=IPAddress.Parse("255.255.255.0");
-                await System.Threading.Tasks.Task.Delay(1200);AddActivity("다이렉트 서버 IP 설정 완료 · 192.168.77.1/24");
+                string setAddressOutput=RunNetsh("interface ipv4 set address name="+Quote(nic.Name)+" source=static address=192.168.77.1 mask=255.255.255.0 gateway=none");
+                AddActivity("다이렉트 IP 설정 명령 완료 · "+(string.IsNullOrWhiteSpace(setAddressOutput)?"netsh 출력 없음":setAddressOutput.Trim()));
+                RunNetsh("interface ipv4 set dnsservers name="+Quote(nic.Name)+" source=dhcp");
+                serverAddress=IPAddress.Parse("192.168.77.1");subnetMask=IPAddress.Parse("255.255.255.0");
+                bool addressReady=await WaitForAdapterAddressAsync(nic.Id,serverAddress,10000);
+                if(!addressReady)
+                {
+                    string addressState=RunNetsh("interface ipv4 show addresses name="+Quote(nic.Name));
+                    throw new InvalidOperationException("유선 랜에 서버 IP 192.168.77.1이 실제 적용되지 않았습니다. 현재 어댑터 상태: "+addressState);
+                }
+                AddActivity("다이렉트 서버 IP 적용 확인 완료 · "+nic.Name+" · "+serverAddress+"/24");
             }
             var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"EasyPXE","BootFiles");
             var preparedRoot=preparedRootPath!;
@@ -488,7 +496,7 @@ internal sealed class MainForm : Form
             var lines=new System.Collections.Generic.List<string>
             {
                 "Easy PXE diagnostic log",
-                "App version: 1.60",
+                "App version: 1.61",
                 "Captured UTC: "+DateTime.UtcNow.ToString("O"),
                 "OS: "+Environment.OSVersion,
                 "Runtime: "+Environment.Version,
@@ -560,11 +568,29 @@ internal sealed class MainForm : Form
     }
 
     private static string Quote(string value)=>"\""+value.Replace("\"","\\\"")+"\"";
-    private static void RunNetsh(string arguments)
+    private static string RunNetsh(string arguments)
     {
         using var p=Process.Start(new ProcessStartInfo("netsh",arguments){UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true})??throw new InvalidOperationException("Windows 네트워크 설정 도구를 실행하지 못했습니다.");
         string output=p.StandardOutput.ReadToEnd();string error=p.StandardError.ReadToEnd();p.WaitForExit();
         if(p.ExitCode!=0)throw new InvalidOperationException("유선 랜 IP 설정 실패: "+error+" "+output);
+        return output;
+    }
+    private static async System.Threading.Tasks.Task<bool> WaitForAdapterAddressAsync(string adapterId,IPAddress expected,int timeoutMs)
+    {
+        var timer=System.Diagnostics.Stopwatch.StartNew();
+        while(timer.ElapsedMilliseconds<timeoutMs)
+        {
+            try
+            {
+                var adapter=NetworkInterface.GetAllNetworkInterfaces().FirstOrDefault(n=>string.Equals(n.Id,adapterId,StringComparison.OrdinalIgnoreCase));
+                if(adapter is not null && adapter.OperationalStatus==OperationalStatus.Up &&
+                   adapter.GetIPProperties().UnicastAddresses.Any(a=>a.Address.Equals(expected)))
+                    return true;
+            }
+            catch { }
+            await System.Threading.Tasks.Task.Delay(250);
+        }
+        return false;
     }
     private void RestoreAdapter()
     {

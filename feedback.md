@@ -467,3 +467,10 @@
 - 앱 소스 컴파일 단계에는 도달하지 못함. 따라서 1.60 버전은 유지하며 버전 번호를 올리지 않음.
 - 빌드 워크플로의 라이선스 다운로드를 SPDX 공식 라이선스 목록의 GitHub 원본을 우선 사용하고 GNU 공식 URL을 대체 경로로 두어 각 URL을 최대 3회 재시도하도록 보완함. 파일 크기도 확인하며, 두 경로 모두 실패하면 명시적으로 실패 처리함.
 - 1.60 재빌드 결과: pending.
+
+
+## 1.61 cache integrity and direct-IP verification
+- The 1.60 user log showed WinNFSd `Portmap daemon starts failed` and preflight bind failures (`AddressNotAvailable`, native error 10049) for 192.168.77.1 on TCP/UDP 111, 2049, and 1058. The adapter had no IPv4 address in the captured `netsh interface ipv4 show addresses` output at that time. This does not support the prior port-conflict hypothesis.
+- In 1.61, after assigning 192.168.77.1, poll the selected adapter by stable interface ID and require the exact address to appear before starting any PXE service. On timeout, log the adapter's current address configuration and abort safely; normal DHCP restoration remains in place.
+- Prepared-image cache manifests now store SHA-256 and byte length for the Linux kernel, initrd, and filesystem.squashfs (and Windows PE boot-critical files). Cache reuse rechecks those files; any missing, size-mismatched, or hash-mismatched file invalidates the cache and triggers a fresh extraction. Other image types hash all prepared files.
+- Build version is 1.61 because the 1.60 workflow build completed successfully; only successful builds advance the version.

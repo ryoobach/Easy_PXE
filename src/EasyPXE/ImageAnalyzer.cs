@@ -34,8 +34,31 @@ internal sealed record ImageAnalysisResult(
 
 internal static class ImageAnalyzer
 {
-    private sealed record PreparedManifest(string SourcePath,long SourceLength,long SourceLastWriteUtcTicks,ImageAnalysisResult Result);
+    private sealed record PreparedFileIntegrity(string RelativePath,long Length,string Sha256);
+    private sealed record PreparedManifest(string SourcePath,long SourceLength,long SourceLastWriteUtcTicks,ImageAnalysisResult Result,PreparedFileIntegrity[]? Integrity);
     private const string ManifestName=".easypxe-prepared.json";
+    private static PreparedFileIntegrity[] CreateIntegrityRecords(string root,ImageAnalysisResult result)
+    {
+        string[] required=result.IsLinuxLive
+            ? new[]{result.KernelRelativePath!,result.InitrdRelativePath!,result.SquashfsRelativePath!}
+            : result.IsWindowsPe
+                ? new[]{"boot/BCD","boot/boot.sdi","sources/boot.wim"}
+                : Directory.EnumerateFiles(root,"*",SearchOption.AllDirectories).Select(x=>Path.GetRelativePath(root,x).Replace('\\','/')).ToArray();
+        return required.Select(relative=>
+        {
+            string full=Path.GetFullPath(Path.Combine(root,relative.Replace('/',Path.DirectorySeparatorChar)));
+            string prefix=Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar)+Path.DirectorySeparatorChar;
+            if(!full.StartsWith(prefix,StringComparison.OrdinalIgnoreCase) || !File.Exists(full))
+                throw new InvalidDataException("이미지 필수 파일이 누락되었습니다: "+relative);
+            var info=new FileInfo(full);
+            return new PreparedFileIntegrity(relative,info.Length,HashFile(full));
+        }).ToArray();
+    }
+    private static string HashFile(string path)
+    {
+        using var stream=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read,1024*1024,FileOptions.SequentialScan);
+        return Convert.ToHexString(SHA256.HashData(stream));
+    }
 
     // ISO9660 media commonly marks files/directories read-only. File.Copy can carry
     // that attribute into the writable cache, which later prevents overwrite/delete.
@@ -92,16 +115,32 @@ internal static class ImageAnalyzer
             if(!string.Equals(Path.GetFullPath(result.PreparedRoot),Path.GetFullPath(preparedRoot),StringComparison.OrdinalIgnoreCase))return null;
             if(result.IsLinuxLive)
             {
-                if(!File.Exists(Path.Combine(preparedRoot,result.KernelRelativePath!.Replace('/',Path.DirectorySeparatorChar))) ||
-                   !File.Exists(Path.Combine(preparedRoot,result.InitrdRelativePath!.Replace('/',Path.DirectorySeparatorChar))) ||
-                   !File.Exists(Path.Combine(preparedRoot,result.SquashfsRelativePath!.Replace('/',Path.DirectorySeparatorChar))))return null;
+                if(string.IsNullOrWhiteSpace(result.KernelRelativePath) || string.IsNullOrWhiteSpace(result.InitrdRelativePath) || string.IsNullOrWhiteSpace(result.SquashfsRelativePath))return null;
                 string bootDir=Path.Combine(bootRoot,"casper");Directory.CreateDirectory(bootDir);
-                CopyFileNormalized(Path.Combine(preparedRoot,result.KernelRelativePath!.Replace('/',Path.DirectorySeparatorChar)),Path.Combine(bootDir,"vmlinuz"));
-                CopyFileNormalized(Path.Combine(preparedRoot,result.InitrdRelativePath!.Replace('/',Path.DirectorySeparatorChar)),Path.Combine(bootDir,"initrd"));
             }
             else if(!Directory.EnumerateFiles(preparedRoot,"*",SearchOption.AllDirectories).Any())return null;
+            if(manifest.Integrity is null || manifest.Integrity.Length==0)return null;
+            foreach(var item in manifest.Integrity)
+            {
+                string candidate=Path.GetFullPath(Path.Combine(preparedRoot,item.RelativePath.Replace('/',Path.DirectorySeparatorChar)));
+                string prefix=Path.GetFullPath(preparedRoot).TrimEnd(Path.DirectorySeparatorChar)+Path.DirectorySeparatorChar;
+                if(!candidate.StartsWith(prefix,StringComparison.OrdinalIgnoreCase) || !File.Exists(candidate))return null;
+                var info=new FileInfo(candidate);
+                if(info.Length!=item.Length || !string.Equals(HashFile(candidate),item.Sha256,StringComparison.OrdinalIgnoreCase))
+                {
+                    report?.Invoke("이미지 캐시 무결성 불일치 · "+item.RelativePath+" · 새로 압축 해제 예정");
+                    return null;
+                }
+            }
+            if(result.IsLinuxLive)
+            {
+                string kernel=Path.Combine(preparedRoot,result.KernelRelativePath!.Replace('/',Path.DirectorySeparatorChar));
+                string initrd=Path.Combine(preparedRoot,result.InitrdRelativePath!.Replace('/',Path.DirectorySeparatorChar));
+                CopyFileNormalized(kernel,Path.Combine(bootRoot,"casper","vmlinuz"));
+                CopyFileNormalized(initrd,Path.Combine(bootRoot,"casper","initrd"));
+            }
             if(result.BootFamily=="windows-wim")PrepareWindowsBootFiles(preparedRoot,bootRoot,report??(_=>{}));
-            report?.Invoke("기존 이미지 준비 캐시 검증 완료 · "+result.DisplayName);
+            report?.Invoke("기존 이미지 필수 파일 SHA-256 검증 완료 · "+manifest.Integrity.Length+"개 · "+result.DisplayName);
             return result;
         }
         catch(Exception ex){report?.Invoke("기존 이미지 캐시 확인 실패 · 새로 압축 해제 예정 · "+ex.Message);return null;}
@@ -181,7 +220,10 @@ internal static class ImageAnalyzer
 
         report("OS 자동 식별 결과 · " + result.DisplayName + " · " + result.Architecture + " · " + result.ImageKind);
         report("이미지 임시폴더 준비 완료 · " + Path.GetFullPath(preparedRoot));
-        var manifest=new PreparedManifest(full,sourceInfo.Length,sourceInfo.LastWriteTimeUtc.Ticks,result);
+        var integrity=CreateIntegrityRecords(preparedRoot,result);
+        if(integrity.Length==0)throw new InvalidDataException("이미지 준비 필수 파일 무결성 기록을 만들지 못했습니다.");
+        var manifest=new PreparedManifest(full,sourceInfo.Length,sourceInfo.LastWriteTimeUtc.Ticks,result,integrity);
+        report("이미지 필수 파일 SHA-256 무결성 기록 생성 · "+integrity.Length+"개");
         string manifestTemp=Path.Combine(preparedRoot,ManifestName+".tmp");
         File.WriteAllText(manifestTemp,JsonSerializer.Serialize(manifest),new UTF8Encoding(false));
         File.Move(manifestTemp,Path.Combine(preparedRoot,ManifestName),true);
