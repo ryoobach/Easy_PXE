@@ -169,3 +169,9 @@
 - Do not rely solely on redirected stdout containing the literal "Listening on". WinNFSd may buffer console output when redirected.
 - Verify the WinNFSd process owns TCP LISTENING and UDP endpoints for RPC ports 111, 2049, and 1058 on the selected server address (wildcard listener accepted). Poll up to 15 seconds, then log PID-specific netstat rows and fail safely.
 - A successful readiness check confirms server sockets only; NFS client mount and real PXE boot remain separate acceptance tests.
+
+
+## 1.63 release
+- All UI, assembly, informational, workflow and artifact version strings must be 1.63.
+- NFS readiness is verified from WinNFSd PID-owned TCP/UDP RPC sockets, not solely from redirected console text.
+- Successful CI build is not proof of a successful client-side NFS mount or Bodhi PXE boot.
