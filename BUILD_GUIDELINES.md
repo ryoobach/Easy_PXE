@@ -132,3 +132,10 @@
 - WinNFSd 2.4.0은 NFS RPC 서비스 시작 후 표준 입력을 읽는 대화형 명령 루프를 유지한다. 숨김 프로세스의 표준 입력을 연결하지 않으면 EOF로 즉시 종료할 수 있으므로, `RedirectStandardInput=true`로 실행하고 StandardInput을 프로세스 종료까지 열어 둔다.
 - stdout/stderr는 비동기 수집하여 앱 활동 로그에 남긴다. 단순히 프로세스가 500ms 살아 있는지만 확인하지 않고, 공식 서버 시작 출력 `Listening on`을 최대 8초 대기하여 NFS 준비 완료를 판정한다. 프로세스 조기 종료/준비 시간 초과는 실패 처리한다.
 - 실제 NFS 마운트와 PXE 클라이언트 부팅 검증은 별도이며, 성공 확인 전 완료로 표시하지 않는다.
+
+
+## 1.58 WinNFSd Portmap 충돌 진단
+- 1.57 사용자 실기동 결과: PXE 서버 시작 실패. 가장 최근에 전송된 진단 로그(앱 버전 1.56)에는 WinNFSd가 "Portmap daemon starts failed."를 출력한 뒤 종료한 기록이 있음. 1.57 재시험의 별도 진단 로그는 아직 확보되지 않았으므로 동일 원인으로 단정하지 않는다.
+- WinNFSd는 Portmap TCP/UDP 111, NFS TCP/UDP 2049, Mount TCP/UDP 1058 포트를 사용한다. Portmap 시작 실패는 해당 포트의 선점 또는 소켓 바인딩 실패와 연관될 수 있다.
+- WinNFSd가 Portmap 시작 실패를 출력하면 netstat -ano로 세 포트의 TCP/UDP 점유 PID를 조회하고, 가능한 경우 프로세스 이름과 실행 경로를 앱 활동 로그에 기록한다. 외부 프로세스는 자동 종료하지 않는다.
+- CI 성공과 별개로 사용자 로그에서 실제 점유 프로세스 및 NFS 마운트/PXE 부팅을 확인한다.
