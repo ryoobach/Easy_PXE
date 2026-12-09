@@ -47,7 +47,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE Boot 1.67";MinimumSize=new Size(780,700);Size=new Size(800,760);
+        Text="Easy PXE Boot 1.68";MinimumSize=new Size(780,700);Size=new Size(800,760);
         StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(244,247,251);
         Font=new Font("Malgun Gothic",9.5F);ForeColor=navy;
         LoadSavedImagePath();
@@ -119,7 +119,7 @@ internal sealed class MainForm : Form
         var appIcon=new PictureBox{Location=new Point(28,24),Size=new Size(72,72),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
         if(Icon is not null)appIcon.Image=Icon.ToBitmap();
         var appName=new Label{Text="Easy PXE",Location=new Point(120,28),Size=new Size(270,34),Font=new Font("Malgun Gothic",19,FontStyle.Bold),ForeColor=navy};
-        var version=new Label{Text="버전  1.67",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
+        var version=new Label{Text="버전  1.68",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
         var date=new Label{Text="개발일  2026년 12월 9일",Location=new Point(122,94),Size=new Size(270,22),ForeColor=Color.FromArgb(91,112,143)};
         var line=new Panel{Location=new Point(28,124),Size=new Size(374,1),BackColor=Color.FromArgb(220,230,243)};
         var teamLogo=new PictureBox{Location=new Point(32,148),Size=new Size(104,104),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
@@ -398,6 +398,11 @@ internal sealed class MainForm : Form
                 transferText.Text="현재 작업: 클라이언트가 PXE 부팅을 요청했습니다. 부트 파일을 준비하고 전달합니다.";
                 status.Text="상태: 클라이언트 PXE 요청 확인";
             }
+            else if(message.Contains("NFS 서버 프로세스 비정상 종료 감지"))
+            {
+                serverState.Text="NFS 서버 중단";serverState.ForeColor=Color.Firebrick;stateDot.BackColor=Color.Firebrick;
+                transferText.Text=message;status.Text="상태: NFS 서버 프로세스가 종료되었습니다. 로그를 확인해 주세요.";
+            }
             else if(message.Contains("TFTP 전송 시작"))
             {
                 transfer.Style=ProgressBarStyle.Marquee;transfer.MarqueeAnimationSpeed=24;
@@ -444,10 +449,8 @@ internal sealed class MainForm : Form
         if(IsDisposed)return;
         activity.Items.Insert(0,DateTime.Now.ToString("HH:mm:ss")+"  "+message);
         while(activity.Items.Count>100)activity.Items.RemoveAt(activity.Items.Count-1);
-        int extent=activity.ClientSize.Width;
-        foreach(var item in activity.Items)
-            extent=Math.Max(extent,TextRenderer.MeasureText(item?.ToString()??string.Empty,activity.Font).Width+SystemInformation.VerticalScrollBarWidth+12);
-        activity.HorizontalExtent=extent;
+        int extent=TextRenderer.MeasureText(message,activity.Font).Width+SystemInformation.VerticalScrollBarWidth+12;
+        if(extent>activity.HorizontalExtent)activity.HorizontalExtent=extent;
     }
 
 
@@ -498,7 +501,7 @@ internal sealed class MainForm : Form
             var lines=new System.Collections.Generic.List<string>
             {
                 "Easy PXE diagnostic log",
-                "App version: 1.67",
+                "App version: 1.68",
                 "Captured UTC: "+DateTime.UtcNow.ToString("O"),
                 "OS: "+Environment.OSVersion,
                 "Runtime: "+Environment.Version,

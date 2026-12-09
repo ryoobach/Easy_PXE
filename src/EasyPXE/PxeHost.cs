@@ -21,6 +21,9 @@ internal sealed class PxeHost : IDisposable
     private UdpClient? dhcp, tftp;
     private HttpListener? http;
     private Process? nfsServer;
+    private long nfsReadOperations,nfsGetAttrOperations,nfsAccessOperations,nfsOtherOperations;
+    private long squashfsReadOperations,squashfsGetAttrOperations,lastNfsSummaryTick;
+    private string lastNfsPath="";
     public event Action<string>? Activity;
     public event Action<long,long>? TransferProgress;
 
@@ -57,34 +60,41 @@ internal sealed class PxeHost : IDisposable
             };
             psi.ArgumentList.Add("-addr");psi.ArgumentList.Add(serverIp.ToString());psi.ArgumentList.Add("-log");psi.ArgumentList.Add("on");
             psi.ArgumentList.Add(imageRoot);psi.ArgumentList.Add("/images");
-            using var ready=new ManualResetEventSlim(false);
             nfsServer=new Process { StartInfo=psi, EnableRaisingEvents=true };
-            nfsServer.OutputDataReceived+=(_,e)=>
+            var nfsProcess=nfsServer;
+            nfsProcess.Exited+=(_,_) =>
+            {
+                if(stop.IsCancellationRequested)return;
+                try{Activity?.Invoke("NFS 서버 프로세스 비정상 종료 감지 · PID="+nfsProcess.Id+" · 종료 코드="+nfsProcess.ExitCode);}
+                catch(Exception ex){Activity?.Invoke("NFS 서버 종료 상태 기록 실패 · "+ex.Message);}
+            };
+            nfsProcess.OutputDataReceived+=(_,e)=>
             {
                 if(string.IsNullOrWhiteSpace(e.Data))return;
+                if(TryAggregateNfsOperation(e.Data))return;
                 Activity?.Invoke("WinNFSd · "+e.Data);
                 if(e.Data.Contains("Portmap daemon starts failed",StringComparison.OrdinalIgnoreCase))
                 {
                     LogNfsPortOwners();
                     LogNfsPortEnvironment();
                 }
-                if(e.Data.Contains("Listening on",StringComparison.OrdinalIgnoreCase))ready.Set();
             };
-            nfsServer.ErrorDataReceived+=(_,e)=>{if(!string.IsNullOrWhiteSpace(e.Data))Activity?.Invoke("WinNFSd 오류 · "+e.Data);};
-            if(!nfsServer.Start())throw new InvalidOperationException("NFS 서버 프로세스를 시작하지 못했습니다.");
+            nfsProcess.ErrorDataReceived+=(_,e)=>{if(!string.IsNullOrWhiteSpace(e.Data))Activity?.Invoke("WinNFSd 오류 · "+e.Data);};
+            if(!nfsProcess.Start())throw new InvalidOperationException("NFS 서버 프로세스를 시작하지 못했습니다.");
             // Keep StandardInput open for the lifetime of the server process.
-            nfsServer.BeginOutputReadLine();
-            nfsServer.BeginErrorReadLine();
+            nfsProcess.BeginOutputReadLine();
+            nfsProcess.BeginErrorReadLine();
 
-            // Redirected console output can be buffered. Confirm the RPC sockets
-            // owned by WinNFSd rather than requiring a particular output sentence.
+            // Do not use a disposable stdout-signalled event here: redirected output
+            // can arrive after StartAsync returns. Poll the process-owned RPC sockets.
+            Interlocked.Exchange(ref lastNfsSummaryTick,Environment.TickCount64);
             bool listening=false;
             var startupTimer=Stopwatch.StartNew();
             while(startupTimer.Elapsed<TimeSpan.FromSeconds(15))
             {
-                if(nfsServer.HasExited)
-                    throw new InvalidOperationException("NFS 서버가 시작 중 종료되었습니다. 종료 코드: "+nfsServer.ExitCode);
-                if(ready.IsSet || IsNfsProcessListening(nfsServer.Id))
+                if(nfsProcess.HasExited)
+                    throw new InvalidOperationException("NFS 서버가 시작 중 종료되었습니다. 종료 코드: "+nfsProcess.ExitCode);
+                if(IsNfsProcessListening(nfsProcess.Id))
                 {
                     listening=true;
                     break;

@@ -534,3 +534,12 @@
 - Latest user log logs/EasyPXE_20261209_230313_543_feeeb5b6.txt was found in the repository. It identifies app version 1.66, Windows 10.0.18363.0, Bodhi 7.0.0-64, and shows WinNFSd NFS READ/GETATTR/ACCESS activity against the prepared image, including repeated reads of casper/initrd.gz and reads under .disk and casper. This proves the client reached the NFS service and requested image files; it does not prove the root filesystem mounted or the desktop completed boot. The captured log contains no DHCP/TFTP/HTTP activity entries, so do not infer those stages from this excerpt.
 - Keep all visible, assembly, diagnostic-log, workflow, package and artifact version strings aligned at 1.67. Windows x64 only. CI success and physical Bodhi/R60 boot success are separate acceptance checks.
 - Build result: pending.
+
+
+## 1.68 사용자 실기동 실패 및 진단 개선
+- 사용자 테스트 결과: 1.67에서도 서버 앱이 다운/응답 불가 상태가 되었고, 삼성 R60 클라이언트는 Bodhi의 이전과 같은 부팅 지점에서 멈춤. 사용자 보고를 실패로 기록하며, NFS/클라이언트 부팅 성공으로 처리하지 않음.
+- 로그 `logs/EasyPXE_20261209_231928_011_d4efa493.txt`: App version 1.67, Windows 10.0.18363.0, Bodhi 7.0 ISO. NFS READ는 initrd와 metadata에 대해 기록되었으나 `casper/filesystem.squashfs`에는 GETATTR만 있고 READ는 없음. DHCP/TFTP/HTTP 단계 기록은 최근 100개 활동 항목에서 밀려나 확인 불가하므로, 해당 단계가 성공/실패했다고 추정하지 않음.
+- 소스 검토 결과 WinNFSd stdout의 모든 NFS 요청을 UI 이벤트로 전달했고, UI는 항목 추가 때마다 목록 전체의 텍스트 폭을 재측정했다. 요청 로그가 몰릴 경우 UI 큐와 렌더링을 과도하게 점유할 수 있는 구조를 확인.
+- 1.68 수정: 일반 NFS 요청은 UI에서 5초 단위 집계로 처리하고 squashfs READ/GETATTR 수를 분리 집계. WinNFSd 비정상 종료 PID/종료 코드 이벤트 추가. 폐기된 readiness 이벤트에 뒤늦은 stdout callback이 접근할 수 있는 경합 제거. 활동 목록 텍스트 폭 계산을 신규 행 1개로 제한.
+- 정식 버전은 1.68 유지. CI 성공, 패키지 검증, 사용자 R60 실기동 결과를 각각 별도 기록.
+- Build result: pending.
