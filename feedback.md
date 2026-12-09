@@ -408,3 +408,12 @@
 - CI result: pending. Physical tests for Bodhi, HamoniKR, Zorin and Windows PE: pending. No boot success is claimed by this source change alone.
 
 - CI workflow repair: corrected the 1.56 workflow file after the first malformed workflow attempt. The repaired workflow now downloads and validates WinNFSd and wimboot before compiling and packaging. Rebuild status: pending.
+
+
+## 1.56 WinNFSd immediate-exit correction
+- 사용자 실기동 결과: PXE 서버 시작 실패, 상세 메시지 "시작 직후 종료되었습니다. 종료코드 0".
+- WinNFSd 2.4.0 공식 소스 `src/winnfsd.cpp`의 `inputCommand()`는 서버 RPC 서비스 초기화 후 `fgets(command, 20, stdin)` 입력 루프를 계속 실행한다. 표준 입력이 EOF이면 대화형 루프가 정상 종료 경로로 빠질 수 있으므로, 기존 숨김 실행 방식에서 표준 입력을 연결하지 않은 것이 즉시 종료의 원인으로 확인됨.
+- 수정: WinNFSd를 표준 입력/출력/오류 리디렉션으로 실행하고 표준 입력 스트림을 프로세스 수명 동안 열린 상태로 유지. stdout/stderr를 앱 활동 로그에 연결. 임의의 500ms 생존 확인을 제거하고, WinNFSd가 실제로 출력하는 `Listening on` 문구를 최대 8초 동안 기다려 NFS 준비 완료를 판정. 프로세스 종료 또는 준비 시간 초과는 명확한 실패로 표시.
+- WinNFSd 공식 README의 CLI 인자와 실행 예시를 대조했으며 기존 `-addr <IP> -log on <imageRoot> /images` 인자 순서는 유효함.
+- 소스 수정 commit: 65c1e46dd44d5985557f0e5d1b6d3464da0c261f.
+- 버전은 1.56 유지. 수정본 CI 빌드 및 NFS 실제 마운트/클라이언트 PXE 부팅 검증 대기. 빌드 성공만으로 실제 Linux/Windows PE 부팅 성공을 주장하지 않음.
