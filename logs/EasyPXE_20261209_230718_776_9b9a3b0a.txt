@@ -1,0 +1,109 @@
+Easy PXE diagnostic log
+App version: 1.66
+Captured UTC: 2026-12-09T23:07:18.7771073Z
+OS: Microsoft Windows NT 10.0.18363.0
+Runtime: 8.0.34
+Selected image: bodhi-7.0.0-64.iso
+Current status: 상태: 실제 전송 데이터량을 측정 중
+
+Activity (newest first):
+08:07:18  GitHub 로그 전송 시작
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\preseed\Packages.gz  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\preseed\Packages.lz4  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\preseed\Packages.zst  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\preseed\Packages  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\preseed\InRelease  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\preseed\Release.gpg  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\preseed\.aptignr  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS ACCESS \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\preseed  
+08:06:57  WinNFSd · [08:06:50] NFS READDIRPLUS \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43legacy-installer  
+08:06:57  WinNFSd · [08:06:50] NFS GETATTR \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43legacy-installer  
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43legacy-installer\i18n  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43legacy-installer\Sources.lzma  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43legacy-installer\Sources.bz2  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43legacy-installer\Sources.xz  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43legacy-installer\Sources.gz  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43legacy-installer\Sources.lz4  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43legacy-installer\Sources.zst  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43legacy-installer\Sources  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43legacy-installer\Packages.lzma  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43legacy-installer\Packages.bz2  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43legacy-installer\Packages.xz  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43legacy-installer\Packages.gz  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43legacy-installer\Packages.lz4  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43legacy-installer\Packages.zst  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43legacy-installer\Packages  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43legacy-installer\InRelease  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43legacy-installer\Release.gpg  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43legacy-installer\.aptignr  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS ACCESS \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43legacy-installer  
+08:06:57  WinNFSd · [08:06:50] NFS READDIRPLUS \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43-installer  
+08:06:57  WinNFSd · [08:06:50] NFS GETATTR \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43-installer  
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43-installer\i18n  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43-installer\Sources.lzma  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43-installer\Sources.bz2  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43-installer\Sources.xz  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43-installer\Sources.gz  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43-installer\Sources.lz4  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43-installer\Sources.zst  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43-installer\Sources  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43-installer\Packages.lzma  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43-installer\Packages.bz2  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43-installer\Packages.xz  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43-installer\Packages.gz  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43-installer\Packages.lz4  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43-installer\Packages.zst  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43-installer\Packages  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43-installer\InRelease  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43-installer\Release.gpg  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43-installer\.aptignr  NOENT
+08:06:57  WinNFSd · [08:06:50] NFS ACCESS \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\firmware-b43-installer  
+08:06:57  WinNFSd · [08:06:50] NFS READDIRPLUS \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f  
+08:06:57  WinNFSd · [08:06:50] NFS GETATTR \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f  
+08:06:57  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\i18n  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\Sources.lzma  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\Sources.bz2  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\Sources.xz  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\Sources.gz  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\Sources.lz4  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\Sources.zst  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\Sources  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\Packages.lzma  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\Packages.bz2  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\Packages.xz  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\Packages.gz  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\Packages.lz4  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\Packages.zst  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\Packages  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\InRelease  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\Release.gpg  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f\.aptignr  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS ACCESS \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\f  
+08:06:56  WinNFSd · [08:06:50] NFS READDIRPLUS \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b\bcmwl  
+08:06:56  WinNFSd · [08:06:50] NFS GETATTR \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b\bcmwl  
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b\bcmwl\i18n  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b\bcmwl\Sources.lzma  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b\bcmwl\Sources.bz2  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b\bcmwl\Sources.xz  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b\bcmwl\Sources.gz  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b\bcmwl\Sources.lz4  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b\bcmwl\Sources.zst  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b\bcmwl\Sources  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b\bcmwl\Packages.lzma  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b\bcmwl\Packages.bz2  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b\bcmwl\Packages.xz  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b\bcmwl\Packages.gz  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b\bcmwl\Packages.lz4  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b\bcmwl\Packages.zst  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b\bcmwl\Packages  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b\bcmwl\InRelease  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b\bcmwl\Release.gpg  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b\bcmwl\.aptignr  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS ACCESS \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b\bcmwl  
+08:06:56  WinNFSd · [08:06:50] NFS READDIRPLUS \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b  
+08:06:56  WinNFSd · [08:06:50] NFS GETATTR \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b  
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b\i18n  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b\Sources.lzma  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b\Sources.bz2  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b\Sources.xz  NOENT
+08:06:56  WinNFSd · [08:06:50] NFS LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\pool\restricted\b\Sources.gz  NOENT
