@@ -396,4 +396,5 @@
 - 원인 판단: ISO9660에서 복사된 파일/폴더의 읽기 전용 속성이 준비 캐시에 남아 기존 파일 덮어쓰기 및 캐시 재귀 삭제를 차단할 가능성이 높음.
 - 수정: 이미지 파일을 캐시에 복사한 뒤 읽기 전용 속성을 제거하고, 캐시 삭제 전 하위 파일/폴더 속성을 정규화. Linux 커널/initrd 및 Windows 부팅 파일 복사, PXE 펌웨어 캐시 덮어쓰기에도 동일한 안전 복사 함수를 사용.
 - 앱 제목, 정보창, 진단 로그, Version/FileVersion/InformationalVersion 및 Actions artifact 이름을 1.55로 통일.
-- CI 빌드 및 실제 Windows 10 1909 Bodhi 이미지 재시험: pending.
+- CI 빌드 결과: SUCCESS (Actions run #227, run ID 48222845942; commit b6ed164410e933e136965f5a7666e64ea1c88954). Artifact: `EasyPXE-1.55-x64` (artifact ID 16245414211, 1,185,917 bytes). x64 publish, portable package assembly 및 artifact upload 성공.
+- 실제 Windows 10 1909에서 Bodhi ISO 재시험: 대기. CI 성공은 사용자 PC의 접근 거부 문제가 해결되었거나 실제 PXE 부팅이 성공했다는 의미가 아님.
