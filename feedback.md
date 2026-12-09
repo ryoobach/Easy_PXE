@@ -424,3 +424,14 @@
 - Corrected WinNFSd process stdin lifetime/readiness implementation is retained.
 - Aligned project Version=1.57, FileVersion=1.57.0.0, InformationalVersion=1.57, workflow display label and package/artifact name EasyPXE-1.57-x64.
 - Earlier in-flight 1.56 runs are obsolete and must not be given to the user as the corrected build. 1.57 CI and client PXE validation pending.
+
+
+## 1.57 runtime failure follow-up
+- 1.57 CI build: SUCCESS (Actions run #247, run ID 48229568135; commit 7a26369fd0c6ea41b8a25ab554ff2775c15e102a).
+- Artifact: EasyPXE-1.57-x64 (artifact ID 16249867502). The package was delivered to the user.
+- User reported that PXE server startup still fails on 1.57.
+- Latest diagnostic log already present in the repository at the time of analysis is logs/EasyPXE_20261209_043442_536_8ba6ab35.txt; it identifies App version 1.56, Windows 10.0.18363.0, Bodhi Linux 7.0.0-64 and the WinNFSd message "Portmap daemon starts failed.". Do not claim this is a fresh 1.57 log.
+- WinNFSd source binds Portmap on TCP and UDP 111 before NFS 2049 and Mount 1058. Upstream WinNFSd issue #63 documents the same message caused by another hidden NFS daemon already running; the reporter resolved it by stopping/uninstalling the conflicting Cygwin NFS server. This is a strong diagnostic lead, not proof of the process on the user's PC.
+- Do not automatically terminate unrelated services. The 1.58 diagnostic build records TCP/UDP listeners on ports 111, 2049 and 1058, including PID, process name and executable path where accessible.
+- 1.57 has already succeeded as a build; therefore this follow-up is version 1.58. Keep all app/project/file/informational versions and artifact names aligned at 1.58.
+- 1.58 CI and physical PXE/NFS validation: pending.
