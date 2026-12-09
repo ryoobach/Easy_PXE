@@ -435,3 +435,10 @@
 - Do not automatically terminate unrelated services. The 1.58 diagnostic build records TCP/UDP listeners on ports 111, 2049 and 1058, including PID, process name and executable path where accessible.
 - 1.57 has already succeeded as a build; therefore this follow-up is version 1.58. Keep all app/project/file/informational versions and artifact names aligned at 1.58.
 - 1.58 CI and physical PXE/NFS validation: pending.
+
+
+## 1.58 embedded application version label correction
+- The 1.58 project metadata and artifact name were updated, but the user-provided 1.56 diagnostic log exposed that Program.cs still hard-coded the window title, About dialog version and diagnostic log App version as 1.56.
+- Corrected all three embedded labels in Program.cs to 1.58. This correction remains part of version 1.58; do not increment the version for this failed/inconsistent package.
+- Rebuild the corrected 1.58 package and verify the executable's visible title/About version and generated log version before delivery.
+- The previously delivered 1.58 artifact is superseded and must not be used.
