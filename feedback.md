@@ -379,3 +379,12 @@
 - 수정: ISO에 한해 `Get-DiskImage -ImagePath $p | Get-Volume`를 직접 사용해 해당 디스크 이미지의 볼륨을 조회. 불필요한 Get-Disk/Get-Partition 의존성을 제거하고, 기존 볼륨 크기 및 내부 파일 합계 검증은 유지.
 - 정식 버전은 1.54 유지. 1.54 CI 빌드 결과는 이전 기록에서 pending이므로 성공 전 버전 번호를 올리지 않음.
 - CI 빌드 및 Windows 10 1909 실제 Bodhi 마운트/추출 재시험 대기.
+
+## 1.54 빌드 성공 및 Bodhi PXE 재시험 로그
+- Actions run #222 (run ID 48220569256), commit 8c0f44ffacacb7fd29c9f016ba672320aeea4513: SUCCESS.
+- Artifact: EasyPXE-1.54-x64 (artifact ID 16243839451, 1,185,543 bytes). x64 publish, package assembly, artifact upload 모두 성공.
+- 사용자 후속 로그: `logs/EasyPXE_20261209_033208_526_14d1b122.txt`. 앱 버전 1.54, Windows 10.0.18363.0, Bodhi 7.0.0 ISO.
+- Bodhi ISO 분석 및 이미지 준비 완료: Bodhi Linux 22.04, x64. 원본 ISO는 1,290,584,064 bytes이며, 서버 추출 이미지 캐시에서 커널/initrd 준비 완료. 50GB 비정상 추출 문제는 이번 로그에서 재현되지 않음.
+- PXE DHCP 및 iPXE 체인로딩 확인. vmlinuz 11,586,408 bytes와 initrd 117,857,411 bytes가 HTTP로 각각 100% 전송 완료. undionly.kpxe TFTP 옵션 ACK 재시도/시간초과 기록이 있으나 이후 boot.ipxe 요청 및 커널/initrd 전송이 진행됨.
+- 이 로그에는 filesystem.squashfs 요청/전송 기록과 실제 Bodhi 라이브 환경 진입 기록이 없음. 따라서 이미지 준비 및 커널/initrd 전달은 성공, 실제 라이브 부팅은 미확인으로 기록.
+- 버전 관리: 1.54는 성공 빌드로 확정. 이후 새 기능/수정 빌드는 1.55부터 시작. 실패한 1.55 시도는 1.55로 재빌드하며 성공 전에는 1.56으로 올리지 않는다. 앱 표시/Assembly/File/InformationalVersion/ZIP artifact 이름을 모두 동일 버전으로 맞춘다.
