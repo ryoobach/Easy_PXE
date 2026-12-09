@@ -516,3 +516,12 @@
 - Windows 방화벽 전체 프로필 상태와 EasyPXE UDP 67·69 및 HTTP 8080 허용 규칙의 실제 등록 내용을 로그에 남긴다. 방화벽 명령 결과도 별도로 기록하여 명령 성공과 규칙 적용 상태를 구분한다.
 - 네트워크/방화벽 설정은 진단 목적으로 읽기만 하며, 기존 네트워크 정책이나 타사 서비스를 임의 변경/중지하지 않는다.
 - 1.65 합격 기준: x64 CI 빌드 성공, 앱/어셈블리/정보창/로그/아티팩트 버전 일치, ZIP 구조 검증. 실제 DHCP 수신 및 클라이언트 PXE 부팅은 사용자 실기동 로그로 별도 판정한다.
+
+
+## 1.66 network and firewall diagnostic build
+- Build from the latest 1.65 source baseline, including the DHCP socket binding/broadcast, selected Ethernet adapter, Windows Firewall profile and EasyPXE inbound-rule diagnostics.
+- Keep the existing read-only diagnostic behavior; do not automatically change unrelated network settings or stop third-party services.
+- Align the window title, About version, diagnostic log version, assembly/file/informational versions, workflow label, package directory and Actions artifact name to 1.66.
+- Target: Windows x64 portable package, one extraction, top-level EasyPXE.exe with BootFiles and Resources folders.
+- CI build, artifact/package integrity, and real client DHCP/PXE boot are separate checks. Do not claim client boot success based only on CI.
+- Build result: pending.

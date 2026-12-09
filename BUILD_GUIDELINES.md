@@ -190,3 +190,10 @@
 - 1.64 사용자 로그에서 서버 서비스는 정상 준비됐으나 DHCP 수신 패킷이 한 건도 없었다. 1.65에서는 DHCP UDP 소켓의 실제 바인딩 주소/브로드캐스트 설정, 선택 어댑터의 링크 및 IPv4 구성, Windows 방화벽 프로필과 EasyPXE 인바운드 규칙의 실제 상태를 로그로 확인한다.
 - 방화벽 명령 실행 결과와 실제 등록 규칙을 별도로 기록한다. 네트워크 설정은 읽기 전용으로 진단하며 임의 변경하지 않는다.
 - CI 성공은 PXE 클라이언트 DHCP 수신 및 실제 부팅 성공과 구분한다.
+
+
+## 1.66 build
+- Build the latest 1.65 network/firewall diagnostic source as 1.66.
+- Keep every visible, assembly, diagnostic-log, workflow, package and artifact version string aligned at 1.66.
+- Windows x64 only; one-extraction portable package with EasyPXE.exe at the top level and BootFiles/Resources folders.
+- Advance to 1.67 only after a successful build and baseline package validation. A failed attempt remains 1.66.
