@@ -1,0 +1,34 @@
+Easy PXE diagnostic log
+App version: 1.54
+Captured UTC: 2026-12-09T03:39:12.5587106Z
+OS: Microsoft Windows NT 10.0.18363.0
+Runtime: 8.0.34
+Selected image: bodhi-7.0.0-64.iso
+Current status: 상태: 이미지 준비 실패
+
+Activity (newest first):
+12:39:12  GitHub 로그 전송 시작
+12:38:22  진단 상세 · System.UnauthorizedAccessException: Access to the path 'base_installable' is denied.
+   at System.IO.FileSystem.RemoveDirectoryRecursive(String fullPath, WIN32_FIND_DATA& findData, Boolean topLevel)
+   at System.IO.FileSystem.RemoveDirectory(String fullPath, Boolean recursive)
+   at EasyPXE.ImageAnalyzer.AnalyzeAndPrepare(String imagePath, String preparedRoot, String bootRoot, Action`1 report, Action`2 progress)
+   at EasyPXE.MainForm.<>c__DisplayClass41_1.<PrepareImageAsync>b__0()
+   at System.Threading.Tasks.Task`1.InnerInvoke()
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at EasyPXE.MainForm.PrepareImageAsync()
+12:38:22  이미지 준비 실패 · Access to the path 'base_installable' is denied.
+12:38:22  기존 이미지 캐시 확인 실패 · 새로 압축 해제 예정 · Access to the path 'C:\Users\Administrator\AppData\Local\EasyPXE\BootFiles\casper\vmlinuz' is denied.
+12:38:22  PXE 부팅 파일 캐시 위치 · C:\Users\Administrator\AppData\Local\EasyPXE\BootFiles
+12:38:22  PXE 펌웨어 파일 준비 · undionly.kpxe · 79,446 bytes
+12:38:22  PXE 펌웨어 파일 준비 · ipxe.efi · 1,148,416 bytes
+12:38:22  원본 이미지 크기 · 1,290,584,064 bytes · 원본은 변경하지 않음
+12:38:22  이미지 준비 시작 · D:\recovery\windows backup\bodhi-7.0.0-64.iso
+12:38:20  원본 이미지 확인 · 1,290,584,064 bytes · 저장 위치에서 직접 읽기
+12:38:20  부팅 이미지 선택 · D:\recovery\windows backup\bodhi-7.0.0-64.iso
+12:38:14  기존 이미지 준비 기록 없음 · 압축풀기 필요
+12:38:14  기존 이미지 캐시 확인 실패 · 새로 압축 해제 예정 · Access to the path 'C:\Users\Administrator\AppData\Local\EasyPXE\BootFiles\casper\vmlinuz' is denied.
+12:38:14  이전 부팅 이미지 경로 복원 · D:\recovery\windows backup\bodhi-7.0.0-64.iso
