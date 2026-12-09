@@ -525,3 +525,12 @@
 - Target: Windows x64 portable package, one extraction, top-level EasyPXE.exe with BootFiles and Resources folders.
 - CI build, artifact/package integrity, and real client DHCP/PXE boot are separate checks. Do not claim client boot success based only on CI.
 - Build result: pending.
+
+
+## 1.67 server-stage wording and Bodhi runtime log
+- User selected the next build version as 1.67. Keep this version until the x64 CI build and baseline package validation succeed.
+- Replace the old "압축풀기" main action with the three-stage user flow: "서버 준비" (analyze/extract/cache the selected image), "서버 연결" (start PXE services after image preparation), and "서버 해제" (stop services, remove temporary firewall rules, and restore any changed adapter address).
+- After server shutdown, return to "서버 연결" when the prepared image is still valid; otherwise return to "서버 준비". Align button text, progress dialog, help text, and activity messages.
+- Latest user log logs/EasyPXE_20261209_230313_543_feeeb5b6.txt was found in the repository. It identifies app version 1.66, Windows 10.0.18363.0, Bodhi 7.0.0-64, and shows WinNFSd NFS READ/GETATTR/ACCESS activity against the prepared image, including repeated reads of casper/initrd.gz and reads under .disk and casper. This proves the client reached the NFS service and requested image files; it does not prove the root filesystem mounted or the desktop completed boot. The captured log contains no DHCP/TFTP/HTTP activity entries, so do not infer those stages from this excerpt.
+- Keep all visible, assembly, diagnostic-log, workflow, package and artifact version strings aligned at 1.67. Windows x64 only. CI success and physical Bodhi/R60 boot success are separate acceptance checks.
+- Build result: pending.
