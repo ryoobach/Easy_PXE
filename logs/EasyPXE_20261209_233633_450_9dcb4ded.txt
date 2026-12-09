@@ -1,0 +1,109 @@
+Easy PXE diagnostic log
+App version: 1.67
+Captured UTC: 2026-12-09T23:36:33.4510891Z
+OS: Microsoft Windows NT 10.0.18363.0
+Runtime: 8.0.34
+Selected image: bodhi-7.0.0-64.iso
+Current status: 상태: 실제 전송 데이터량을 측정 중
+
+Activity (newest first):
+08:36:33  GitHub 로그 전송 시작
+08:36:28  GitHub 로그 저장 성공 · logs/EasyPXE_20261209_233626_641_626c4c87.txt
+08:36:26  GitHub 로그 전송 시작
+08:36:26  WinNFSd · [08:33:30] NFS GETATTR \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\dists\jammy  
+08:36:26  WinNFSd · [08:33:30] NFS GETATTR \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\dists  
+08:36:26  WinNFSd · [08:33:30] NFS ACCESS \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\.disk\base_installable  
+08:36:26  WinNFSd · [08:33:30] NFS GETATTR \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\.disk\base_installable  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\.disk\info  
+08:36:26  WinNFSd · [08:33:30] NFS GETATTR \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\.disk\info  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\.disk\cd_type  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\.disk\cd_type  
+08:36:26  WinNFSd · [08:33:30] NFS ACCESS \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\.disk\cd_type  
+08:36:26  WinNFSd · [08:33:30] NFS GETATTR \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\.disk\cd_type  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\.disk\release_notes_url  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\.disk\release_notes_url  
+08:36:26  WinNFSd · [08:33:30] NFS ACCESS \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\.disk\release_notes_url  
+08:36:26  WinNFSd · [08:33:30] NFS GETATTR \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\.disk\release_notes_url  
+08:36:26  WinNFSd · [08:33:30] NFS GETATTR \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\.disk  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\preseed\custom.seed  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\preseed\custom.seed  
+08:36:26  WinNFSd · [08:33:30] NFS ACCESS \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\preseed\custom.seed  
+08:36:26  WinNFSd · [08:33:30] NFS GETATTR \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\preseed\custom.seed  
+08:36:26  WinNFSd · [08:33:30] NFS GETATTR \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\preseed  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.manifest  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.manifest  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.manifest  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.manifest  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.manifest  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.manifest  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.manifest  
+08:36:26  WinNFSd · [08:33:30] NFS ACCESS \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.manifest  
+08:36:26  WinNFSd · [08:33:30] NFS GETATTR \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.manifest  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.size  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.size  
+08:36:26  WinNFSd · [08:33:30] NFS ACCESS \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.size  
+08:36:26  WinNFSd · [08:33:30] NFS GETATTR \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.size  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.manifest-remove  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.manifest-remove  
+08:36:26  WinNFSd · [08:33:30] NFS ACCESS \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.manifest-remove  
+08:36:26  WinNFSd · [08:33:30] NFS GETATTR \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.manifest-remove  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:26  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:25  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:25  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:25  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:25  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:25  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:25  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:25  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:25  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:25  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:25  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:25  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:25  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:25  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:25  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:25  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:25  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:25  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:25  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:25  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:25  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
+08:36:25  WinNFSd · [08:33:30] NFS READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz  
