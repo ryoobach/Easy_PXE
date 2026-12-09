@@ -398,3 +398,11 @@
 - 앱 제목, 정보창, 진단 로그, Version/FileVersion/InformationalVersion 및 Actions artifact 이름을 1.55로 통일.
 - CI 빌드 결과: SUCCESS (Actions run #227, run ID 48222845942; commit b6ed164410e933e136965f5a7666e64ea1c88954). Artifact: `EasyPXE-1.55-x64` (artifact ID 16245414211, 1,185,917 bytes). x64 publish, portable package assembly 및 artifact upload 성공.
 - 실제 Windows 10 1909에서 Bodhi ISO 재시험: 대기. CI 성공은 사용자 PC의 접근 거부 문제가 해결되었거나 실제 PXE 부팅이 성공했다는 의미가 아님.
+
+
+## 1.56 Linux NFS and Windows PE profile implementation
+- Source baseline: successful 1.55. Keep the version at 1.56 until CI succeeds.
+- Replace the Linux `fetch=filesystem.squashfs` kernel argument with `boot=casper|live netboot=nfs nfsroot=<server>:/images nfsopts=vers=3,tcp`. This is intended to mount the server-exported prepared ISO directory on demand and avoid downloading the squashfs into client RAM.
+- Add WinNFSd 2.4.0 as the Windows-hosted NFSv3 service. It is bound to the PXE server address, exports the prepared image root as `/images`, and is stopped with the PXE host. Add a temporary firewall application rule for the helper process.
+- Add official iPXE wimboot to the package and generate a Windows PE boot script using the ISO's `boot/BCD`, `boot/boot.sdi` and `sources/boot.wim`. Windows PE is enabled only when all three files exist. XP/98 and other legacy media are not declared supported.
+- CI result: pending. Physical tests for Bodhi, HamoniKR, Zorin and Windows PE: pending. No boot success is claimed by this source change alone.
