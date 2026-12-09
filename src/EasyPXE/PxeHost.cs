@@ -45,13 +45,35 @@ internal sealed class PxeHost : IDisposable
         {
             string nfsPath=Path.Combine(AppContext.BaseDirectory,"BootFiles","WinNFSd.exe");
             if(!File.Exists(nfsPath))throw new FileNotFoundException("Linux 네트워크 파일시스템 서버가 패키지에 없습니다.",nfsPath);
-            var psi=new ProcessStartInfo(nfsPath){UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=AppContext.BaseDirectory};
+            // WinNFSd runs an interactive stdin command loop after starting its RPC services.
+            // If stdin is left unattached, fgets() receives EOF and the server exits immediately.
+            var psi=new ProcessStartInfo(nfsPath)
+            {
+                UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=AppContext.BaseDirectory,
+                RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true
+            };
             psi.ArgumentList.Add("-addr");psi.ArgumentList.Add(serverIp.ToString());psi.ArgumentList.Add("-log");psi.ArgumentList.Add("on");
             psi.ArgumentList.Add(imageRoot);psi.ArgumentList.Add("/images");
-            nfsServer=Process.Start(psi)??throw new InvalidOperationException("NFS 서버 프로세스를 시작하지 못했습니다.");
-            Thread.Sleep(500);
-            if(nfsServer.HasExited)throw new InvalidOperationException("NFS 서버가 시작 직후 종료되었습니다. 종료 코드: "+nfsServer.ExitCode);
-            Activity?.Invoke("NFSv3 서버 시작 · "+serverIp+":/images · ISO 추출 디렉터리 실시간 공유 · RAM 전체 복사 없음");
+            using var ready=new ManualResetEventSlim(false);
+            nfsServer=new Process { StartInfo=psi, EnableRaisingEvents=true };
+            nfsServer.OutputDataReceived+=(_,e)=>
+            {
+                if(string.IsNullOrWhiteSpace(e.Data))return;
+                Activity?.Invoke("WinNFSd · "+e.Data);
+                if(e.Data.Contains("Listening on",StringComparison.OrdinalIgnoreCase))ready.Set();
+            };
+            nfsServer.ErrorDataReceived+=(_,e)=>{if(!string.IsNullOrWhiteSpace(e.Data))Activity?.Invoke("WinNFSd 오류 · "+e.Data);};
+            if(!nfsServer.Start())throw new InvalidOperationException("NFS 서버 프로세스를 시작하지 못했습니다.");
+            // Keep StandardInput open for the lifetime of the server process.
+            nfsServer.BeginOutputReadLine();
+            nfsServer.BeginErrorReadLine();
+            if(!ready.Wait(TimeSpan.FromSeconds(8)))
+            {
+                if(nfsServer.HasExited)throw new InvalidOperationException("NFS 서버가 시작 직후 종료되었습니다. 종료 코드: "+nfsServer.ExitCode);
+                throw new TimeoutException("NFS 서버 준비 시간 초과 · WinNFSd의 'Listening on' 응답을 확인하지 못했습니다.");
+            }
+            if(nfsServer.HasExited)throw new InvalidOperationException("NFS 서버 준비 직후 종료되었습니다. 종료 코드: "+nfsServer.ExitCode);
+            Activity?.Invoke("NFSv3 서버 준비 완료 · "+serverIp+":/images · NFS RPC 수신 대기 · ISO 추출 디렉터리 실시간 공유");
         }
         if(Directory.Exists(root))
         {
