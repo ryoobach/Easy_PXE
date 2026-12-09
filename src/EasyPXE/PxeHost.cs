@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -19,6 +20,7 @@ internal sealed class PxeHost : IDisposable
     private readonly CancellationTokenSource stop = new();
     private UdpClient? dhcp, tftp;
     private HttpListener? http;
+    private Process? nfsServer;
     public event Action<string>? Activity;
     public event Action<long,long>? TransferProgress;
 
@@ -39,6 +41,18 @@ internal sealed class PxeHost : IDisposable
         Activity?.Invoke("선택한 원본 이미지 · "+Path.GetFullPath(iso)+" · "+new FileInfo(iso).Length.ToString("N0")+" bytes · 원본 ISO 전체는 HTTP로 제공하지 않음");
         Activity?.Invoke("서버 추출 이미지 루트 · "+Path.GetFullPath(imageRoot));
         Activity?.Invoke("TFTP/커널 캐시 경로 · "+Path.GetFullPath(root));
+        if(analysis.IsLinuxLive)
+        {
+            string nfsPath=Path.Combine(AppContext.BaseDirectory,"BootFiles","WinNFSd.exe");
+            if(!File.Exists(nfsPath))throw new FileNotFoundException("Linux 네트워크 파일시스템 서버가 패키지에 없습니다.",nfsPath);
+            var psi=new ProcessStartInfo(nfsPath){UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=AppContext.BaseDirectory};
+            psi.ArgumentList.Add("-addr");psi.ArgumentList.Add(serverIp.ToString());psi.ArgumentList.Add("-log");psi.ArgumentList.Add("on");
+            psi.ArgumentList.Add(imageRoot);psi.ArgumentList.Add("/images");
+            nfsServer=Process.Start(psi)??throw new InvalidOperationException("NFS 서버 프로세스를 시작하지 못했습니다.");
+            Thread.Sleep(500);
+            if(nfsServer.HasExited)throw new InvalidOperationException("NFS 서버가 시작 직후 종료되었습니다. 종료 코드: "+nfsServer.ExitCode);
+            Activity?.Invoke("NFSv3 서버 시작 · "+serverIp+":/images · ISO 추출 디렉터리 실시간 공유 · RAM 전체 복사 없음");
+        }
         if(Directory.Exists(root))
         {
             foreach(string file in Directory.GetFiles(root,"*",SearchOption.TopDirectoryOnly))
@@ -296,8 +310,14 @@ internal sealed class PxeHost : IDisposable
             if(path=="/boot.ipxe")
             {
                 Activity?.Invoke("iPXE 스크립트 요청 · "+c.Request.RemoteEndPoint?.Address);
-                string kernelArgs=BuildCasperKernelArguments();
-                string script=$"#!ipxe\necho Easy PXE - extracted image network boot\ndhcp\necho Loading Linux kernel...\nkernel http://{serverIp}:8080/casper/vmlinuz {kernelArgs}\necho Loading initrd...\ninitrd http://{serverIp}:8080/casper/initrd\necho Starting live system...\nboot\n";
+                string script;
+                if(analysis.IsWindowsPe)
+                    script=$"#!ipxe\necho Easy PXE - Windows PE via wimboot\ndhcp\nkernel http://{serverIp}:8080/windows/wimboot\ninitrd http://{serverIp}:8080/image/boot/BCD BCD\ninitrd http://{serverIp}:8080/image/boot/boot.sdi boot.sdi\ninitrd http://{serverIp}:8080/image/sources/boot.wim boot.wim\nboot\n";
+                else
+                {
+                    string kernelArgs=BuildNetworkKernelArguments();
+                    script=$"#!ipxe\necho Easy PXE - Linux NFS network boot\ndhcp\necho Loading Linux kernel...\nkernel http://{serverIp}:8080/casper/vmlinuz {kernelArgs}\necho Loading initrd...\ninitrd http://{serverIp}:8080/casper/initrd\necho Starting live system...\nboot\n";
+                }
                 var bytes=Encoding.UTF8.GetBytes(script);c.Response.ContentType="text/plain";c.Response.ContentLength64=bytes.Length;
                 if(c.Request.HttpMethod!="HEAD")await c.Response.OutputStream.WriteAsync(bytes,ct);
                 return;
@@ -306,6 +326,7 @@ internal sealed class PxeHost : IDisposable
             {
                 "/casper/vmlinuz"=>Path.Combine(root,"casper","vmlinuz"),
                 "/casper/initrd"=>Path.Combine(root,"casper","initrd"),
+                "/windows/wimboot"=>Path.Combine(root,"wimboot"),
                 _=>ResolveImagePath(path)
             };
             if(file is null||!File.Exists(file)){c.Response.StatusCode=404;Activity?.Invoke("HTTP 파일 없음 · "+path);return;}
@@ -319,14 +340,13 @@ internal sealed class PxeHost : IDisposable
         finally{try{c.Response.Close();}catch{}}
     }
 
-    private string BuildCasperKernelArguments()
+    private string BuildNetworkKernelArguments()
     {
-        string relative=analysis.SquashfsRelativePath??throw new InvalidOperationException("이미지에서 squashfs 경로를 찾지 못했습니다.");
-        string url="http://"+serverIp+":8080/image/"+string.Join("/",relative.Split('/').Select(Uri.EscapeDataString));
         string bootMode=analysis.BootFamily=="live"?"boot=live":"boot=casper";
         string special=analysis.OsName.Contains("Bodhi",StringComparison.OrdinalIgnoreCase)?" nomodeset":"";
-        Activity?.Invoke("Linux 네트워크 파일 부팅 · "+analysis.DisplayName+" · "+bootMode+" · fetch="+url+" · 원본 ISO 전체 전송 없음");
-        return "ip=dhcp "+bootMode+" fetch="+url+special+" ---";
+        string nfsRoot=serverIp+":/images";
+        Activity?.Invoke("Linux NFS 네트워크 부팅 · "+analysis.DisplayName+" · "+bootMode+" · netboot=nfs · nfsroot="+nfsRoot+" · NFSv3");
+        return "ip=dhcp "+bootMode+" netboot=nfs nfsroot="+nfsRoot+" nfsopts=vers=3,tcp"+special+" ---";
     }
 
     private string? ResolveImagePath(string requestPath)
@@ -438,6 +458,7 @@ internal sealed class PxeHost : IDisposable
 
     public void Dispose()
     {
-        stop.Cancel();try{dhcp?.Close();tftp?.Close();http?.Close();}catch{}stop.Dispose();
+        stop.Cancel();try{dhcp?.Close();tftp?.Close();http?.Close();}catch{}
+        try{if(nfsServer is { HasExited:false })nfsServer.Kill(true);}catch{}nfsServer?.Dispose();stop.Dispose();
     }
 }
