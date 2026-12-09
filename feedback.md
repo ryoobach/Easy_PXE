@@ -417,3 +417,10 @@
 - WinNFSd 공식 README의 CLI 인자와 실행 예시를 대조했으며 기존 `-addr <IP> -log on <imageRoot> /images` 인자 순서는 유효함.
 - 소스 수정 commit: 65c1e46dd44d5985557f0e5d1b6d3464da0c261f.
 - 버전은 1.56 유지. 수정본 CI 빌드 및 NFS 실제 마운트/클라이언트 PXE 부팅 검증 대기. 빌드 성공만으로 실제 Linux/Windows PE 부팅 성공을 주장하지 않음.
+
+
+## 1.57 versioning correction and WinNFSd stdin fix build
+- 1.56 had already completed a successful CI build before the user's runtime report. Therefore the subsequent corrected build must be 1.57; do not publish another corrected 1.56 package.
+- Corrected WinNFSd process stdin lifetime/readiness implementation is retained.
+- Aligned project Version=1.57, FileVersion=1.57.0.0, InformationalVersion=1.57, workflow display label and package/artifact name EasyPXE-1.57-x64.
+- Earlier in-flight 1.56 runs are obsolete and must not be given to the user as the corrected build. 1.57 CI and client PXE validation pending.
