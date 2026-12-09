@@ -602,7 +602,7 @@ internal sealed class MainForm : Form
             while(timer.ElapsedMilliseconds<10000)
             {
                 state=RunNetsh("interface ipv4 show addresses name="+Quote(adapterName));
-                bool listed=state.Split(new[]{'\\r','\\n'},StringSplitOptions.RemoveEmptyEntries)
+                bool listed=state.Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries)
                     .Any(line=>line.Split((char[]?)null,StringSplitOptions.RemoveEmptyEntries).Any(token=>token.Trim()==expected.ToString()));
                 if(listed)
                 {
@@ -625,7 +625,7 @@ internal sealed class MainForm : Form
         var check=await CheckAsync();
         if(!check.Ready)
         {
-            AddActivity("netsh IP 확인 실패 · "+adapterName+" · "+check.State.Replace("\\r"," ").Replace("\\n"," | "));
+            AddActivity("netsh IP 확인 실패 · "+adapterName+" · "+check.State.Replace("\r"," ").Replace("\n"," | "));
             string addOutput=RunNetsh("interface ipv4 add address name="+Quote(adapterName)+" address="+expected+" mask=255.255.255.0");
             AddActivity("다이렉트 서버 IP 재등록 명령 · "+(string.IsNullOrWhiteSpace(addOutput)?"netsh 출력 없음":addOutput.Trim()));
             check=await CheckAsync();
