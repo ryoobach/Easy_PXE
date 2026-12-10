@@ -553,3 +553,16 @@
 - 1.68 corrected rebuild: SUCCESS (Actions run #299, run ID 48432980284; commit 42bf47290a5474d090f3064c2795037e64de2ebc).
 - Artifact: `EasyPXE-1.68-x64`, artifact ID `16347861342`, size 1,387,175 bytes, SHA-256 `c9910616aecf4cc8b74cf4a3f785bda4b4dedfdae7450bd22bb939a194c6942f`.
 - ZIP validation: top-level `EasyPXE.exe`, `BootFiles/`, and `Resources/` confirmed; executable strings confirm window title and diagnostic version 1.68. Package contains BIOS/UEFI iPXE, wimboot, WinNFSd and GPL license. CI/package validation passed; client-side NFS/squashfs and R60 boot are not yet validated.
+
+
+## Easy PXE 2.0 방향 전환 승인 및 아키텍처 기준 (2026-12-10)
+- 사용자는 제품 방향을 Ventoy 유사 네트워크 부팅으로 전환하고 다음 정식 개발 버전을 2.0으로 확정했다. Easy PXE 자체가 Ventoy 역할을 하며, 별도 Ventoy 프로그램을 실행하지 않는다.
+- 서버 앱은 지정 폴더와 하위 폴더에서 ISO/WIM을 자동 검색하고, PXE 클라이언트에는 Easy PXE 브랜딩의 이미지 선택 메뉴를 표시한다. 클라이언트 메뉴에서 선택한 원본 이미지로 네트워크 부팅을 진행한다.
+- 기존의 단일 ISO 선택 → 서버 압축 해제 → 배포판별 커널/initrd 추출 → 단일 이미지 전송 프로파일 방식은 2.0 기본 흐름에서 벗어난다. 원본 ISO는 보존하고 공통 네트워크 부팅 경로를 우선한다.
+- 공식 iPXE 문서는 sanboot http://...iso HTTP SAN 부팅 예제를 제공하며 HTTP SAN 서버는 Range 요청을 지원해야 한다. 이를 ISO 직접 부팅의 첫 프로토타입 후보로 삼되, 모든 ISO/BIOS/UEFI에서 동작한다고 가정하지 않는다.
+- Windows WIM은 단독 부팅 ISO와 동일하지 않다. Windows PE 부팅 구성요소 및 wimboot 경로를 별도 설계하고, 필수 파일이 없는 WIM은 부팅 가능으로 오표시하지 않는다.
+- 필요하면 NBD/iSCSI/NFS/SMB 기반 공통 가상 디스크를 검토하되, 실제 클라이언트 초기화/호환성 근거 없이 프로토콜을 무작정 추가하지 않는다.
+- Ventoy/iVentoy의 독점 코드 또는 바이너리는 복사/재배포하지 않는다. 공개 기술 문서와 적법한 오픈소스 구성요소만 참고한다.
+- 단계별 검증: 폴더 카탈로그/동적 iPXE 메뉴 → HTTP Range ISO 부팅 → Windows WIM/PE 경로 → 추가 호환성 계층 → 다중 클라이언트 회귀. CI/패키지 검증과 실제 PXE 부팅 성공은 별도 기록한다.
+- 1.68은 마지막 1.x 기준 성공 빌드로 보존한다. 2.0 빌드 실패 시 버전 2.0을 유지하고, 성공 및 기본 패키지 검증 이후에만 다음 버전으로 증가시킨다.
+- 상세 설계는 EASYPXE_2.0_ARCHITECTURE.md에 기록했다. 이번 커밋은 설계/지침 반영이며, 아직 2.0 실행파일 빌드나 클라이언트 부팅 성공을 의미하지 않는다.
