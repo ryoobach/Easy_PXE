@@ -1,0 +1,109 @@
+Easy PXE diagnostic log
+App version: 2.02
+Captured UTC: 2026-12-10T22:00:01.3755273Z
+OS: Microsoft Windows NT 10.0.18363.0
+Runtime: 8.0.34
+Selected image: windows backup
+Current status: 상태: TFTP 전송 오류 · undionly.kpxe · TFTP 옵션 확인(ACK 0) 시간 초과
+
+Activity (newest first):
+07:00:01  GitHub 로그 전송 시작
+06:59:59  TFTP 전송 오류 · undionly.kpxe · TFTP 옵션 확인(ACK 0) 시간 초과
+06:59:59  TFTP 옵션 응답 대기 · undionly.kpxe · 재시도 5/5
+06:59:56  TFTP OACK 송신 · undionly.kpxe · 서버 TID=0.0.0.0:63336 · 대상=192.168.77.100:2071 · 재시도=5
+06:59:56  TFTP 옵션 응답 대기 · undionly.kpxe · 재시도 4/5
+06:59:53  TFTP OACK 송신 · undionly.kpxe · 서버 TID=0.0.0.0:63336 · 대상=192.168.77.100:2071 · 재시도=4
+06:59:53  TFTP 옵션 응답 대기 · undionly.kpxe · 재시도 3/5
+06:59:50  TFTP OACK 송신 · undionly.kpxe · 서버 TID=0.0.0.0:63336 · 대상=192.168.77.100:2071 · 재시도=3
+06:59:50  TFTP 옵션 응답 대기 · undionly.kpxe · 재시도 2/5
+06:59:47  TFTP OACK 송신 · undionly.kpxe · 서버 TID=0.0.0.0:63336 · 대상=192.168.77.100:2071 · 재시도=2
+06:59:47  TFTP 옵션 응답 대기 · undionly.kpxe · 재시도 1/5
+06:59:44  TFTP OACK 송신 · undionly.kpxe · 서버 TID=0.0.0.0:63336 · 대상=192.168.77.100:2071 · 재시도=1
+06:59:44  TFTP 세션 시작 · undionly.kpxe · 클라이언트=192.168.77.100:2071 · 서버 TID=0.0.0.0:63336 · 옵션=blksize=1456
+06:59:44  TFTP 요청 수신 · undionly.kpxe · 파일 79,446 bytes · 192.168.77.100
+06:59:44  TFTP RRQ 수신 · 요청=undionly.kpxe? · 정규화=undionly.kpxe · 모드=octet · 클라이언트=192.168.77.100:2071 · 옵션=blksize=1456
+06:59:44  TFTP 파일 크기 조회 응답 · undionly.kpxe · 79,446 bytes · 후속 RRQ 대기
+06:59:44  TFTP 세션 시작 · undionly.kpxe · 클라이언트=192.168.77.100:2070 · 서버 TID=0.0.0.0:63335 · 옵션=tsize=0
+06:59:44  TFTP 요청 수신 · undionly.kpxe · 파일 79,446 bytes · 192.168.77.100
+06:59:44  TFTP RRQ 수신 · 요청=undionly.kpxe? · 정규화=undionly.kpxe · 모드=octet · 클라이언트=192.168.77.100:2070 · 옵션=tsize=0
+06:59:44  PXE 요청 처리 · DHCP REQUEST · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · undionly.kpxe
+06:59:44  DHCP 응답 송신 · ACK · 목적지 255.255.255.255:68 · XID=7A-5B-7A-52 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=undionly.kpxe
+06:59:44  DHCP 메시지 해석 · REQUEST · XID=7A-5B-7A-52 · MAC=00:13:77:5B:7A:52
+06:59:44  DHCP UDP 패킷 수신 · 548 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=7A-5B-7A-52 · MAC=00:13:77:5B:7A:52
+06:59:40  PXE 요청 처리 · DHCP DISCOVER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · undionly.kpxe
+06:59:40  DHCP 응답 송신 · OFFER · 목적지 255.255.255.255:68 · XID=7A-5B-7A-52 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=undionly.kpxe
+06:59:40  DHCP 메시지 해석 · DISCOVER · XID=7A-5B-7A-52 · MAC=00:13:77:5B:7A:52
+06:59:40  DHCP UDP 패킷 수신 · 548 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=7A-5B-7A-52 · MAC=00:13:77:5B:7A:52
+06:59:30  PXE 요청 처리 · DHCP DISCOVER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · undionly.kpxe
+06:59:30  DHCP 응답 송신 · OFFER · 목적지 255.255.255.255:68 · XID=78-5B-7A-52 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=undionly.kpxe
+06:59:30  DHCP 메시지 해석 · DISCOVER · XID=78-5B-7A-52 · MAC=00:13:77:5B:7A:52
+06:59:30  DHCP UDP 패킷 수신 · 548 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=78-5B-7A-52 · MAC=00:13:77:5B:7A:52
+06:59:22  TFTP 전송 오류 · boot.ipxe · TFTP ACK 시간 초과 · 블록 1
+06:59:22  TFTP ACK 대기 · boot.ipxe · 블록 1 · 재시도 5/5
+06:59:19  TFTP ACK 대기 · boot.ipxe · 블록 1 · 재시도 4/5
+06:59:16  TFTP ACK 대기 · boot.ipxe · 블록 1 · 재시도 3/5
+06:59:13  TFTP ACK 대기 · boot.ipxe · 블록 1 · 재시도 2/5
+06:59:10  TFTP ACK 대기 · boot.ipxe · 블록 1 · 재시도 1/5
+06:59:08  Easy PXE 동적 멀티부팅 메뉴 전달 완료 · 1450 bytes · HTTP 200 · ISO 11개 · WIM 0개
+06:59:08  iPXE HTTP 스크립트 요청 · GET · 192.168.77.100 · User-Agent=iPXE/2.0.0 (g12798)
+06:59:07  TFTP 전송 시작 · boot.ipxe · 268 bytes · 블록 1432 bytes
+06:59:07  TFTP 옵션 응답 수신 · boot.ipxe · 출발지=192.168.77.100:23509 · 길이=4 · 데이터=00040000
+06:59:07  TFTP OACK 송신 · boot.ipxe · 서버 TID=0.0.0.0:59527 · 대상=192.168.77.100:23509 · 재시도=1
+06:59:07  TFTP 세션 시작 · boot.ipxe · 클라이언트=192.168.77.100:23509 · 서버 TID=0.0.0.0:59527 · 옵션=blksize=1432, tsize=0
+06:59:07  TFTP 요청 수신 · boot.ipxe · 파일 268 bytes · 192.168.77.100
+06:59:07  iPXE 스크립트 요청 · 192.168.77.100
+06:59:07  TFTP RRQ 수신 · 요청=boot.ipxe · 정규화=boot.ipxe · 모드=octet · 클라이언트=192.168.77.100:23509 · 옵션=blksize=1432, tsize=0
+06:59:07  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+06:59:07  PXE 요청 처리 · DHCP REQUEST · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+06:59:07  DHCP 응답 송신 · ACK · 목적지 255.255.255.255:68 · XID=D2-36-16-53 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=boot.ipxe
+06:59:07  DHCP 메시지 해석 · REQUEST · XID=D2-36-16-53 · MAC=00:13:77:5B:7A:52
+06:59:07  DHCP UDP 패킷 수신 · 411 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=D2-36-16-53 · MAC=00:13:77:5B:7A:52
+06:59:05  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+06:59:05  PXE 요청 처리 · DHCP DISCOVER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+06:59:05  DHCP 응답 송신 · OFFER · 목적지 255.255.255.255:68 · XID=D2-36-16-53 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=boot.ipxe
+06:59:05  DHCP 메시지 해석 · DISCOVER · XID=D2-36-16-53 · MAC=00:13:77:5B:7A:52
+06:59:05  DHCP UDP 패킷 수신 · 399 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=D2-36-16-53 · MAC=00:13:77:5B:7A:52
+06:59:00  TFTP 전송 완료 · undionly.kpxe · 79,446/79,446 bytes
+06:58:47  TFTP ACK 대기 · undionly.kpxe · 블록 35 · 재시도 1/5
+06:58:32  TFTP 전송 시작 · undionly.kpxe · 79,446 bytes · 블록 1456 bytes
+06:58:32  TFTP 옵션 응답 수신 · undionly.kpxe · 출발지=192.168.77.100:2073 · 길이=4 · 데이터=00040000
+06:58:32  TFTP OACK 송신 · undionly.kpxe · 서버 TID=0.0.0.0:57018 · 대상=192.168.77.100:2073 · 재시도=1
+06:58:32  TFTP 세션 시작 · undionly.kpxe · 클라이언트=192.168.77.100:2073 · 서버 TID=0.0.0.0:57018 · 옵션=blksize=1456
+06:58:32  TFTP 요청 수신 · undionly.kpxe · 파일 79,446 bytes · 192.168.77.100
+06:58:32  TFTP RRQ 수신 · 요청=undionly.kpxe? · 정규화=undionly.kpxe · 모드=octet · 클라이언트=192.168.77.100:2073 · 옵션=blksize=1456
+06:57:56  TFTP 파일 크기 조회 응답 · undionly.kpxe · 79,446 bytes · 후속 RRQ 대기
+06:57:56  TFTP 세션 시작 · undionly.kpxe · 클라이언트=192.168.77.100:2071 · 서버 TID=0.0.0.0:57017 · 옵션=tsize=0
+06:57:56  TFTP 요청 수신 · undionly.kpxe · 파일 79,446 bytes · 192.168.77.100
+06:57:56  TFTP RRQ 수신 · 요청=undionly.kpxe? · 정규화=undionly.kpxe · 모드=octet · 클라이언트=192.168.77.100:2071 · 옵션=tsize=0
+06:57:54  PXE 요청 처리 · DHCP REQUEST · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · undionly.kpxe
+06:57:54  DHCP 응답 송신 · ACK · 목적지 255.255.255.255:68 · XID=7A-5B-7A-52 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=undionly.kpxe
+06:57:54  DHCP 메시지 해석 · REQUEST · XID=7A-5B-7A-52 · MAC=00:13:77:5B:7A:52
+06:57:54  DHCP UDP 패킷 수신 · 548 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=7A-5B-7A-52 · MAC=00:13:77:5B:7A:52
+06:57:50  PXE 요청 처리 · DHCP DISCOVER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · undionly.kpxe
+06:57:50  DHCP 응답 송신 · OFFER · 목적지 255.255.255.255:68 · XID=7A-5B-7A-52 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=undionly.kpxe
+06:57:50  DHCP 메시지 해석 · DISCOVER · XID=7A-5B-7A-52 · MAC=00:13:77:5B:7A:52
+06:57:50  DHCP UDP 패킷 수신 · 548 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=7A-5B-7A-52 · MAC=00:13:77:5B:7A:52
+06:57:40  PXE 요청 처리 · DHCP DISCOVER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · undionly.kpxe
+06:57:40  DHCP 응답 송신 · OFFER · 목적지 255.255.255.255:68 · XID=79-5B-7A-52 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=undionly.kpxe
+06:57:40  DHCP 메시지 해석 · DISCOVER · XID=79-5B-7A-52 · MAC=00:13:77:5B:7A:52
+06:57:40  DHCP UDP 패킷 수신 · 548 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=79-5B-7A-52 · MAC=00:13:77:5B:7A:52
+06:56:59  Easy PXE 동적 멀티부팅 메뉴 전달 완료 · 1450 bytes · HTTP 200 · ISO 11개 · WIM 0개
+06:56:59  iPXE HTTP 스크립트 요청 · GET · 192.168.77.100 · User-Agent=iPXE/2.0.0 (g12798)
+06:56:59  TFTP 전송 완료 · boot.ipxe · 268/268 bytes
+06:56:59  TFTP 전송 시작 · boot.ipxe · 268 bytes · 블록 1432 bytes
+06:56:59  TFTP 옵션 응답 수신 · boot.ipxe · 출발지=192.168.77.100:16360 · 길이=4 · 데이터=00040000
+06:56:58  TFTP OACK 송신 · boot.ipxe · 서버 TID=0.0.0.0:60957 · 대상=192.168.77.100:16360 · 재시도=1
+06:56:58  TFTP 세션 시작 · boot.ipxe · 클라이언트=192.168.77.100:16360 · 서버 TID=0.0.0.0:60957 · 옵션=blksize=1432, tsize=0
+06:56:58  TFTP 요청 수신 · boot.ipxe · 파일 268 bytes · 192.168.77.100
+06:56:58  iPXE 스크립트 요청 · 192.168.77.100
+06:56:58  TFTP RRQ 수신 · 요청=boot.ipxe · 정규화=boot.ipxe · 모드=octet · 클라이언트=192.168.77.100:16360 · 옵션=blksize=1432, tsize=0
+06:56:58  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+06:56:58  PXE 요청 처리 · DHCP REQUEST · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+06:56:58  DHCP 응답 송신 · ACK · 목적지 255.255.255.255:68 · XID=37-B3-D9-22 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=boot.ipxe
+06:56:58  DHCP 메시지 해석 · REQUEST · XID=37-B3-D9-22 · MAC=00:13:77:5B:7A:52
+06:56:58  DHCP UDP 패킷 수신 · 411 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=37-B3-D9-22 · MAC=00:13:77:5B:7A:52
+06:56:56  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+06:56:56  PXE 요청 처리 · DHCP DISCOVER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+06:56:56  DHCP 응답 송신 · OFFER · 목적지 255.255.255.255:68 · XID=37-B3-D9-22 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=boot.ipxe
+06:56:56  DHCP 메시지 해석 · DISCOVER · XID=37-B3-D9-22 · MAC=00:13:77:5B:7A:52
+06:56:56  DHCP UDP 패킷 수신 · 399 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=37-B3-D9-22 · MAC=00:13:77:5B:7A:52
