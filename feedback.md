@@ -677,3 +677,13 @@
 - UI는 전송 버튼 바로 왼쪽에 상태 라벨을 두고 파일명이 길면 말줄임 표시한다.
 - 버전: 2.04. 앱/어셈블리/정보창/진단 로그/PxeHost 기본 분석 버전/workflow/artifact 명을 2.04로 정렬한다.
 - CI 빌드 및 패키지 검증 결과: 대기 중. 실제 PXE 부팅 검증은 이 UI 변경과 별개이며 최신 Samsung R60 로그의 후속 부팅 확인이 필요하다.
+
+
+## Easy PXE 2.05 — TFTP source-IP binding and DHCP MAC allowlist
+- User requested that the latest Samsung R60 diagnostic-log findings be implemented in a testable build, and explicitly reiterated that the MAC-address input field must be present.
+- TFTP diagnosis: the uploaded 2.02 log for client 00:13:77:5B:7A:52 showed DHCP working, RRQ for `undionly.kpxe`, an OACK for `blksize=1456` sent from a transfer socket whose local endpoint was logged as `0.0.0.0:<ephemeral>`, followed by a remote connection reset before any DATA block or ACK(0). Source review confirmed `new UdpClient(0)` bound the transfer socket to wildcard rather than the selected server IPv4 address. This is a strong code-based cause candidate, not yet physical proof.
+- 2.05 binds each TFTP transfer socket to `new IPEndPoint(serverIp, 0)`, ensuring OACK and DATA originate from the configured server IPv4 address. ACK validation now checks both client IP and client transfer port against the RRQ peer endpoint.
+- Added an editable multi-line MAC allowlist field directly below the image-library path. It accepts multiple addresses separated by commas, semicolons, spaces or line breaks, normalizes colon/hyphen/dotted/plain-hex forms, validates 12 hexadecimal digits, and persists to `%LOCALAPPDATA%\\EasyPXE\\allowed-macs.txt`.
+- DHCP filters requests by client hardware address when the allowlist is nonempty; an empty list preserves the existing all-client behavior. Excluded client MACs are written to the activity log.
+- Retained 2.04's persistent recent-log-upload filename/status label. All app, About, diagnostic, assembly, workflow, portable-folder and artifact version strings are aligned to 2.05.
+- Build attempt consumes version 2.05 under the current rule regardless of CI outcome. CI/package validation and physical Samsung R60 retest are reported separately.

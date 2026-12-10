@@ -18,6 +18,7 @@ internal sealed class PxeHost : IDisposable
     private readonly ImageAnalysisResult analysis;
     private readonly ImageCatalog? catalog;
     private readonly IPAddress serverIp, mask;
+    private readonly HashSet<string> allowedMacs;
     private readonly CancellationTokenSource stop = new();
     private UdpClient? dhcp, tftp;
     private HttpListener? http;
@@ -28,14 +29,18 @@ internal sealed class PxeHost : IDisposable
     public event Action<string>? Activity;
     public event Action<long,long>? TransferProgress;
 
-    public PxeHost(string bootRoot, string image, string preparedImageRoot, ImageAnalysisResult imageAnalysis, IPAddress address, IPAddress subnetMask)
-    { root=bootRoot; iso=image; imageRoot=preparedImageRoot; analysis=imageAnalysis; serverIp=address; mask=subnetMask; }
+    public PxeHost(string bootRoot, string image, string preparedImageRoot, ImageAnalysisResult imageAnalysis, IPAddress address, IPAddress subnetMask, IEnumerable<string>? allowedMacAddresses = null)
+    {
+        root=bootRoot; iso=image; imageRoot=preparedImageRoot; analysis=imageAnalysis; serverIp=address; mask=subnetMask;
+        allowedMacs=new HashSet<string>(allowedMacAddresses??Array.Empty<string>(),StringComparer.OrdinalIgnoreCase);
+    }
 
-    public PxeHost(string bootRoot, ImageCatalog imageCatalog, IPAddress address, IPAddress subnetMask)
+    public PxeHost(string bootRoot, ImageCatalog imageCatalog, IPAddress address, IPAddress subnetMask, IEnumerable<string>? allowedMacAddresses = null)
     {
         root=bootRoot; catalog=imageCatalog; imageRoot=imageCatalog.Root; iso="";
-        analysis=new ImageAnalysisResult("Easy PXE","2.04","x64","",null,null,null,imageCatalog.Root,"multiboot");
+        analysis=new ImageAnalysisResult("Easy PXE","2.05","x64","",null,null,null,imageCatalog.Root,"multiboot");
         serverIp=address; mask=subnetMask;
+        allowedMacs=new HashSet<string>(allowedMacAddresses??Array.Empty<string>(),StringComparer.OrdinalIgnoreCase);
     }
 
     public async Task StartAsync()
@@ -402,6 +407,11 @@ internal sealed class PxeHost : IDisposable
             string xid=BitConverter.ToString(req,4,4);
             string packetMac=req.Length>=34?BitConverter.ToString(req,28,6).Replace("-",":"):"MAC 미확인";
             Activity?.Invoke("DHCP UDP 패킷 수신 · "+req.Length+" bytes · 출발지 "+source+" · BOOTP op="+req[0]+" htype="+req[1]+" hlen="+req[2]+" · XID="+xid+" · MAC="+packetMac);
+            if(allowedMacs.Count>0&&!allowedMacs.Contains(packetMac))
+            {
+                Activity?.Invoke("DHCP 요청 제외 · 허용 MAC 목록에 없음 · MAC="+packetMac+" · XID="+xid);
+                continue;
+            }
             if(req[0]!=1 || req[1]!=1 || req[2]<6)
             {
                 Activity?.Invoke("DHCP 패킷 제외 · BOOTP 요청 형식 불일치 · XID="+xid);
@@ -577,7 +587,7 @@ internal sealed class PxeHost : IDisposable
     {
         try
         {
-            using var client=new UdpClient(0);
+            using var client=new UdpClient(new IPEndPoint(serverIp,0));
             await using var file=File.OpenRead(path);
             Activity?.Invoke($"TFTP 세션 시작 · {Path.GetFileName(path)} · 클라이언트={peer} · 서버 TID={client.Client.LocalEndPoint} · 옵션={string.Join(", ",requested.Select(x=>x.Key+"="+x.Value))}");
             int blockSize=512;
@@ -624,7 +634,7 @@ internal sealed class PxeHost : IDisposable
                     {
                         var ack=await client.ReceiveAsync(ct).AsTask().WaitAsync(TimeSpan.FromSeconds(timeoutSeconds),ct);
                         Activity?.Invoke($"TFTP 옵션 응답 수신 · {Path.GetFileName(path)} · 출발지={ack.RemoteEndPoint} · 길이={ack.Buffer.Length} · 데이터={Convert.ToHexString(ack.Buffer)}");
-                        gotAck=ack.RemoteEndPoint.Address.Equals(peer.Address)&&ack.Buffer.Length>=4&&ack.Buffer[0]==0&&ack.Buffer[1]==4&&ack.Buffer[2]==0&&ack.Buffer[3]==0;
+                        gotAck=ack.RemoteEndPoint.Equals(peer)&&ack.Buffer.Length>=4&&ack.Buffer[0]==0&&ack.Buffer[1]==4&&ack.Buffer[2]==0&&ack.Buffer[3]==0;
                     }
                     catch(TimeoutException){Activity?.Invoke($"TFTP 옵션 응답 대기 · {Path.GetFileName(path)} · 재시도 {retry+1}/5");}
                 }
@@ -644,7 +654,7 @@ internal sealed class PxeHost : IDisposable
                     try
                     {
                         var ack=await client.ReceiveAsync(ct).AsTask().WaitAsync(TimeSpan.FromSeconds(timeoutSeconds),ct);
-                        acked=ack.RemoteEndPoint.Address.Equals(peer.Address)&&ack.Buffer.Length>=4&&ack.Buffer[0]==0&&ack.Buffer[1]==4&&ack.Buffer[2]==packet[2]&&ack.Buffer[3]==packet[3];
+                        acked=ack.RemoteEndPoint.Equals(peer)&&ack.Buffer.Length>=4&&ack.Buffer[0]==0&&ack.Buffer[1]==4&&ack.Buffer[2]==packet[2]&&ack.Buffer[3]==packet[3];
                     }
                     catch(TimeoutException){Activity?.Invoke($"TFTP ACK 대기 · {Path.GetFileName(path)} · 블록 {block} · 재시도 {retry+1}/5");}
                 }
