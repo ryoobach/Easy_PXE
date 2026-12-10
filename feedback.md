@@ -657,3 +657,15 @@
 - HTTP menu delivery diagnostics now record method, client, User-Agent, response status, and exact response byte count.
 - Corrected the diagnostic log's hard-coded app version (previously always 2.0) to 2.02 and aligned application, assembly, About, workflow and artifact version labels.
 - CI/package validation pending. This is a diagnostic/chain-load improvement; it does not claim that an ISO has booted successfully. Retest on Samsung R60 remains required.
+
+
+## Easy PXE 2.03 — 2026-12-10 latest Samsung R60 log analysis and compact UI
+- Latest user log: `logs/EasyPXE_20261210_213733_952_ad7cdacf.txt`, app version 2.02, Windows 10.0.18363.0, Samsung R60 Legacy BIOS x86, client MAC 00:13:77:5B:7A:52, leased address 192.168.77.100, selected image folder label "windows backup".
+- Confirmed DHCP DISCOVER/OFFER/REQUEST/ACK, complete 79,446-byte `undionly.kpxe` transfer, complete 268-byte `boot.ipxe` transfer, HTTP GET /boot.ipxe, and HTTP 200 delivery of the 1,450-byte dynamic menu listing 11 ISO files and 0 WIM files.
+- The log contains no `클라이언트 ISO 접근` event and no ISO Range transfer. The client never reached the selected ISO's SAN/HTTP transfer path in this capture. The server-side log alone cannot prove whether the menu was visibly rendered or a selection was made.
+- Source root cause found: `ImageCatalog.BuildIpxeMenu` began the dynamically chain-loaded menu script with another `dhcp` command. iPXE already had a DHCP lease and had loaded the bootstrap script; this second DHCP call caused the server to hand out `boot.ipxe` again, restarting the chain-load/menu flow instead of leaving the client at the menu. This matches the repeated DHCP → TFTP boot.ipxe → HTTP menu sequence in the latest log.
+- 2.03 fix: remove the redundant DHCP command from the dynamic menu script; keep the existing lease and proceed directly to the interactive menu. If `choose` fails, show the iPXE error and return to the menu instead of silently returning to firmware/BIOS. Keep ISO SAN/Range implementation unchanged until a post-fix log confirms the client reaches `/iso/{id}`.
+- 2.03 UI adjustment: reduce default form size from 1180×820 to 900×650 and minimum from 980×700 to 760×560; reduce outer padding and header/log rows so the full app fits smaller laptop displays more readily.
+- Align app title, About dialog, diagnostic version, assembly, workflow, portable folder and artifact names to 2.03. Windows x64 only.
+- Build trigger: push commit; verify Actions result, artifact ZIP integrity, top-level EasyPXE.exe, BootFiles/ and Resources/, and executable version strings. Physical Samsung R60 retest is still required; no OS boot success is claimed until the log shows menu selection, `/iso/{id}` HTTP access/Range transfer and subsequent boot progress.
+- Build result: pending.
