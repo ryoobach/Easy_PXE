@@ -86,6 +86,7 @@ internal sealed class ImageCatalog
         foreach (var entry in Entries.Where(x => x.IsWim))
             sb.Append("item wim_").Append(entry.Id).Append(' ').Append(SanitizeMenuLabel(entry.RelativePath)).AppendLine(" (Windows PE boot setup required)");
         sb.AppendLine("item --key x exit Exit");
+        sb.AppendLine("echo Easy PXE: Select an image with the arrow keys, then press ENTER.");
         sb.AppendLine("choose selected || goto exit");
         sb.AppendLine("isset ${selected} || goto exit");
         sb.AppendLine("iseq ${selected} exit && goto exit");
@@ -93,7 +94,8 @@ internal sealed class ImageCatalog
         {
             sb.Append("iseq ${selected} wim_").Append(entry.Id).Append(" && goto wim_").AppendLine(entry.Id);
         }
-        sb.AppendLine("echo Easy PXE: Connecting the selected ISO as a network disk.");
+        sb.AppendLine("echo Easy PXE: Selected image ID ${selected}");
+        sb.AppendLine("echo Easy PXE: Requesting the selected ISO from the server...");
         sb.AppendLine("sanboot --no-describe ${base}/iso/${selected} || goto failed");
         foreach (var entry in Entries.Where(x => x.IsWim))
         {
@@ -103,6 +105,8 @@ internal sealed class ImageCatalog
             sb.AppendLine("goto menu");
         }
         sb.AppendLine(":failed");
+        sb.AppendLine("echo Easy PXE: ISO network boot failed. iPXE error ${errno}.");
+        sb.AppendLine("imgstat");
         sb.AppendLine("echo Direct network boot is not supported for this ISO or the attempt failed.");
         sb.AppendLine("echo This ISO may require a separate compatible boot method.");
         sb.AppendLine("sleep 5");

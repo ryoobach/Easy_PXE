@@ -34,7 +34,7 @@ internal sealed class PxeHost : IDisposable
     public PxeHost(string bootRoot, ImageCatalog imageCatalog, IPAddress address, IPAddress subnetMask)
     {
         root=bootRoot; catalog=imageCatalog; imageRoot=imageCatalog.Root; iso="";
-        analysis=new ImageAnalysisResult("Easy PXE","2.01","x64","",null,null,null,imageCatalog.Root,"multiboot");
+        analysis=new ImageAnalysisResult("Easy PXE","2.02","x64","",null,null,null,imageCatalog.Root,"multiboot");
         serverIp=address; mask=subnetMask;
     }
 
@@ -673,7 +673,7 @@ internal sealed class PxeHost : IDisposable
             string path=c.Request.Url?.AbsolutePath??"/";
             if(path=="/boot.ipxe")
             {
-                Activity?.Invoke("iPXE 스크립트 요청 · "+c.Request.RemoteEndPoint?.Address);
+                Activity?.Invoke("iPXE HTTP 스크립트 요청 · "+c.Request.HttpMethod+" · "+c.Request.RemoteEndPoint?.Address+" · User-Agent="+(c.Request.UserAgent??"없음"));
                 if(catalog is not null)
                 {
                     string menu=catalog.BuildIpxeMenu(serverIp.ToString());
@@ -681,7 +681,7 @@ internal sealed class PxeHost : IDisposable
                     c.Response.ContentType="text/plain; charset=utf-8";
                     c.Response.ContentLength64=menuBytes.Length;
                     if(c.Request.HttpMethod!="HEAD")await c.Response.OutputStream.WriteAsync(menuBytes,ct);
-                    Activity?.Invoke("Easy PXE 동적 멀티부팅 메뉴 전달 · ISO "+catalog.Entries.Count(x=>x.IsIso)+"개 · WIM "+catalog.Entries.Count(x=>x.IsWim)+"개");
+                    Activity?.Invoke("Easy PXE 동적 멀티부팅 메뉴 전달 완료 · "+menuBytes.Length+" bytes · HTTP "+c.Response.StatusCode+" · ISO "+catalog.Entries.Count(x=>x.IsIso)+"개 · WIM "+catalog.Entries.Count(x=>x.IsWim)+"개");
                     return;
                 }
                 string script;

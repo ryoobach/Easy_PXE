@@ -648,3 +648,12 @@
 - 모든 앱 표시/진단/어셈블리/정보창/워크플로/패키지/아티팩트 버전을 2.01로 정렬한다. Windows x64 portable package.
 - 검증 기준: CI 성공과 ZIP 구조/실행파일 버전 확인 후에만 배포. 실제 R60에서 ISO 선택 후 `/iso/{id}` HTTP Range 요청 및 OS 부팅 성공은 별도 실기기 검증으로 남긴다.
 - Build result: pending.
+
+
+## Easy PXE 2.02 iPXE chain-load and selection diagnostics (2026-12-10)
+- Latest R60 test log contains Win98, Windows PE and Bodhi ISO catalog entries. DHCP and the 79,446-byte BIOS iPXE payload transfer complete; the 48-byte TFTP bootstrap is delivered; the HTTP /boot.ipxe menu response is generated and written. No selected-ISO /iso/{id} request appears, so ISO transfer and OS boot have not started in the captured session.
+- 2.02 updates the 48-byte TFTP chain-load script to use an explicit replace-chain to the HTTP menu, with an on-screen retry/error path if the menu script cannot load.
+- The dynamic iPXE menu now displays explicit selection and ISO-request status messages, and reports the iPXE error code plus imgstat output if SAN attachment fails. This makes it possible to distinguish menu loading, user selection, SAN request, and SAN failure on the next R60 test.
+- HTTP menu delivery diagnostics now record method, client, User-Agent, response status, and exact response byte count.
+- Corrected the diagnostic log's hard-coded app version (previously always 2.0) to 2.02 and aligned application, assembly, About, workflow and artifact version labels.
+- CI/package validation pending. This is a diagnostic/chain-load improvement; it does not claim that an ISO has booted successfully. Retest on Samsung R60 remains required.
