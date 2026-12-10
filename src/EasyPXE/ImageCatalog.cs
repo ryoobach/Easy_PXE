@@ -94,6 +94,7 @@ internal sealed class ImageCatalog
         {
             sb.Append("iseq ${selected} wim_").Append(entry.Id).Append(" && goto wim_").AppendLine(entry.Id);
         }
+        sb.AppendLine("echo Easy PXE: 선택한 원본 ISO를 네트워크 디스크로 연결합니다.");
         sb.AppendLine("sanboot --no-describe ${base}/iso/${selected} || goto failed");
         foreach (var entry in Entries.Where(x => x.IsWim))
         {
