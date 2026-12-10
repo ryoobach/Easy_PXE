@@ -621,3 +621,5 @@
 - 2.0 source fix: when an RRQ contains only tsize=0, return the OACK containing the file size and close that metadata-only request without waiting for ACK(0) or starting a DATA stream. Actual RRQs (including blksize negotiation) continue through the normal reliable DATA/ACK transfer path.
 - Source commit: 01d51b38ca32ae7795958ddd3653da576cc8c35a. Version remains 2.0. CI build and ZIP validation pending; Samsung R60 client retest is required to verify the repeated timeout is gone and the iPXE chain-load reaches the client menu.
 - Build result: pending.
+
+- TFTP compatibility fix build result: SUCCESS (Actions run #331, run ID 48545012134; source commit 01d51b38ca32ae7795958ddd3653da576cc8c35a). Artifact EasyPXE-2.0-x64, artifact ID 16405656495, ZIP size 1,392,384 bytes, SHA-256 32ca2099795aaf294e1f7eaf93ad12a28d1ff1e64f3078743fc311ff792a42b7. Downloaded ZIP validation passed; package contains top-level EasyPXE.exe, BootFiles/ (BIOS undionly.kpxe, UEFI ipxe.efi, wimboot, WinNFSd and license) and Resources/js_choiPD_icon.png. CI build and package integrity passed. Physical Samsung R60 retest is still required; no client-menu or ISO boot success is claimed yet.
