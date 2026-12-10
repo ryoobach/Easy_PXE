@@ -687,3 +687,10 @@
 - DHCP filters requests by client hardware address when the allowlist is nonempty; an empty list preserves the existing all-client behavior. Excluded client MACs are written to the activity log.
 - Retained 2.04's persistent recent-log-upload filename/status label. All app, About, diagnostic, assembly, workflow, portable-folder and artifact version strings are aligned to 2.05.
 - Build attempt consumes version 2.05 under the current rule regardless of CI outcome. CI/package validation and physical Samsung R60 retest are reported separately.
+
+
+## Easy PXE 2.05 build failure and 2.06 correction
+- Actions run #358 (run ID 48665187718), commit e7a4d474febd6128ac14ec87a4f52f2ffbdd8f35, attempted Easy PXE 2.05 and failed during C# compilation.
+- Exact compiler errors: Program.cs line 231, columns 60/66/72, CS1012 "Too many characters in character literal". Cause: the MAC separator split expression contained double-escaped tab/CR/LF character literals.
+- 2.06 corrects the literals to single-character escapes and uses Environment.NewLine in the invalid-MAC message. Retain all 2.05 functional changes; do not roll back the TFTP binding or DHCP allowlist.
+- Per user rule, failed build 2.05 consumes its version; the next build attempt is 2.06.

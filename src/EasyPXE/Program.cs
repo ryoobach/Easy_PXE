@@ -51,7 +51,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE 2.05";
+        Text="Easy PXE 2.06";
         MinimumSize=new Size(760,560);Size=new Size(900,650);
         StartPosition=FormStartPosition.CenterScreen;
         BackColor=Color.FromArgb(244,247,252);
@@ -133,7 +133,7 @@ internal sealed class MainForm : Form
         activity.BorderStyle=BorderStyle.None;activity.BackColor=Color.FromArgb(250,252,255);activity.ForeColor=navy;activity.HorizontalScrollbar=true;
         logCard.Controls.AddRange([activityTitle,lastLogUploadStatus,logsButton,activity]);
         logCard.Resize+=(_,_)=>{activity.Width=logCard.ClientSize.Width-28;activity.Height=Math.Max(55,logCard.ClientSize.Height-48);logsButton.Left=logCard.ClientSize.Width-114;lastLogUploadStatus.Left=Math.Max(320,logsButton.Left-330);lastLogUploadStatus.Width=Math.Max(0,logsButton.Left-lastLogUploadStatus.Left-10);};
-        status.Text="Easy PXE 2.05  ·  Ryoo Jaesang & 최피디";
+        status.Text="Easy PXE 2.06  ·  Ryoo Jaesang & 최피디";
         root.Controls.Add(header,0,0);root.Controls.Add(body,0,1);root.Controls.Add(logCard,0,2);
         Controls.Add(root);
 
@@ -159,7 +159,7 @@ internal sealed class MainForm : Form
         var appIcon=new PictureBox{Location=new Point(28,24),Size=new Size(72,72),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
         if(Icon is not null)appIcon.Image=Icon.ToBitmap();
         var appName=new Label{Text="Easy PXE",Location=new Point(120,28),Size=new Size(270,34),Font=new Font("Malgun Gothic",19,FontStyle.Bold),ForeColor=navy};
-        var version=new Label{Text="버전  2.05",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
+        var version=new Label{Text="버전  2.06",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
         var date=new Label{Text="개발일  2026년 12월 9일",Location=new Point(122,94),Size=new Size(270,22),ForeColor=Color.FromArgb(91,112,143)};
         var line=new Panel{Location=new Point(28,124),Size=new Size(374,1),BackColor=Color.FromArgb(220,230,243)};
         var teamLogo=new PictureBox{Location=new Point(32,148),Size=new Size(104,104),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
@@ -228,11 +228,11 @@ internal sealed class MainForm : Form
     private static string[] ParseAllowedMacAddresses(string text)
     {
         var result=new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach(string raw in text.Split(new[]{',',';',' ','\\t','\\r','\\n'},StringSplitOptions.RemoveEmptyEntries))
+        foreach(string raw in text.Split(new[]{',',';',' ','\t','\r','\n'},StringSplitOptions.RemoveEmptyEntries))
         {
             string value=raw.Trim().Replace(":","").Replace("-","").Replace(".","");
             if(value.Length!=12||value.Any(ch=>!Uri.IsHexDigit(ch)))
-                throw new FormatException("잘못된 MAC 주소입니다: "+raw+"\\r\\n예: 00:13:77:5B:7A:52");
+                throw new FormatException("잘못된 MAC 주소입니다: "+raw+Environment.NewLine+"예: 00:13:77:5B:7A:52");
             result.Add(string.Join(":",Enumerable.Range(0,6).Select(i=>value.Substring(i*2,2).ToUpperInvariant())));
         }
         return result.OrderBy(x=>x,StringComparer.OrdinalIgnoreCase).ToArray();
@@ -429,7 +429,7 @@ internal sealed class MainForm : Form
             }
             var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"EasyPXE","BootFiles");
             var preparedRoot=preparedRootPath??catalog?.Root??"";
-            var analysis=preparedAnalysis??new ImageAnalysisResult("Easy PXE","2.05","x64","",null,null,null,preparedRoot,"multiboot");
+            var analysis=preparedAnalysis??new ImageAnalysisResult("Easy PXE","2.06","x64","",null,null,null,preparedRoot,"multiboot");
             if(catalog is not null)
             {
                 foreach(var name in new[]{"ipxe.efi","undionly.kpxe"})
@@ -445,7 +445,7 @@ internal sealed class MainForm : Form
             string bootScript;
             if(catalog is not null)
             {
-                bootScript="#!ipxe\necho Easy PXE 2.05 - Loading network multiboot menu...\nchain --replace http://"+serverAddress+":8080/boot.ipxe || goto boot_error\n:boot_error\necho Easy PXE could not load the menu script. Check the server connection.\nprompt Press any key to retry...\ngoto boot_error\n";
+                bootScript="#!ipxe\necho Easy PXE 2.06 - Loading network multiboot menu...\nchain --replace http://"+serverAddress+":8080/boot.ipxe || goto boot_error\n:boot_error\necho Easy PXE could not load the menu script. Check the server connection.\nprompt Press any key to retry...\ngoto boot_error\n";
                 AddActivity("동적 Easy PXE 멀티부팅 메뉴 구성 · HTTP Range ISO 직접 연결");
             }
             else if(analysis.IsWindowsPe)
@@ -641,7 +641,7 @@ internal sealed class MainForm : Form
             var lines=new System.Collections.Generic.List<string>
             {
                 "Easy PXE diagnostic log",
-                "App version: 2.05",
+                "App version: 2.06",
                 "Captured UTC: "+DateTime.UtcNow.ToString("O"),
                 "OS: "+Environment.OSVersion,
                 "Runtime: "+Environment.Version,
