@@ -242,3 +242,9 @@
 - Keep application title, About dialog, diagnostic log, assembly/file version, workflow display name, portable package folder and artifact name synchronized for each attempt.
 - Current source version at this rule's adoption: 2.02; next build attempt: 2.03.
 - Default desktop window should fit low-resolution laptop screens; current target is 900×650 with 760×560 minimum, subject to visual verification.
+
+
+## 2.04 로그 전송 상태 표시 및 버전 규칙 갱신
+- 로그 전송 버튼 왼쪽에 최근 로그 전송 상태를 표시한다. 전송 성공 전에는 `최근 로그: 미전송`을 표시하고, GitHub 업로드가 성공한 뒤에만 실제 파일명으로 갱신한다.
+- 최근 성공 파일명은 `%LOCALAPPDATA%\\EasyPXE\\last-log-upload.txt`에 저장해 앱 재시작 후에도 복원한다. 업로드 실패/취소 시 기존 성공 기록을 유지한다.
+- 사용자 변경 규칙: 앞으로 빌드를 시도할 때마다 성공/실패와 관계없이 버전을 반드시 0.01씩 올린다. 이전의 성공한 빌드에서만 버전을 올리는 규칙은 폐기한다. 이번 시도 버전은 2.04이며 앱/어셈블리/정보창/진단로그/workflow/artifact 문자열을 일치시킨다.

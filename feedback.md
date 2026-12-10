@@ -669,3 +669,11 @@
 - Align app title, About dialog, diagnostic version, assembly, workflow, portable folder and artifact names to 2.03. Windows x64 only.
 - Build trigger: push commit; verify Actions result, artifact ZIP integrity, top-level EasyPXE.exe, BootFiles/ and Resources/, and executable version strings. Physical Samsung R60 retest is still required; no OS boot success is claimed until the log shows menu selection, `/iso/{id}` HTTP access/Range transfer and subsequent boot progress.
 - Build result: pending.
+
+
+## Easy PXE 2.04 최근 로그 전송 파일명 표시
+- 사용자 요청: 실시간 진단 로그 패널의 `로그 전송` 버튼 왼쪽에 최근 로그 전송 내용을 표시한다. 한 번도 성공적으로 전송하지 않았으면 `최근 로그: 미전송`, 성공한 경우 최근 성공 파일명을 표시한다.
+- 구현: GitHub 업로드가 성공한 응답을 받은 뒤에만 표시와 로컬 기록을 갱신한다. 실패 또는 취소 시 이전 성공 기록을 유지한다. 기록 파일은 `%LOCALAPPDATA%\\EasyPXE\\last-log-upload.txt`이며 앱 재실행 후 복원한다.
+- UI는 전송 버튼 바로 왼쪽에 상태 라벨을 두고 파일명이 길면 말줄임 표시한다.
+- 버전: 2.04. 앱/어셈블리/정보창/진단 로그/PxeHost 기본 분석 버전/workflow/artifact 명을 2.04로 정렬한다.
+- CI 빌드 및 패키지 검증 결과: 대기 중. 실제 PXE 부팅 검증은 이 UI 변경과 별개이며 최신 Samsung R60 로그의 후속 부팅 확인이 필요하다.

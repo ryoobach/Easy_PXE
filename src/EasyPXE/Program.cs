@@ -28,7 +28,7 @@ internal sealed class MainForm : Form
     private readonly Color navy=Color.FromArgb(21,39,62),blue=Color.FromArgb(43,126,235),pale=Color.FromArgb(235,243,255);
     private readonly TextBox imagePath=new();
     private readonly Label imageInfo=new();
-    private readonly Label status=new(),networkId=new(),serverState=new(),activityTitle=new(),transferText=new(),flowArrow=new();
+    private readonly Label status=new(),networkId=new(),serverState=new(),activityTitle=new(),transferText=new(),flowArrow=new(),lastLogUploadStatus=new();
     private readonly Button connect=new(),logsButton=new(),browse=new();
     private Button? directModeButton,routerModeButton;
     private long lastProgressUiUpdate;
@@ -51,12 +51,13 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE 2.03";
+        Text="Easy PXE 2.04";
         MinimumSize=new Size(760,560);Size=new Size(900,650);
         StartPosition=FormStartPosition.CenterScreen;
         BackColor=Color.FromArgb(244,247,252);
         Font=new Font("Malgun Gothic",9.5F);ForeColor=navy;
         LoadSavedImagePath();
+        LoadLastLogUploadStatus();
 
         var root=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=3,BackColor=BackColor,Padding=new Padding(14,12,14,12)};
         root.RowStyles.Add(new RowStyle(SizeType.Absolute,76));
@@ -122,11 +123,12 @@ internal sealed class MainForm : Form
         var logCard=new Panel{Dock=DockStyle.Fill,BackColor=Color.White,BorderStyle=BorderStyle.FixedSingle,Padding=new Padding(12)};
         activityTitle.SetBounds(14,8,300,24);activityTitle.Text="실시간 진단 로그";activityTitle.Font=new Font(Font.FontFamily,9.5F,FontStyle.Bold);activityTitle.ForeColor=navy;
         logsButton.Text="로그 전송";logsButton.SetBounds(0,6,100,28);logsButton.Anchor=AnchorStyles.Top|AnchorStyles.Right;logsButton.BackColor=blue;logsButton.ForeColor=Color.White;logsButton.FlatStyle=FlatStyle.Flat;logsButton.FlatAppearance.BorderSize=0;logsButton.Font=new Font(Font.FontFamily,8.5F,FontStyle.Bold);logsButton.Cursor=Cursors.Hand;logsButton.Click+=async (_,_)=>await UploadLogsToGitHubAsync();
+        lastLogUploadStatus.SetBounds(0,8,320,24);lastLogUploadStatus.Anchor=AnchorStyles.Top|AnchorStyles.Right;lastLogUploadStatus.TextAlign=ContentAlignment.MiddleRight;lastLogUploadStatus.AutoEllipsis=true;lastLogUploadStatus.ForeColor=Color.FromArgb(91,112,143);lastLogUploadStatus.Font=new Font(Font.FontFamily,8.2F);
         activity.SetBounds(14,38,logCard.Width-28,logCard.Height-48);activity.Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;
         activity.BorderStyle=BorderStyle.None;activity.BackColor=Color.FromArgb(250,252,255);activity.ForeColor=navy;activity.HorizontalScrollbar=true;
-        logCard.Controls.AddRange([activityTitle,logsButton,activity]);
-        logCard.Resize+=(_,_)=>{activity.Width=logCard.ClientSize.Width-28;activity.Height=Math.Max(55,logCard.ClientSize.Height-48);logsButton.Left=logCard.ClientSize.Width-114;};
-        status.Text="Easy PXE 2.02  ·  Ryoo Jaesang & 최피디";
+        logCard.Controls.AddRange([activityTitle,lastLogUploadStatus,logsButton,activity]);
+        logCard.Resize+=(_,_)=>{activity.Width=logCard.ClientSize.Width-28;activity.Height=Math.Max(55,logCard.ClientSize.Height-48);logsButton.Left=logCard.ClientSize.Width-114;lastLogUploadStatus.Left=Math.Max(320,logsButton.Left-330);lastLogUploadStatus.Width=Math.Max(0,logsButton.Left-lastLogUploadStatus.Left-10);};
+        status.Text="Easy PXE 2.04  ·  Ryoo Jaesang & 최피디";
         root.Controls.Add(header,0,0);root.Controls.Add(body,0,1);root.Controls.Add(logCard,0,2);
         Controls.Add(root);
 
@@ -523,6 +525,7 @@ internal sealed class MainForm : Form
 
     private static string LogDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"EasyPXE","Logs");
     private static string TokenFile => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"EasyPXE","github-token.dat");
+    private static string LastLogUploadFile => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"EasyPXE","last-log-upload.txt");
     private static readonly HttpClient GitHubHttp = new();
 
     private string? ReadGitHubToken()
@@ -533,6 +536,29 @@ internal sealed class MainForm : Form
             return Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(TokenFile),null,DataProtectionScope.CurrentUser));
         }
         catch(Exception ex){AddActivity("GitHub 인증 정보 복호화 실패 · "+ex.Message);return null;}
+    }
+
+    private void LoadLastLogUploadStatus()
+    {
+        try
+        {
+            string? fileName=File.Exists(LastLogUploadFile)?File.ReadAllText(LastLogUploadFile,Encoding.UTF8).Trim():null;
+            if(!string.IsNullOrWhiteSpace(fileName)&&Path.GetFileName(fileName)==fileName)
+                lastLogUploadStatus.Text="최근 로그: "+fileName;
+            else lastLogUploadStatus.Text="최근 로그: 미전송";
+        }
+        catch{lastLogUploadStatus.Text="최근 로그: 미전송";}
+    }
+
+    private void SetLastLogUploadStatus(string fileName)
+    {
+        lastLogUploadStatus.Text="최근 로그: "+fileName;
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(LastLogUploadFile)!);
+            File.WriteAllText(LastLogUploadFile,fileName,Encoding.UTF8);
+        }
+        catch(Exception ex){AddActivity("최근 로그 전송 기록 저장 실패 · "+ex.Message);}
     }
 
     private void SaveGitHubToken(string token)
@@ -610,6 +636,7 @@ internal sealed class MainForm : Form
                 throw new InvalidOperationException("GitHub 업로드 실패 · HTTP "+(int)response.StatusCode+" · "+responseBody);
             }
             SaveGitHubToken(token);
+            SetLastLogUploadStatus(fileName);
             AddActivity("GitHub 로그 저장 성공 · logs/"+fileName);
             MessageBox.Show(this,"로그를 GitHub 저장소의 logs 폴더에 저장했습니다.\r\n파일: "+fileName+"\r\n\r\n로컬 원본도 보관했습니다.","로그 전송 완료",MessageBoxButtons.OK,MessageBoxIcon.Information);
         }
