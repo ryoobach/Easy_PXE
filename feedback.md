@@ -614,3 +614,10 @@
 - This is a language compatibility workaround, not a GRUB2 font installation. GRUB2 can display Korean when a suitable Unicode font is loaded and terminal/font support is available; this project currently uses iPXE menu scripts, so the visible menu is not a GRUB2 menu.
 - Version remains 2.0. Build and client-screen verification pending.
 
+
+
+## Easy PXE 2.0 TFTP legacy BIOS size-probe handling
+- Latest Samsung R60 BIOS log logs/EasyPXE_20261210_115623_987_9c784147.txt shows DHCP DISCOVER/REQUEST and boot filename selection are functioning. The client issues separate TFTP RRQs for undionly.kpxe: one RRQ with only tsize=0, followed by a separate RRQ with blksize=1456. The blksize transfer completed all 79,446 bytes, while the standalone tsize probe waited for ACK(0) and logged a timeout. This is a metadata-probe compatibility case, not evidence that the actual file payload transfer failed.
+- 2.0 source fix: when an RRQ contains only tsize=0, return the OACK containing the file size and close that metadata-only request without waiting for ACK(0) or starting a DATA stream. Actual RRQs (including blksize negotiation) continue through the normal reliable DATA/ACK transfer path.
+- Source commit: 01d51b38ca32ae7795958ddd3653da576cc8c35a. Version remains 2.0. CI build and ZIP validation pending; Samsung R60 client retest is required to verify the repeated timeout is gone and the iPXE chain-load reaches the client menu.
+- Build result: pending.
