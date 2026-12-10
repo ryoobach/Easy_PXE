@@ -44,6 +44,8 @@ internal sealed class MainForm : Form
     private ImageAnalysisResult? preparedAnalysis;
     private string? preparedImagePath;
     private string? preparedRootPath;
+    private ImageCatalog? catalog;
+    private string? catalogFolder;
 
     public MainForm()
     {
@@ -68,12 +70,12 @@ internal sealed class MainForm : Form
         directPanel.BackColor=Color.White;directPanel.BorderStyle=BorderStyle.FixedSingle;
         networkId.SetBounds(18,12,150,54);networkId.Text="네트워크 ID\r\n연결 전";networkId.TextAlign=ContentAlignment.MiddleCenter;
         networkId.BackColor=pale;networkId.ForeColor=navy;networkId.Font=new Font(Font.FontFamily,10,FontStyle.Bold);
-        var imageLabel=new Label{Text="부팅 이미지 선택",AutoSize=true,Location=new Point(184,8)};
-        imagePath.SetBounds(184,30,376,32);imagePath.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
+        var imageLabel=new Label{Text="ISO/WIM 이미지 폴더",AutoSize=true,Location=new Point(184,8)};
+        imagePath.SetBounds(184,30,364,32);imagePath.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
         imagePath.ReadOnly=true;imagePath.BorderStyle=BorderStyle.FixedSingle;imagePath.BackColor=Color.White;
-        browse=MakeButton("찾기",72,32,568,30,Color.FromArgb(235,240,248),navy);browse.Anchor=AnchorStyles.Top|AnchorStyles.Right;browse.Click+=(_,_)=>ChooseImage();
+        browse=MakeButton("폴더 선택",84,32,556,30,Color.FromArgb(235,240,248),navy);browse.Anchor=AnchorStyles.Top|AnchorStyles.Right;browse.Click+=(_,_)=>ChooseImage();
         connect.Text="서버 준비";connect.Size=new Size(94,32);connect.Location=new Point(648,30);connect.Anchor=AnchorStyles.Top|AnchorStyles.Right;connect.BackColor=blue;connect.ForeColor=Color.White;connect.Enabled=false;connect.Click+=async (_,_)=>await HandleMainActionAsync();
-        imageInfo.SetBounds(184,66,ClientSize.Width-230,22);imageInfo.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;imageInfo.Text="OS 정보: 이미지를 선택하고 서버 준비를 누르면 내부를 자동 분석합니다.";imageInfo.ForeColor=Color.FromArgb(91,112,143);imageInfo.AutoEllipsis=true;
+        imageInfo.SetBounds(184,66,ClientSize.Width-230,22);imageInfo.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;imageInfo.Text="ISO/WIM 폴더를 선택하면 하위 폴더까지 자동 검색합니다.";imageInfo.ForeColor=Color.FromArgb(91,112,143);imageInfo.AutoEllipsis=true;
         directPanel.Controls.AddRange([networkId,imageLabel,imagePath,browse,connect,imageInfo]);
 
         routerPanel.SetBounds(24,128,ClientSize.Width-48,100);routerPanel.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
@@ -138,30 +140,15 @@ internal sealed class MainForm : Form
     {
         try
         {
-            string setting=ImageSettingPath;
-            if(!File.Exists(setting))return;
-            string saved=File.ReadAllText(setting).Trim();
-            if(File.Exists(saved))
-            {
-                imagePath.Text=Path.GetFullPath(saved);
-                connect.Text="서버 준비";connect.Enabled=true;
-                imageInfo.Text="OS 정보: 준비 상태 확인 중 · "+Path.GetFileName(saved);
-                AddActivity("이전 부팅 이미지 경로 복원 · "+imagePath.Text);
-                string bootRoot=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"EasyPXE","BootFiles");
-                string cacheRoot=ImageAnalyzer.GetPreparedRoot(imagePath.Text);
-                var cached=ImageAnalyzer.TryLoadPrepared(imagePath.Text,cacheRoot,bootRoot,AddActivity);
-                if(cached is not null)
-                {
-                    preparedAnalysis=cached;preparedImagePath=imagePath.Text;preparedRootPath=cacheRoot;
-                    connect.Text="서버 연결";
-                    imageInfo.Text="OS: "+cached.DisplayName+" · "+cached.Architecture+" · "+cached.ImageKind+" · 기존 서버 준비 데이터 재사용";
-                    AddActivity("기존 이미지 준비 기록 확인 · 서버 준비 데이터 재사용 · "+cached.DisplayName);
-                }
-                else AddActivity("기존 이미지 준비 기록 없음 · 서버 준비 필요");
-            }
-            else AddActivity("이전 부팅 이미지 경로를 찾을 수 없음 · "+saved);
+            if(!File.Exists(CatalogSettingPath))return;
+            string saved=File.ReadAllText(CatalogSettingPath).Trim();
+            if(!Directory.Exists(saved)){AddActivity("이전 이미지 폴더를 찾을 수 없음 · "+saved);return;}
+            catalogFolder=Path.GetFullPath(saved);imagePath.Text=catalogFolder;
+            imageInfo.Text="이전 이미지 폴더 복원 · 이미지 검색을 눌러 카탈로그를 갱신합니다.";
+            connect.Text="이미지 검색";connect.Enabled=true;
+            AddActivity("이전 멀티부팅 이미지 폴더 복원 · "+catalogFolder);
         }
-        catch(Exception ex){AddActivity("저장된 이미지 경로 읽기 실패 · "+ex.Message);}
+        catch(Exception ex){AddActivity("저장된 이미지 폴더 읽기 실패 · "+ex.Message);}
     }
     private void SaveSelectedImagePath(string path)
     {
@@ -187,32 +174,55 @@ internal sealed class MainForm : Form
         if(host is null)status.Text=router?"상태: 공유기 연결 기능은 다음 단계에서 제공됩니다.":"상태: 대기 중";
     }
 
+    private static string CatalogSettingPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"EasyPXE","image-folder.txt");
+
     private void ChooseImage()
     {
-        using var d=new OpenFileDialog{Title="부팅 이미지 선택",Filter="부팅 이미지 (*.iso;*.wim;*.esd)|*.iso;*.wim;*.esd|ISO 이미지 (*.iso)|*.iso|Windows 이미지 (*.wim;*.esd)|*.wim;*.esd|모든 파일 (*.*)|*.*",CheckFileExists=true};
+        using var d=new FolderBrowserDialog{Description="ISO/WIM 이미지가 들어 있는 폴더를 선택하세요. 하위 폴더도 자동 검색합니다.",UseDescriptionForTitle=true,ShowNewFolderButton=true};
         if(d.ShowDialog(this)==DialogResult.OK)
         {
-            string fullPath=Path.GetFullPath(d.FileName);
+            string fullPath=Path.GetFullPath(d.SelectedPath);
             imagePath.Text=fullPath;
-            SaveSelectedImagePath(fullPath);
-            var info=new FileInfo(fullPath);
-            imageInfo.Text="OS 정보: 분석 대기 · "+Path.GetFileName(fullPath);
+            catalogFolder=fullPath;catalog=null;
             preparedAnalysis=null;preparedImagePath=null;preparedRootPath=null;
-            connect.Text="서버 준비";connect.Enabled=true;
-            AddActivity("부팅 이미지 선택 · "+fullPath);
-            AddActivity("원본 이미지 확인 · "+info.Length.ToString("N0")+" bytes · 저장 위치에서 직접 읽기");
+            try{Directory.CreateDirectory(Path.GetDirectoryName(CatalogSettingPath)!);File.WriteAllText(CatalogSettingPath,fullPath,new System.Text.UTF8Encoding(false));}catch(Exception ex){AddActivity("이미지 폴더 경로 저장 실패 · "+ex.Message);}
+            imageInfo.Text="카탈로그 검색 대기 · "+fullPath;
+            connect.Text="이미지 검색";connect.Enabled=true;
+            AddActivity("멀티부팅 이미지 폴더 선택 · "+fullPath);
         }
     }
 
     private async System.Threading.Tasks.Task HandleMainActionAsync()
     {
         if(host is not null){StopServer();return;}
-        if(preparedAnalysis is not null && !string.IsNullOrWhiteSpace(imagePath.Text) && string.Equals(preparedImagePath,Path.GetFullPath(imagePath.Text),StringComparison.OrdinalIgnoreCase))
+        if(catalog is not null && !string.IsNullOrWhiteSpace(catalogFolder) && Directory.Exists(catalogFolder))
         {
             await StartServerAsync();
             return;
         }
-        await PrepareImageAsync();
+        if(string.IsNullOrWhiteSpace(imagePath.Text)||!Directory.Exists(imagePath.Text))
+        {
+            MessageBox.Show("먼저 ISO/WIM 이미지 폴더를 선택해 주세요.","Easy PXE",MessageBoxButtons.OK,MessageBoxIcon.Information);return;
+        }
+        try
+        {
+            connect.Enabled=false;browse.Enabled=false;
+            AddActivity("ISO/WIM 자동 검색 시작 · "+imagePath.Text);
+            catalog=await System.Threading.Tasks.Task.Run(()=>ImageCatalog.Scan(imagePath.Text,AddActivity));
+            catalogFolder=Path.GetFullPath(imagePath.Text);
+            if(catalog.Entries.Count==0)throw new InvalidDataException("선택한 폴더와 하위 폴더에서 ISO/WIM 파일을 찾지 못했습니다.");
+            imageInfo.Text="이미지 "+catalog.Entries.Count+"개 검색 · ISO "+catalog.Entries.Count(x=>x.IsIso)+"개 · WIM "+catalog.Entries.Count(x=>x.IsWim)+"개";
+            connect.Text="서버 연결";connect.Enabled=true;browse.Enabled=true;
+            serverState.Text="이미지 카탈로그 준비 완료 · 서버 연결 대기";serverState.ForeColor=Color.FromArgb(24,132,76);stateDot.BackColor=Color.FromArgb(24,175,95);
+            transferText.Text="원본 이미지를 압축 해제하지 않고 네트워크 부팅 메뉴로 제공합니다.";
+            status.Text="상태: 이미지 카탈로그 준비 완료 · 서버 연결 대기";
+        }
+        catch(Exception ex)
+        {
+            catalog=null;connect.Enabled=true;connect.Text="이미지 검색";browse.Enabled=true;
+            AddActivity("이미지 카탈로그 검색 실패 · "+ex.Message);
+            MessageBox.Show(ex.Message,"Easy PXE 이미지 검색 실패",MessageBoxButtons.OK,MessageBoxIcon.Error);
+        }
     }
 
     private async System.Threading.Tasks.Task PrepareImageAsync()
@@ -291,17 +301,17 @@ internal sealed class MainForm : Form
     private async System.Threading.Tasks.Task StartServerAsync()
     {
         if(routerSelected||host is not null)return;
-        if(preparedAnalysis is null||preparedRootPath is null||!Directory.Exists(preparedRootPath))
+        if(catalog is null && (preparedAnalysis is null||preparedRootPath is null||!Directory.Exists(preparedRootPath)))
         {
-            MessageBox.Show("먼저 이미지를 선택하고 서버 준비를 완료해 주세요.","Easy PXE",MessageBoxButtons.OK,MessageBoxIcon.Information);
-            connect.Text="서버 준비";return;
+            MessageBox.Show("먼저 ISO/WIM 이미지 폴더를 선택하고 이미지 검색을 완료해 주세요.","Easy PXE",MessageBoxButtons.OK,MessageBoxIcon.Information);
+            connect.Text="이미지 검색";return;
         }
-        if(!preparedAnalysis.IsLinuxLive && !preparedAnalysis.IsWindowsPe)
+        if(catalog is null && preparedAnalysis is not null && !preparedAnalysis.IsLinuxLive && !preparedAnalysis.IsWindowsPe)
         {
-            MessageBox.Show("이미지 식별과 파일 준비는 완료했습니다. "+preparedAnalysis.DisplayName+"의 네트워크 부팅 전송 프로파일은 아직 구현되지 않았습니다.","Easy PXE",MessageBoxButtons.OK,MessageBoxIcon.Information);
+            MessageBox.Show("현재 단일 이미지 방식에서 지원하지 않는 부팅 구조입니다.","Easy PXE",MessageBoxButtons.OK,MessageBoxIcon.Information);
             return;
         }
-        string selectedIsoPath=preparedImagePath!;
+        string selectedIsoPath=preparedImagePath??"";
         try
         {
             browse.Enabled=false;imagePath.Enabled=false;
@@ -328,11 +338,27 @@ internal sealed class MainForm : Form
                 AddActivity("다이렉트 서버 IP 적용 확인 완료 · "+nic.Name+" · "+serverAddress+"/24");
             }
             var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"EasyPXE","BootFiles");
-            var preparedRoot=preparedRootPath!;
-            var analysis=preparedAnalysis!;
+            var preparedRoot=preparedRootPath??catalog?.Root??"";
+            var analysis=preparedAnalysis??new ImageAnalysisResult("Easy PXE","2.0","x64","",null,null,null,preparedRoot,"multiboot");
+            if(catalog is not null)
+            {
+                foreach(var name in new[]{"ipxe.efi","undionly.kpxe"})
+                {
+                    string source=Path.Combine(AppContext.BaseDirectory,"BootFiles",name);
+                    if(!File.Exists(source))throw new FileNotFoundException("PXE 부트 파일이 없습니다.",source);
+                    string target=Path.Combine(root,name);
+                    if(!File.Exists(target)||new FileInfo(target).Length!=new FileInfo(source).Length)ImageAnalyzer.CopyFileNormalized(source,target);
+                }
+                AddActivity("ISO/WIM 카탈로그 기반 네트워크 부팅 구성 · 원본 파일 유지 · 전체 압축 해제 없음");
+            }
             ShowStage("2/5 · 네트워크 부팅 구성 생성 중","분석된 운영체제에 맞는 부팅 스크립트를 구성합니다.",true);Application.DoEvents();
             string bootScript;
-            if(analysis.IsWindowsPe)
+            if(catalog is not null)
+            {
+                bootScript="#!ipxe\nchain http://"+serverAddress+":8080/boot.ipxe\n";
+                AddActivity("동적 Easy PXE 멀티부팅 메뉴 구성 · HTTP Range ISO 직접 연결");
+            }
+            else if(analysis.IsWindowsPe)
             {
                 string wimboot=Path.Combine(root,"wimboot");
                 if(!File.Exists(wimboot))throw new FileNotFoundException("Windows PE용 wimboot 파일이 없습니다.",wimboot);
@@ -361,7 +387,7 @@ internal sealed class MainForm : Form
                 await EnsureAdapterAddressAsync(nic.Name,nic.Id,serverAddress);
                 AddActivity("NFS 시작 직전 서버 IP 재확인 완료 · "+nic.Name+" · "+serverAddress);
             }
-            host=new PxeHost(root,selectedIsoPath,preparedRoot,analysis,serverAddress,subnetMask);
+            host=catalog is not null ? new PxeHost(root,catalog,serverAddress,subnetMask) : new PxeHost(root,selectedIsoPath,preparedRoot,analysis,serverAddress,subnetMask);
             host.Activity+=OnHostActivity;host.TransferProgress+=OnTransferProgress;await host.StartAsync();
             networkId.Text="다이렉트 서버 IP\r\n"+serverAddress;networkId.BackColor=Color.FromArgb(225,246,235);
             transfer.Style=ProgressBarStyle.Blocks;transfer.MarqueeAnimationSpeed=0;transfer.Value=0;
