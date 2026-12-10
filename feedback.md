@@ -694,3 +694,11 @@
 - Exact compiler errors: Program.cs line 231, columns 60/66/72, CS1012 "Too many characters in character literal". Cause: the MAC separator split expression contained double-escaped tab/CR/LF character literals.
 - 2.06 corrects the literals to single-character escapes and uses Environment.NewLine in the invalid-MAC message. Retain all 2.05 functional changes; do not roll back the TFTP binding or DHCP allowlist.
 - Per user rule, failed build 2.05 consumes its version; the next build attempt is 2.06.
+
+
+## Easy PXE 2.07 — MAC 주소 입력칸 가독성 및 여섯 칸 분리
+- 사용자 요청: MAC 주소 입력 글씨를 현재보다 두 단계 키우고, 긴 입력창 대신 `00:13:77:5B:7A:52` 형식처럼 두 자리씩 여섯 칸으로 나눈다.
+- 구현: 각 MAC 주소를 여섯 개의 2자리 16진수 입력칸으로 표시하고 글자 크기를 12.5pt로 확대한다. `+`/`−` 버튼으로 주소 행을 추가/삭제해 다중 MAC 허용 기능을 유지한다.
+- 기존 `allowed-macs.txt`의 줄 단위 주소 저장 형식과 기존 주소 복원을 유지한다. 모든 칸이 비어 있으면 전체 허용, 불완전하거나 잘못된 주소는 서버 시작 시 유효성 검사로 거부한다.
+- 2.07 빌드 시도는 사용자 규칙에 따라 성공 여부와 무관하게 버전 2.07을 사용한다. 앱/어셈블리/정보창/workflow/artifact 버전을 모두 2.07로 정렬한다. x64 전용.
+- Build result: pending.

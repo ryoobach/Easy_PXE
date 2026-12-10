@@ -26,7 +26,10 @@ internal static class Program
 internal sealed class MainForm : Form
 {
     private readonly Color navy=Color.FromArgb(21,39,62),blue=Color.FromArgb(43,126,235),pale=Color.FromArgb(235,243,255);
-    private readonly TextBox imagePath=new(),allowedMacAddresses=new();
+    private readonly TextBox imagePath=new();
+    private readonly FlowLayoutPanel macAddressRows=new();
+    private readonly System.Collections.Generic.List<TextBox[]> macAddressInputs=new();
+    private bool loadingMacRows;
     private readonly Label imageInfo=new();
     private readonly Label status=new(),networkId=new(),serverState=new(),activityTitle=new(),transferText=new(),flowArrow=new(),lastLogUploadStatus=new();
     private readonly Button connect=new(),logsButton=new(),browse=new();
@@ -51,7 +54,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE 2.06";
+        Text="Easy PXE 2.07";
         MinimumSize=new Size(760,560);Size=new Size(900,650);
         StartPosition=FormStartPosition.CenterScreen;
         BackColor=Color.FromArgb(244,247,252);
@@ -81,7 +84,7 @@ internal sealed class MainForm : Form
         body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,30));
 
         var left=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=2,BackColor=BackColor,Padding=new Padding(0,0,14,0)};
-        left.RowStyles.Add(new RowStyle(SizeType.Absolute,132));
+        left.RowStyles.Add(new RowStyle(SizeType.Absolute,154));
         left.RowStyles.Add(new RowStyle(SizeType.Percent,100));
         var sourceCard=new Panel{Dock=DockStyle.Fill,BackColor=Color.White,Padding=new Padding(16),BorderStyle=BorderStyle.FixedSingle};
         var sourceLabel=new Label{Text="이미지 라이브러리 위치",Location=new Point(15,9),AutoSize=true,ForeColor=navy,Font=new Font(Font.FontFamily,9,FontStyle.Bold)};
@@ -89,12 +92,13 @@ internal sealed class MainForm : Form
         imagePath.ReadOnly=true;imagePath.BorderStyle=BorderStyle.FixedSingle;imagePath.BackColor=Color.FromArgb(249,251,254);
         browse=MakeButton("폴더 선택",96,32,sourceCard.Width-204,34,Color.FromArgb(235,241,249),navy);browse.Anchor=AnchorStyles.Top|AnchorStyles.Right;browse.Click+=(_,_)=>ChooseImage();
         connect.Text="이미지 검색";connect.Size=new Size(104,32);connect.Location=new Point(sourceCard.Width-100,34);connect.Anchor=AnchorStyles.Top|AnchorStyles.Right;connect.BackColor=blue;connect.ForeColor=Color.White;connect.FlatStyle=FlatStyle.Flat;connect.FlatAppearance.BorderSize=0;connect.Font=new Font(Font.FontFamily,9,FontStyle.Bold);connect.Cursor=Cursors.Hand;connect.Enabled=!string.IsNullOrWhiteSpace(imagePath.Text);connect.Click+=async (_,_)=>await HandleMainActionAsync();
-        var macLabel=new Label{Text="허용할 클라이언트 MAC 주소 (여러 개 입력 가능, 비우면 전체 허용)",Location=new Point(16,70),AutoSize=true,ForeColor=navy,Font=new Font(Font.FontFamily,8.5F,FontStyle.Bold)};
-        allowedMacAddresses.SetBounds(16,91,sourceCard.Width-32,29);allowedMacAddresses.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
-        allowedMacAddresses.Multiline=true;allowedMacAddresses.AcceptsReturn=true;allowedMacAddresses.ScrollBars=ScrollBars.Vertical;allowedMacAddresses.WordWrap=false;
-        allowedMacAddresses.BorderStyle=BorderStyle.FixedSingle;allowedMacAddresses.BackColor=Color.FromArgb(249,251,254);allowedMacAddresses.Font=new Font("Consolas",8.5F);
-        sourceCard.Controls.AddRange([sourceLabel,imagePath,browse,connect,macLabel,allowedMacAddresses]);
-        sourceCard.Resize+=(_,_)=>{imagePath.Width=Math.Max(120,sourceCard.ClientSize.Width-232);browse.Left=sourceCard.ClientSize.Width-216;connect.Left=sourceCard.ClientSize.Width-112;allowedMacAddresses.Width=sourceCard.ClientSize.Width-32;};
+        var macLabel=new Label{Text="허용할 클라이언트 MAC 주소 (두 자리씩 여섯 칸 · 여러 개 등록 가능)",Location=new Point(16,70),AutoSize=true,ForeColor=navy,Font=new Font(Font.FontFamily,9.5F,FontStyle.Bold)};
+        macAddressRows.SetBounds(16,92,sourceCard.Width-32,52);macAddressRows.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
+        macAddressRows.FlowDirection=FlowDirection.TopDown;macAddressRows.WrapContents=false;macAddressRows.AutoScroll=true;
+        macAddressRows.BackColor=Color.FromArgb(249,251,254);macAddressRows.Padding=new Padding(0,0,0,2);
+        sourceCard.Controls.AddRange([sourceLabel,imagePath,browse,connect,macLabel,macAddressRows]);
+        AddMacAddressRow();
+        sourceCard.Resize+=(_,_)=>{imagePath.Width=Math.Max(120,sourceCard.ClientSize.Width-232);browse.Left=sourceCard.ClientSize.Width-216;connect.Left=sourceCard.ClientSize.Width-112;macAddressRows.Width=sourceCard.ClientSize.Width-32;};
 
         var libraryCard=new Panel{Dock=DockStyle.Fill,BackColor=Color.White,BorderStyle=BorderStyle.FixedSingle,Padding=new Padding(16)};
         var libHeading=new Label{Text="부팅 이미지",Location=new Point(16,13),AutoSize=true,Font=new Font(Font.FontFamily,13,FontStyle.Bold),ForeColor=navy};
@@ -133,7 +137,7 @@ internal sealed class MainForm : Form
         activity.BorderStyle=BorderStyle.None;activity.BackColor=Color.FromArgb(250,252,255);activity.ForeColor=navy;activity.HorizontalScrollbar=true;
         logCard.Controls.AddRange([activityTitle,lastLogUploadStatus,logsButton,activity]);
         logCard.Resize+=(_,_)=>{activity.Width=logCard.ClientSize.Width-28;activity.Height=Math.Max(55,logCard.ClientSize.Height-48);logsButton.Left=logCard.ClientSize.Width-114;lastLogUploadStatus.Left=Math.Max(320,logsButton.Left-330);lastLogUploadStatus.Width=Math.Max(0,logsButton.Left-lastLogUploadStatus.Left-10);};
-        status.Text="Easy PXE 2.06  ·  Ryoo Jaesang & 최피디";
+        status.Text="Easy PXE 2.07  ·  Ryoo Jaesang & 최피디";
         root.Controls.Add(header,0,0);root.Controls.Add(body,0,1);root.Controls.Add(logCard,0,2);
         Controls.Add(root);
 
@@ -159,7 +163,7 @@ internal sealed class MainForm : Form
         var appIcon=new PictureBox{Location=new Point(28,24),Size=new Size(72,72),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
         if(Icon is not null)appIcon.Image=Icon.ToBitmap();
         var appName=new Label{Text="Easy PXE",Location=new Point(120,28),Size=new Size(270,34),Font=new Font("Malgun Gothic",19,FontStyle.Bold),ForeColor=navy};
-        var version=new Label{Text="버전  2.06",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
+        var version=new Label{Text="버전  2.07",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
         var date=new Label{Text="개발일  2026년 12월 9일",Location=new Point(122,94),Size=new Size(270,22),ForeColor=Color.FromArgb(91,112,143)};
         var line=new Panel{Location=new Point(28,124),Size=new Size(374,1),BackColor=Color.FromArgb(220,230,243)};
         var teamLogo=new PictureBox{Location=new Point(32,148),Size=new Size(104,104),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
@@ -219,10 +223,57 @@ internal sealed class MainForm : Form
     {
         try
         {
-            if(File.Exists(AllowedMacSettingPath))
-                allowedMacAddresses.Text=File.ReadAllText(AllowedMacSettingPath,Encoding.UTF8);
+            if(!File.Exists(AllowedMacSettingPath))return;
+            string saved=File.ReadAllText(AllowedMacSettingPath,Encoding.UTF8);
+            var addresses=ParseAllowedMacAddresses(saved);
+            loadingMacRows=true;
+            macAddressRows.Controls.Clear();macAddressInputs.Clear();
+            foreach(string address in addresses)AddMacAddressRow(address);
+            if(addresses.Length==0)AddMacAddressRow();
+            loadingMacRows=false;
         }
-        catch(Exception ex){AddActivity("저장된 MAC 주소 읽기 실패 · "+ex.Message);}
+        catch(Exception ex){loadingMacRows=false;AddActivity("저장된 MAC 주소 읽기 실패 · "+ex.Message);}
+    }
+
+    private void AddMacAddressRow(string? address=null)
+    {
+        var row=new Panel{Width=470,Height=38,Margin=new Padding(0,0,0,3)};
+        var boxes=new TextBox[6];
+        int x=0;
+        for(int i=0;i<6;i++)
+        {
+            var box=new TextBox{Location=new Point(x,2),Size=new Size(39,32),MaxLength=2,TextAlign=HorizontalAlignment.Center,
+                BorderStyle=BorderStyle.FixedSingle,BackColor=Color.White,ForeColor=navy,
+                Font=new Font("Consolas",12.5F,FontStyle.Bold),CharacterCasing=CharacterCasing.Upper};
+            box.KeyPress+=(_,e)=>{if(!char.IsControl(e.KeyChar)&&!Uri.IsHexDigit(e.KeyChar))e.Handled=true;};
+            int index=i;
+            box.TextChanged+=(_,_)=>{if(box.Text.Length==2&&index<5)boxes[index+1].Focus();};
+            boxes[i]=box;row.Controls.Add(box);x+=39;
+            if(i<5)
+            {
+                row.Controls.Add(new Label{Text=":",Location=new Point(x,7),Size=new Size(9,22),TextAlign=ContentAlignment.MiddleCenter,
+                    ForeColor=Color.FromArgb(91,112,143),Font=new Font("Consolas",11,FontStyle.Bold)});
+                x+=9;
+            }
+            if(address is not null&&address.Length>=12)box.Text=address.Substring(i*2,2);
+        }
+        var add=MakeButton("+",34,30,x+7,3,blue,Color.White);
+        add.Font=new Font("Malgun Gothic",12,FontStyle.Bold);
+        add.Click+=(_,_)=>AddMacAddressRow();
+        row.Controls.Add(add);
+        if(macAddressInputs.Count>0)
+        {
+            var remove=MakeButton("−",34,30,x+45,3,Color.FromArgb(235,241,249),navy);
+            remove.Font=new Font("Malgun Gothic",12,FontStyle.Bold);
+            remove.Click+=(_,_)=>{macAddressRows.Controls.Remove(row);macAddressInputs.Remove(boxes);row.Dispose();};
+            row.Controls.Add(remove);
+        }
+        macAddressInputs.Add(boxes);macAddressRows.Controls.Add(row);
+    }
+
+    private string ReadMacAddressRows()
+    {
+        return string.Join(Environment.NewLine,macAddressInputs.Select(row=>string.Concat(row.Select(box=>box.Text.Trim()))));
     }
 
     private static string[] ParseAllowedMacAddresses(string text)
@@ -393,7 +444,7 @@ internal sealed class MainForm : Form
         string[] allowedMacs;
         try
         {
-            allowedMacs=ParseAllowedMacAddresses(allowedMacAddresses.Text);
+            allowedMacs=ParseAllowedMacAddresses(ReadMacAddressRows());
             SaveAllowedMacAddresses(allowedMacs);
             AddActivity(allowedMacs.Length==0?"DHCP MAC 필터 없음 · 모든 클라이언트 허용":"DHCP MAC 허용 목록 저장 · "+allowedMacs.Length+"개 · "+string.Join(", ",allowedMacs));
         }
@@ -445,7 +496,7 @@ internal sealed class MainForm : Form
             string bootScript;
             if(catalog is not null)
             {
-                bootScript="#!ipxe\necho Easy PXE 2.06 - Loading network multiboot menu...\nchain --replace http://"+serverAddress+":8080/boot.ipxe || goto boot_error\n:boot_error\necho Easy PXE could not load the menu script. Check the server connection.\nprompt Press any key to retry...\ngoto boot_error\n";
+                bootScript="#!ipxe\necho Easy PXE 2.07 - Loading network multiboot menu...\nchain --replace http://"+serverAddress+":8080/boot.ipxe || goto boot_error\n:boot_error\necho Easy PXE could not load the menu script. Check the server connection.\nprompt Press any key to retry...\ngoto boot_error\n";
                 AddActivity("동적 Easy PXE 멀티부팅 메뉴 구성 · HTTP Range ISO 직접 연결");
             }
             else if(analysis.IsWindowsPe)
