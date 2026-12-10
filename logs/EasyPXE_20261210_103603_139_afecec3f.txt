@@ -1,0 +1,109 @@
+Easy PXE diagnostic log
+App version: 1.68
+Captured UTC: 2026-12-10T10:36:03.1441594Z
+OS: Microsoft Windows NT 10.0.18363.0
+Runtime: 8.0.34
+Selected image: bodhi-7.0.0-64.iso
+Current status: 상태: 실제 전송 데이터량을 측정 중
+
+Activity (newest first):
+19:36:03  GitHub 로그 전송 시작
+19:34:36  NFS 요청 집계 · READ=39947 · GETATTR=691 · ACCESS=336 · 기타=852 · filesystem.squashfs READ=35317 GETATTR=7 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz
+19:34:31  NFS 요청 집계 · READ=38142 · GETATTR=691 · ACCESS=336 · 기타=852 · filesystem.squashfs READ=35317 GETATTR=7 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\initrd.gz
+19:34:26  NFS 요청 집계 · READ=36347 · GETATTR=688 · ACCESS=335 · 기타=852 · filesystem.squashfs READ=34414 GETATTR=7 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:34:21  NFS 요청 집계 · READ=34552 · GETATTR=688 · ACCESS=335 · 기타=852 · filesystem.squashfs READ=32619 GETATTR=7 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:34:16  NFS 요청 집계 · READ=32757 · GETATTR=688 · ACCESS=335 · 기타=852 · filesystem.squashfs READ=30824 GETATTR=7 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:34:11  NFS 요청 집계 · READ=30939 · GETATTR=688 · ACCESS=335 · 기타=852 · filesystem.squashfs READ=29006 GETATTR=7 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:34:06  NFS 요청 집계 · READ=29191 · GETATTR=688 · ACCESS=335 · 기타=852 · filesystem.squashfs READ=27258 GETATTR=7 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:34:01  NFS 요청 집계 · READ=27465 · GETATTR=688 · ACCESS=335 · 기타=852 · filesystem.squashfs READ=25532 GETATTR=7 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:33:56  NFS 요청 집계 · READ=25716 · GETATTR=688 · ACCESS=335 · 기타=852 · filesystem.squashfs READ=23783 GETATTR=7 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:33:51  NFS 요청 집계 · READ=23921 · GETATTR=688 · ACCESS=335 · 기타=852 · filesystem.squashfs READ=21988 GETATTR=7 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:33:46  NFS 요청 집계 · READ=22126 · GETATTR=688 · ACCESS=335 · 기타=852 · filesystem.squashfs READ=20193 GETATTR=7 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:33:41  NFS 요청 집계 · READ=20331 · GETATTR=688 · ACCESS=335 · 기타=852 · filesystem.squashfs READ=18398 GETATTR=7 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:33:36  NFS 요청 집계 · READ=18513 · GETATTR=688 · ACCESS=335 · 기타=852 · filesystem.squashfs READ=16580 GETATTR=7 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:33:31  NFS 요청 집계 · READ=16718 · GETATTR=688 · ACCESS=335 · 기타=852 · filesystem.squashfs READ=14785 GETATTR=7 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:33:26  NFS 요청 집계 · READ=14901 · GETATTR=688 · ACCESS=335 · 기타=852 · filesystem.squashfs READ=12968 GETATTR=7 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:33:21  NFS 요청 집계 · READ=13106 · GETATTR=688 · ACCESS=335 · 기타=852 · filesystem.squashfs READ=11173 GETATTR=7 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:33:16  NFS 요청 집계 · READ=11288 · GETATTR=688 · ACCESS=335 · 기타=852 · filesystem.squashfs READ=9355 GETATTR=7 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:33:11  NFS 요청 집계 · READ=9470 · GETATTR=688 · ACCESS=335 · 기타=852 · filesystem.squashfs READ=7537 GETATTR=7 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:33:06  NFS 요청 집계 · READ=7652 · GETATTR=688 · ACCESS=335 · 기타=852 · filesystem.squashfs READ=5719 GETATTR=7 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:33:01  NFS 요청 집계 · READ=5909 · GETATTR=666 · ACCESS=314 · 기타=852 · filesystem.squashfs READ=4626 GETATTR=5 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\EFI\BOOT\bootia32.efi
+19:32:47  NFS 요청 집계 · READ=4868 · GETATTR=417 · ACCESS=65 · 기타=847 · filesystem.squashfs READ=4626 GETATTR=5 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\boot\grub\x86_64-efi\xnu.mod
+19:32:42  NFS 요청 집계 · READ=4429 · GETATTR=76 · ACCESS=54 · 기타=842 · filesystem.squashfs READ=4341 GETATTR=4 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:32:36  NFS 요청 집계 · READ=4221 · GETATTR=76 · ACCESS=54 · 기타=842 · filesystem.squashfs READ=4133 GETATTR=4 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:32:31  NFS 요청 집계 · READ=3968 · GETATTR=76 · ACCESS=54 · 기타=842 · filesystem.squashfs READ=3880 GETATTR=4 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:32:26  NFS 요청 집계 · READ=3784 · GETATTR=76 · ACCESS=54 · 기타=842 · filesystem.squashfs READ=3696 GETATTR=4 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:32:20  NFS 요청 집계 · READ=3416 · GETATTR=76 · ACCESS=54 · 기타=842 · filesystem.squashfs READ=3328 GETATTR=4 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:32:15  NFS 요청 집계 · READ=3025 · GETATTR=76 · ACCESS=54 · 기타=842 · filesystem.squashfs READ=2937 GETATTR=4 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:32:10  NFS 요청 집계 · READ=2634 · GETATTR=76 · ACCESS=54 · 기타=842 · filesystem.squashfs READ=2546 GETATTR=4 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:32:04  NFS 요청 집계 · READ=2473 · GETATTR=76 · ACCESS=54 · 기타=842 · filesystem.squashfs READ=2385 GETATTR=4 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:31:59  NFS 요청 집계 · READ=1991 · GETATTR=74 · ACCESS=54 · 기타=842 · filesystem.squashfs READ=1904 GETATTR=4 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:31:54  NFS 요청 집계 · READ=1812 · GETATTR=61 · ACCESS=52 · 기타=830 · filesystem.squashfs READ=1737 GETATTR=3 · 마지막 요청=LOOKUP \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\preseed\Sources.lz4  NOENT
+19:31:31  NFS 요청 집계 · READ=1656 · GETATTR=9 · ACCESS=5 · 기타=9 · filesystem.squashfs READ=1651 GETATTR=2 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:31:26  NFS 요청 집계 · READ=1198 · GETATTR=7 · ACCESS=4 · 기타=9 · filesystem.squashfs READ=1196 GETATTR=2 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:31:21  NFS 요청 집계 · READ=577 · GETATTR=7 · ACCESS=4 · 기타=9 · filesystem.squashfs READ=575 GETATTR=2 · 마지막 요청=READ \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40\casper\filesystem.squashfs
+19:31:16  WinNFSd · Final local requested path: \\?\C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40
+19:31:16  WinNFSd · MOUNT MNT from 192.168.77.100
+19:31:16  WinNFSd · PORTMAP GETPORT 100005 1058
+19:31:16  WinNFSd · PORTMAP GETPORT 100003 2049
+19:31:16  WinNFSd · Type 'help' to see help
+19:31:16  WinNFSd · Listening on 192.168.77.1
+19:31:16  WinNFSd · Mount daemon started
+19:31:16  NFS 요청 집계 · READ=0 · GETATTR=0 · ACCESS=0 · 기타=1 · filesystem.squashfs READ=0 GETATTR=0 · 마지막 요청=daemon started
+19:31:16  WinNFSd · Portmap daemon started
+19:31:16  WinNFSd · Path #1 is: C:\Users\Administrator\AppData\Local\EasyPXE\PreparedImages\e802110e678ae55d322e2f53a88985d8875245ad8d79c974ac821c64f5204a40, path alias is: /images
+19:31:16  WinNFSd · =====================================================
+19:31:16  WinNFSd · Edited in 2016 by Peter Philipp (Cando Image GmbH), Marc Harding
+19:31:16  WinNFSd · Edited in 2014 2015 by Yann Schepens
+19:31:16  WinNFSd · Edited in 2013 by Alexander Schneider (Jankowfsky AG)
+19:31:16  WinNFSd · Edited in 2011 by ZeWaren
+19:31:16  WinNFSd · Copyright (C) 2005 Ming-Yang Kao
+19:31:16  WinNFSd · Network File System server for Windows
+19:31:16  WinNFSd · WinNFSd 2.4.0 [5f7f224]
+19:31:16  WinNFSd · =====================================================
+19:31:15  PXE 요청 처리 · DHCP REQUEST · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 미전달 · 192.168.77.100 · undionly.kpxe
+19:31:15  DHCP 응답 송신 · ACK · 목적지 255.255.255.255:68 · XID=A1-0D-B8-21 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=undionly.kpxe
+19:31:15  DHCP 메시지 해석 · REQUEST · XID=A1-0D-B8-21 · MAC=00:13:77:5B:7A:52
+19:31:15  DHCP UDP 패킷 수신 · 300 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=A1-0D-B8-21 · MAC=00:13:77:5B:7A:52
+19:31:15  PXE 요청 처리 · DHCP DISCOVER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 미전달 · 192.168.77.100 · undionly.kpxe
+19:31:15  DHCP 응답 송신 · OFFER · 목적지 255.255.255.255:68 · XID=A1-0D-B8-21 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=undionly.kpxe
+19:31:15  DHCP 메시지 해석 · DISCOVER · XID=A1-0D-B8-21 · MAC=00:13:77:5B:7A:52
+19:31:15  DHCP UDP 패킷 수신 · 300 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=A1-0D-B8-21 · MAC=00:13:77:5B:7A:52
+19:31:03  HTTP 전송 완료 · initrd · 클라이언트 192.168.77.100 · 117,857,411 / 117,857,411 bytes · 100% · Content-Length · 평균 11.1 MiB/s
+19:31:03  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 117,857,411 / 117,857,411 bytes · 100% · 파일 전체 117,857,411 bytes
+19:31:03  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 117,440,512 / 117,857,411 bytes · 99% · 파일 전체 117,857,411 bytes
+19:31:02  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 111,149,056 / 117,857,411 bytes · 94% · 파일 전체 117,857,411 bytes
+19:31:02  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 105,906,176 / 117,857,411 bytes · 89% · 파일 전체 117,857,411 bytes
+19:31:01  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 99,614,720 / 117,857,411 bytes · 84% · 파일 전체 117,857,411 bytes
+19:31:01  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 93,323,264 / 117,857,411 bytes · 79% · 파일 전체 117,857,411 bytes
+19:31:00  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 88,080,384 / 117,857,411 bytes · 74% · 파일 전체 117,857,411 bytes
+19:31:00  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 81,788,928 / 117,857,411 bytes · 69% · 파일 전체 117,857,411 bytes
+19:30:59  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 75,497,472 / 117,857,411 bytes · 64% · 파일 전체 117,857,411 bytes
+19:30:59  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 70,254,592 / 117,857,411 bytes · 59% · 파일 전체 117,857,411 bytes
+19:30:58  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 63,963,136 / 117,857,411 bytes · 54% · 파일 전체 117,857,411 bytes
+19:30:58  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 58,720,256 / 117,857,411 bytes · 49% · 파일 전체 117,857,411 bytes
+19:30:57  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 52,428,800 / 117,857,411 bytes · 44% · 파일 전체 117,857,411 bytes
+19:30:57  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 46,137,344 / 117,857,411 bytes · 39% · 파일 전체 117,857,411 bytes
+19:30:56  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 40,894,464 / 117,857,411 bytes · 34% · 파일 전체 117,857,411 bytes
+19:30:56  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 34,603,008 / 117,857,411 bytes · 29% · 파일 전체 117,857,411 bytes
+19:30:55  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 28,311,552 / 117,857,411 bytes · 24% · 파일 전체 117,857,411 bytes
+19:30:55  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 23,068,672 / 117,857,411 bytes · 19% · 파일 전체 117,857,411 bytes
+19:30:54  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 16,777,216 / 117,857,411 bytes · 14% · 파일 전체 117,857,411 bytes
+19:30:54  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 11,534,336 / 117,857,411 bytes · 9% · 파일 전체 117,857,411 bytes
+19:30:53  TFTP 전송 오류 · undionly.kpxe · TFTP 옵션 확인(ACK 0) 시간 초과
+19:30:53  TFTP 옵션 응답 대기 · undionly.kpxe · 재시도 5/5
+19:30:53  HTTP 전송 진행 · initrd · 클라이언트 192.168.77.100 · 5,242,880 / 117,857,411 bytes · 4% · 파일 전체 117,857,411 bytes
+19:30:53  HTTP 부트 파일 전송 시작 · initrd · 클라이언트 192.168.77.100 · 전송 대상 117,857,411 / 파일 전체 117,857,411 bytes · 시작 위치 0 · HTTP 200 · Content-Length · User-Agent iPXE/2.0.0 (g12798)
+19:30:53  HTTP 전송 완료 · vmlinuz · 클라이언트 192.168.77.100 · 11,586,408 / 11,586,408 bytes · 100% · Content-Length · 평균 11.0 MiB/s
+19:30:53  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 11,586,408 / 11,586,408 bytes · 100% · 파일 전체 11,586,408 bytes
+19:30:53  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 11,534,336 / 11,586,408 bytes · 99% · 파일 전체 11,586,408 bytes
+19:30:53  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 10,485,760 / 11,586,408 bytes · 90% · 파일 전체 11,586,408 bytes
+19:30:53  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 9,437,184 / 11,586,408 bytes · 81% · 파일 전체 11,586,408 bytes
+19:30:52  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 8,388,608 / 11,586,408 bytes · 72% · 파일 전체 11,586,408 bytes
+19:30:52  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 7,340,032 / 11,586,408 bytes · 63% · 파일 전체 11,586,408 bytes
+19:30:52  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 6,291,456 / 11,586,408 bytes · 54% · 파일 전체 11,586,408 bytes
+19:30:52  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 5,242,880 / 11,586,408 bytes · 45% · 파일 전체 11,586,408 bytes
+19:30:52  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 4,194,304 / 11,586,408 bytes · 36% · 파일 전체 11,586,408 bytes
+19:30:52  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 3,145,728 / 11,586,408 bytes · 27% · 파일 전체 11,586,408 bytes
+19:30:52  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 2,097,152 / 11,586,408 bytes · 18% · 파일 전체 11,586,408 bytes
+19:30:52  HTTP 전송 진행 · vmlinuz · 클라이언트 192.168.77.100 · 1,048,576 / 11,586,408 bytes · 9% · 파일 전체 11,586,408 bytes
