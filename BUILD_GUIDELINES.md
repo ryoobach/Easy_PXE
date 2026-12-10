@@ -227,3 +227,13 @@
 - NBD/iSCSI/NFS/SMB는 필요성과 클라이언트 초기화 조건을 확인한 뒤 도입한다. Ventoy/iVentoy 독점 코드·바이너리는 복사하지 않는다.
 - 구현 세부 및 단계별 합격 기준은 EASYPXE_2.0_ARCHITECTURE.md를 따른다.
 - Windows x64 only, one-extraction portable package, top-level EasyPXE.exe with BootFiles/Resources. 앱/어셈블리/정보창/로그/workflow/package/artifact 버전은 모두 2.0으로 일치시킨다.
+
+
+## Easy PXE 2.0 멀티부팅 구현 및 검증 기준
+- 기본 앱 흐름은 ISO/WIM 폴더 선택 → 하위 폴더 포함 카탈로그 검색 → 서버 연결이다. 개별 ISO를 선택해 압축 해제하는 기존 1.x 흐름을 2.0 기본 동작으로 사용하지 않는다.
+- 원본 ISO/WIM은 수정하거나 전체 압축 해제하지 않는다. 카탈로그 ID는 상대 경로·크기·수정 시각으로 생성하며, HTTP 요청은 카탈로그 ID를 통해서만 원본 ISO에 매핑한다.
+- BIOS/UEFI iPXE 진입 후 TFTP boot.ipxe가 HTTP 동적 메뉴를 chain-load한다. ISO는 HTTP Range 기반 iPXE SAN 부팅을 1차 프로토타입으로 사용한다.
+- HTTP SAN 호환성은 ISO 및 펌웨어마다 다를 수 있다. CI 성공 또는 메뉴 표시만으로 ISO 부팅 지원을 선언하지 않는다.
+- WIM은 카탈로그 표시와 Windows PE 부팅 지원을 구분한다. BCD, boot.sdi, boot.wim, wimboot 등 필수 구성요소를 확인하지 못한 WIM은 부팅 가능으로 표시하지 않는다.
+- 검증 단계: (1) 폴더/하위 폴더 카탈로그 (2) BIOS/UEFI PXE DHCP 및 TFTP chain-load (3) HTTP 메뉴 표시 (4) ISO HEAD/Range 및 대용량 전송 (5) 실제 SAN 부팅 (6) Windows PE 전용 경로.
+- 실제 클라이언트 테스트 전까지 2.0은 프로토타입이며, Bodhi/Slax/HamoniKR/Zorin/Windows PE의 성공 여부를 추정하지 않는다.
