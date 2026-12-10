@@ -85,12 +85,23 @@ internal sealed class ImageCatalog
         }
         sb.AppendLine("item --gap -- ---------------- WIM 이미지 ----------------");
         foreach (var entry in Entries.Where(x => x.IsWim))
-            sb.Append("item --disabled ").Append(entry.Id).Append(' ').Append(SanitizeMenuLabel(entry.RelativePath)).AppendLine(" (Windows PE 부팅 구성 확인 필요)");
+            sb.Append("item wim_").Append(entry.Id).Append(' ').Append(SanitizeMenuLabel(entry.RelativePath)).AppendLine(" (Windows PE 부팅 구성 확인 필요)");
         sb.AppendLine("item --key x exit 종료");
         sb.AppendLine("choose --timeout ${menu-timeout} --default ${menu-default} selected || goto exit");
         sb.AppendLine("isset ${selected} || goto exit");
         sb.AppendLine("iseq ${selected} exit && goto exit");
+        foreach (var entry in Entries.Where(x => x.IsWim))
+        {
+            sb.Append("iseq ${selected} wim_").Append(entry.Id).Append(" && goto wim_").AppendLine(entry.Id);
+        }
         sb.AppendLine("sanboot --no-describe ${base}/iso/${selected} || goto failed");
+        foreach (var entry in Entries.Where(x => x.IsWim))
+        {
+            sb.Append(":wim_").AppendLine(entry.Id);
+            sb.AppendLine("echo Windows PE WIM 부팅에는 BCD와 boot.sdi 등 추가 구성요소가 필요합니다.");
+            sb.AppendLine("sleep 4");
+            sb.AppendLine("goto menu");
+        }
         sb.AppendLine(":failed");
         sb.AppendLine("echo 선택한 ISO의 직접 네트워크 부팅을 지원하지 않거나 실패했습니다.");
         sb.AppendLine("echo 이 ISO에는 별도의 호환 부팅 경로가 필요할 수 있습니다.");
