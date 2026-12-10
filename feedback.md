@@ -584,6 +584,6 @@
 - ISO는 /iso/{id}로 원본 파일을 직접 제공하며 HTTP Range/HEAD를 지원하는 기존 파일 전송기를 재사용한다. iPXE HTTP SAN sanboot를 1차 직접 부팅 경로로 사용한다. 모든 ISO에서 호환된다고 간주하지 않는다.
 - WIM은 카탈로그 메뉴에 표시하되, 현재 단계에서는 BCD/boot.sdi/wimboot 구성 검증 및 실제 Windows PE 부팅 경로가 완성되지 않았으므로 선택 시 필요한 구성요소 안내를 표시한다. 부팅 가능으로 오표시하지 않는다.
 - 서버 앱은 이미지 폴더 선택 → 카탈로그 검색 → 서버 연결 순서로 변경했다. ISO 전체 압축 해제는 수행하지 않는다.
-- Windows x64 빌드 run #313 (ID 48532684622, commit c28e6d51)에서 컴파일/portable package/artifact 업로드 단계까지 성공. 이후 스캔 스레드 안전성 및 WIM 메뉴 표시 수정이 추가되어 최신 run #315 (ID 48532916440, commit d0696828) 검증 대기.
+- Windows x64 빌드 run #315 (ID 48532916440, commit d0696828) 성공. 컴파일, portable package 조립, artifact 업로드가 모두 통과했다. Artifact ID 16398652583, SHA-256 61212a09c838bee2d03cd8985f1c8634dfa42fb4599fbbe0c6b2f48912266894. ZIP 내부에 최상위 EasyPXE.exe, BootFiles/, Resources/ 구조가 있음을 다운로드 후 직접 확인했다.
 - 현재 CI 성공은 실제 R60 BIOS/UEFI PXE 부팅 및 각 ISO의 SAN 호환성 검증을 의미하지 않는다. 최신 run 성공 후에도 실제 클라이언트에서 DHCP→TFTP→HTTP 메뉴 표시→ISO Range/SAN 요청을 단계별로 확인해야 한다.
 - 정식 버전은 2.0 유지. 실패 시 2.0으로 수정/재빌드한다. 성공 빌드 및 기본 패키지 검증 후에만 버전 증가.
