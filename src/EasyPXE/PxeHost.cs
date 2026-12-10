@@ -16,6 +16,7 @@ internal sealed class PxeHost : IDisposable
 {
     private readonly string root, iso, imageRoot;
     private readonly ImageAnalysisResult analysis;
+    private readonly ImageCatalog? catalog;
     private readonly IPAddress serverIp, mask;
     private readonly CancellationTokenSource stop = new();
     private UdpClient? dhcp, tftp;
@@ -30,6 +31,13 @@ internal sealed class PxeHost : IDisposable
     public PxeHost(string bootRoot, string image, string preparedImageRoot, ImageAnalysisResult imageAnalysis, IPAddress address, IPAddress subnetMask)
     { root=bootRoot; iso=image; imageRoot=preparedImageRoot; analysis=imageAnalysis; serverIp=address; mask=subnetMask; }
 
+    public PxeHost(string bootRoot, ImageCatalog imageCatalog, IPAddress address, IPAddress subnetMask)
+    {
+        root=bootRoot; catalog=imageCatalog; imageRoot=imageCatalog.Root; iso="";
+        analysis=new ImageAnalysisResult("Easy PXE","2.0","x64","",null,null,null,imageCatalog.Root,"multiboot");
+        serverIp=address; mask=subnetMask;
+    }
+
     public async Task StartAsync()
     {
         Directory.CreateDirectory(root);
@@ -42,10 +50,20 @@ internal sealed class PxeHost : IDisposable
         Activity?.Invoke("DHCP UDP 67 시작 · 클라이언트 주소 할당 대기 · 0.0.0.0:67 전체 IPv4 인터페이스 수신");
         Activity?.Invoke("TFTP UDP 69 시작 · BIOS/UEFI 부트 파일 대기");
         Activity?.Invoke("HTTP TCP 8080 시작 · 커널/initrd 및 요청된 추출 파일 제공 대기");
-        Activity?.Invoke("선택한 원본 이미지 · "+Path.GetFullPath(iso)+" · "+new FileInfo(iso).Length.ToString("N0")+" bytes · 원본 ISO 전체는 HTTP로 제공하지 않음");
-        Activity?.Invoke("서버 추출 이미지 루트 · "+Path.GetFullPath(imageRoot));
+        if(catalog is not null)
+        {
+            Activity?.Invoke("Easy PXE 2.0 멀티부팅 카탈로그 · "+catalog.Entries.Count+"개 이미지");
+            foreach(var entry in catalog.Entries)
+                Activity?.Invoke("카탈로그 항목 · "+entry.Kind+" · "+entry.RelativePath+" · "+entry.Length.ToString("N0")+" bytes · ID="+entry.Id);
+            Activity?.Invoke("원본 ISO 직접 제공 · HTTP Range 지원 · ISO 전체 압축 해제 없음");
+        }
+        else
+        {
+            Activity?.Invoke("선택한 원본 이미지 · "+Path.GetFullPath(iso)+" · "+new FileInfo(iso).Length.ToString("N0")+" bytes · 원본 ISO 전체는 HTTP로 제공하지 않음");
+            Activity?.Invoke("서버 추출 이미지 루트 · "+Path.GetFullPath(imageRoot));
+        }
         Activity?.Invoke("TFTP/커널 캐시 경로 · "+Path.GetFullPath(root));
-        if(analysis.IsLinuxLive)
+        if(catalog is null && analysis.IsLinuxLive)
         {
             string nfsPath=Path.Combine(AppContext.BaseDirectory,"BootFiles","WinNFSd.exe");
             if(!File.Exists(nfsPath))throw new FileNotFoundException("Linux 네트워크 파일시스템 서버가 패키지에 없습니다.",nfsPath);
@@ -637,6 +655,16 @@ internal sealed class PxeHost : IDisposable
             if(path=="/boot.ipxe")
             {
                 Activity?.Invoke("iPXE 스크립트 요청 · "+c.Request.RemoteEndPoint?.Address);
+                if(catalog is not null)
+                {
+                    string menu=catalog.BuildIpxeMenu(serverIp.ToString());
+                    byte[] menuBytes=Encoding.UTF8.GetBytes(menu);
+                    c.Response.ContentType="text/plain; charset=utf-8";
+                    c.Response.ContentLength64=menuBytes.Length;
+                    if(c.Request.HttpMethod!="HEAD")await c.Response.OutputStream.WriteAsync(menuBytes,ct);
+                    Activity?.Invoke("Easy PXE 동적 멀티부팅 메뉴 전달 · ISO "+catalog.Entries.Count(x=>x.IsIso)+"개 · WIM "+catalog.Entries.Count(x=>x.IsWim)+"개");
+                    return;
+                }
                 string script;
                 if(analysis.IsWindowsPe)
                     script=$"#!ipxe\necho Easy PXE - Windows PE via wimboot\ndhcp\nkernel http://{serverIp}:8080/windows/wimboot\ninitrd http://{serverIp}:8080/image/boot/BCD BCD\ninitrd http://{serverIp}:8080/image/boot/boot.sdi boot.sdi\ninitrd http://{serverIp}:8080/image/sources/boot.wim boot.wim\nboot\n";
@@ -647,6 +675,21 @@ internal sealed class PxeHost : IDisposable
                 }
                 var bytes=Encoding.UTF8.GetBytes(script);c.Response.ContentType="text/plain";c.Response.ContentLength64=bytes.Length;
                 if(c.Request.HttpMethod!="HEAD")await c.Response.OutputStream.WriteAsync(bytes,ct);
+                return;
+            }
+            if(catalog is not null && path.StartsWith("/iso/",StringComparison.OrdinalIgnoreCase))
+            {
+                string id=path.Substring("/iso/".Length);
+                if(!catalog.TryGet(id,out var entry)||entry is null||!entry.IsIso)
+                {
+                    c.Response.StatusCode=404;
+                    Activity?.Invoke("카탈로그 ISO ID 없음 · "+id);
+                    return;
+                }
+                string? isoPath=catalog.Resolve(id);
+                if(isoPath is null){c.Response.StatusCode=404;Activity?.Invoke("원본 ISO를 찾을 수 없음 · "+entry.RelativePath);return;}
+                Activity?.Invoke("클라이언트 ISO 접근 · "+entry.RelativePath+" · "+c.Request.RemoteEndPoint?.Address);
+                await ServeFile(c,isoPath,ct);
                 return;
             }
             string? file=path switch
