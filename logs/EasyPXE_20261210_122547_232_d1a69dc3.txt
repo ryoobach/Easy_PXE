@@ -1,0 +1,109 @@
+Easy PXE diagnostic log
+App version: 2.0
+Captured UTC: 2026-12-10T12:25:47.2328212Z
+OS: Microsoft Windows NT 10.0.18363.0
+Runtime: 8.0.34
+Selected image: windows backup
+Current status: 상태: TFTP 전송 오류 · undionly.kpxe · TFTP 옵션 확인(ACK 0) 시간 초과
+
+Activity (newest first):
+21:25:47  GitHub 로그 전송 시작
+21:25:01  TFTP 전송 오류 · undionly.kpxe · TFTP 옵션 확인(ACK 0) 시간 초과
+21:25:01  TFTP 옵션 응답 대기 · undionly.kpxe · 재시도 5/5
+21:24:59  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+21:24:59  PXE 요청 처리 · DHCP REQUEST · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+21:24:59  DHCP 응답 송신 · ACK · 목적지 255.255.255.255:68 · XID=FB-95-AE-14 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=boot.ipxe
+21:24:59  DHCP 메시지 해석 · REQUEST · XID=FB-95-AE-14 · MAC=00:13:77:5B:7A:52
+21:24:59  DHCP UDP 패킷 수신 · 411 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=FB-95-AE-14 · MAC=00:13:77:5B:7A:52
+21:24:58  TFTP 옵션 응답 대기 · undionly.kpxe · 재시도 4/5
+21:24:57  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+21:24:57  PXE 요청 처리 · DHCP DISCOVER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+21:24:57  DHCP 응답 송신 · OFFER · 목적지 255.255.255.255:68 · XID=FB-95-AE-14 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=boot.ipxe
+21:24:57  DHCP 메시지 해석 · DISCOVER · XID=FB-95-AE-14 · MAC=00:13:77:5B:7A:52
+21:24:57  DHCP UDP 패킷 수신 · 399 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=FB-95-AE-14 · MAC=00:13:77:5B:7A:52
+21:24:56  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+21:24:56  PXE 요청 처리 · DHCP DISCOVER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+21:24:56  DHCP 응답 송신 · OFFER · 목적지 255.255.255.255:68 · XID=FB-95-AE-14 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=boot.ipxe
+21:24:56  DHCP 메시지 해석 · DISCOVER · XID=FB-95-AE-14 · MAC=00:13:77:5B:7A:52
+21:24:56  DHCP UDP 패킷 수신 · 399 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=FB-95-AE-14 · MAC=00:13:77:5B:7A:52
+21:24:56  Easy PXE 동적 멀티부팅 메뉴 전달 · ISO 11개 · WIM 0개
+21:24:56  iPXE 스크립트 요청 · 192.168.77.100
+21:24:56  TFTP 전송 완료 · boot.ipxe · 48/48 bytes
+21:24:56  TFTP 전송 시작 · boot.ipxe · 48 bytes · 블록 1432 bytes
+21:24:56  TFTP 요청 수신 · boot.ipxe · 파일 48 bytes · 192.168.77.100
+21:24:56  iPXE 스크립트 요청 · 192.168.77.100
+21:24:56  TFTP RRQ 수신 · 요청=boot.ipxe · 정규화=boot.ipxe · 모드=octet · 옵션=blksize=1432, tsize=0
+21:24:56  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+21:24:56  PXE 요청 처리 · DHCP REQUEST · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+21:24:56  DHCP 응답 송신 · ACK · 목적지 255.255.255.255:68 · XID=3B-B3-08-22 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=boot.ipxe
+21:24:56  DHCP 메시지 해석 · REQUEST · XID=3B-B3-08-22 · MAC=00:13:77:5B:7A:52
+21:24:56  DHCP UDP 패킷 수신 · 411 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=3B-B3-08-22 · MAC=00:13:77:5B:7A:52
+21:24:55  TFTP 옵션 응답 대기 · undionly.kpxe · 재시도 3/5
+21:24:54  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+21:24:54  PXE 요청 처리 · DHCP DISCOVER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+21:24:54  DHCP 응답 송신 · OFFER · 목적지 255.255.255.255:68 · XID=3B-B3-08-22 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=boot.ipxe
+21:24:54  DHCP 메시지 해석 · DISCOVER · XID=3B-B3-08-22 · MAC=00:13:77:5B:7A:52
+21:24:54  DHCP UDP 패킷 수신 · 399 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=3B-B3-08-22 · MAC=00:13:77:5B:7A:52
+21:24:54  GitHub 로그 저장 성공 · logs/EasyPXE_20261210_122452_721_0c89b5b1.txt
+21:24:53  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+21:24:53  PXE 요청 처리 · DHCP DISCOVER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+21:24:53  DHCP 응답 송신 · OFFER · 목적지 255.255.255.255:68 · XID=3B-B3-08-22 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=boot.ipxe
+21:24:53  DHCP 메시지 해석 · DISCOVER · XID=3B-B3-08-22 · MAC=00:13:77:5B:7A:52
+21:24:53  DHCP UDP 패킷 수신 · 399 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=3B-B3-08-22 · MAC=00:13:77:5B:7A:52
+21:24:52  GitHub 로그 전송 시작
+21:24:52  TFTP 옵션 응답 대기 · undionly.kpxe · 재시도 2/5
+21:24:49  TFTP 전송 완료 · undionly.kpxe · 79,446/79,446 bytes
+21:24:49  TFTP 전송 시작 · undionly.kpxe · 79,446 bytes · 블록 1456 bytes
+21:24:49  TFTP 요청 수신 · undionly.kpxe · 파일 79,446 bytes · 192.168.77.100
+21:24:49  TFTP RRQ 수신 · 요청=undionly.kpxe? · 정규화=undionly.kpxe · 모드=octet · 옵션=blksize=1456
+21:24:49  TFTP 요청 수신 · undionly.kpxe · 파일 79,446 bytes · 192.168.77.100
+21:24:49  TFTP RRQ 수신 · 요청=undionly.kpxe? · 정규화=undionly.kpxe · 모드=octet · 옵션=tsize=0
+21:24:49  PXE 요청 처리 · DHCP REQUEST · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · undionly.kpxe
+21:24:49  DHCP 응답 송신 · ACK · 목적지 255.255.255.255:68 · XID=78-5B-7A-52 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=undionly.kpxe
+21:24:49  DHCP 메시지 해석 · REQUEST · XID=78-5B-7A-52 · MAC=00:13:77:5B:7A:52
+21:24:49  DHCP UDP 패킷 수신 · 548 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=78-5B-7A-52 · MAC=00:13:77:5B:7A:52
+21:24:45  PXE 요청 처리 · DHCP DISCOVER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · undionly.kpxe
+21:24:45  DHCP 응답 송신 · OFFER · 목적지 255.255.255.255:68 · XID=78-5B-7A-52 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=undionly.kpxe
+21:24:45  DHCP 메시지 해석 · DISCOVER · XID=78-5B-7A-52 · MAC=00:13:77:5B:7A:52
+21:24:45  DHCP UDP 패킷 수신 · 548 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=78-5B-7A-52 · MAC=00:13:77:5B:7A:52
+21:24:36  TFTP 전송 오류 · undionly.kpxe · TFTP 옵션 확인(ACK 0) 시간 초과
+21:24:36  TFTP 옵션 응답 대기 · undionly.kpxe · 재시도 5/5
+21:24:34  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+21:24:34  PXE 요청 처리 · DHCP REQUEST · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+21:24:34  DHCP 응답 송신 · ACK · 목적지 255.255.255.255:68 · XID=6E-34-ED-7F · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=boot.ipxe
+21:24:34  DHCP 메시지 해석 · REQUEST · XID=6E-34-ED-7F · MAC=00:13:77:5B:7A:52
+21:24:34  DHCP UDP 패킷 수신 · 411 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=6E-34-ED-7F · MAC=00:13:77:5B:7A:52
+21:24:33  TFTP 옵션 응답 대기 · undionly.kpxe · 재시도 4/5
+21:24:32  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+21:24:32  PXE 요청 처리 · DHCP DISCOVER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+21:24:32  DHCP 응답 송신 · OFFER · 목적지 255.255.255.255:68 · XID=6E-34-ED-7F · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=boot.ipxe
+21:24:32  DHCP 메시지 해석 · DISCOVER · XID=6E-34-ED-7F · MAC=00:13:77:5B:7A:52
+21:24:32  DHCP UDP 패킷 수신 · 399 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=6E-34-ED-7F · MAC=00:13:77:5B:7A:52
+21:24:31  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+21:24:31  PXE 요청 처리 · DHCP DISCOVER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+21:24:31  DHCP 응답 송신 · OFFER · 목적지 255.255.255.255:68 · XID=6E-34-ED-7F · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=boot.ipxe
+21:24:31  DHCP 메시지 해석 · DISCOVER · XID=6E-34-ED-7F · MAC=00:13:77:5B:7A:52
+21:24:31  DHCP UDP 패킷 수신 · 399 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=6E-34-ED-7F · MAC=00:13:77:5B:7A:52
+21:24:31  Easy PXE 동적 멀티부팅 메뉴 전달 · ISO 11개 · WIM 0개
+21:24:31  iPXE 스크립트 요청 · 192.168.77.100
+21:24:31  TFTP 전송 완료 · boot.ipxe · 48/48 bytes
+21:24:31  TFTP 전송 시작 · boot.ipxe · 48 bytes · 블록 1432 bytes
+21:24:31  TFTP 요청 수신 · boot.ipxe · 파일 48 bytes · 192.168.77.100
+21:24:31  iPXE 스크립트 요청 · 192.168.77.100
+21:24:31  TFTP RRQ 수신 · 요청=boot.ipxe · 정규화=boot.ipxe · 모드=octet · 옵션=blksize=1432, tsize=0
+21:24:31  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+21:24:31  PXE 요청 처리 · DHCP REQUEST · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+21:24:31  DHCP 응답 송신 · ACK · 목적지 255.255.255.255:68 · XID=52-08-70-7A · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=boot.ipxe
+21:24:31  DHCP 메시지 해석 · REQUEST · XID=52-08-70-7A · MAC=00:13:77:5B:7A:52
+21:24:31  DHCP UDP 패킷 수신 · 411 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=52-08-70-7A · MAC=00:13:77:5B:7A:52
+21:24:30  TFTP 옵션 응답 대기 · undionly.kpxe · 재시도 3/5
+21:24:29  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+21:24:29  PXE 요청 처리 · DHCP DISCOVER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+21:24:29  DHCP 응답 송신 · OFFER · 목적지 255.255.255.255:68 · XID=52-08-70-7A · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=boot.ipxe
+21:24:29  DHCP 메시지 해석 · DISCOVER · XID=52-08-70-7A · MAC=00:13:77:5B:7A:52
+21:24:29  DHCP UDP 패킷 수신 · 399 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=52-08-70-7A · MAC=00:13:77:5B:7A:52
+21:24:28  iPXE 클라이언트 확인 · 부팅 스크립트 boot.ipxe 지정
+21:24:28  PXE 요청 처리 · DHCP DISCOVER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · boot.ipxe
+21:24:28  DHCP 응답 송신 · OFFER · 목적지 255.255.255.255:68 · XID=52-08-70-7A · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=boot.ipxe
+21:24:28  DHCP 메시지 해석 · DISCOVER · XID=52-08-70-7A · MAC=00:13:77:5B:7A:52
+21:24:28  DHCP UDP 패킷 수신 · 399 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=52-08-70-7A · MAC=00:13:77:5B:7A:52
