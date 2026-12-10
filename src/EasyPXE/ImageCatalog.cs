@@ -75,6 +75,7 @@ internal sealed class ImageCatalog
         sb.AppendLine("set base http://" + serverAddress + ":" + port);
         sb.AppendLine("set menu-timeout 8000");
         sb.AppendLine("set menu-default exit");
+        sb.AppendLine(":menu");
         sb.AppendLine("menu Easy PXE - 네트워크 멀티부팅");
         sb.AppendLine("item --gap -- ---------------- ISO 이미지 ----------------");
         foreach (var entry in Entries.Where(x => x.IsIso))
@@ -88,6 +89,7 @@ internal sealed class ImageCatalog
         sb.AppendLine("item --key x exit 종료");
         sb.AppendLine("choose --timeout ${menu-timeout} --default ${menu-default} selected || goto exit");
         sb.AppendLine("isset ${selected} || goto exit");
+        sb.AppendLine("iseq ${selected} exit && goto exit");
         sb.AppendLine("sanboot --no-describe ${base}/iso/${selected} || goto failed");
         sb.AppendLine(":failed");
         sb.AppendLine("echo 선택한 ISO의 직접 네트워크 부팅을 지원하지 않거나 실패했습니다.");
