@@ -608,3 +608,9 @@
 - 새 인터페이스 빌드 결과: SUCCESS, GitHub Actions #323 (run ID 48536565165), commit ab3b3589eed23093a3e2432105b8576e054743c5.
 - Artifact EasyPXE-2.0-x64 (ID 16400794504, ZIP 1,392,030 bytes, SHA-256 c30b00e1c0cd970152760ef3083e5a5bc1f2f5434a3c49334e6fdd4a13794880). Downloaded ZIP integrity test passed; contains EasyPXE.exe, BootFiles/undionly.kpxe, ipxe.efi, wimboot, WinNFSd.exe and Resources/js_choiPD_icon.png.
 - This confirms compilation and package integrity only. The new UI has not yet been visually checked on the user's Windows PC, and physical PXE client boot / broad ISO compatibility remain unverified.
+
+## Easy PXE 2.0 GRUB menu language
+- Replaced Korean text in the client-side iPXE/GRUB-style menu and status/error prompts with English so the bottom-of-screen messages do not render as garbled characters on firmware environments without a configured Korean Unicode font.
+- This is a language compatibility workaround, not a GRUB2 font installation. GRUB2 can display Korean when a suitable Unicode font is loaded and terminal/font support is available; this project currently uses iPXE menu scripts, so the visible menu is not a GRUB2 menu.
+- Version remains 2.0. Build and client-screen verification pending.
+
