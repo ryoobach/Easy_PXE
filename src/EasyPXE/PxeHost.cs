@@ -522,7 +522,7 @@ internal sealed class PxeHost : IDisposable
                 string normalizedName=name.Split('?', '#')[0];
                 try{normalizedName=Uri.UnescapeDataString(normalizedName);}catch{}
                 string safeName=Path.GetFileName(normalizedName.Replace('\\','/'));
-                Activity?.Invoke("TFTP RRQ 수신 · 요청="+name+" · 정규화="+safeName+" · 모드="+mode+" · 옵션="+(options.Count==0?"없음":string.Join(", ",options.Select(x=>x.Key+"="+x.Value))));
+                Activity?.Invoke("TFTP RRQ 수신 · 요청="+name+" · 정규화="+safeName+" · 모드="+mode+" · 클라이언트="+r.RemoteEndPoint+" · 옵션="+(options.Count==0?"없음":string.Join(", ",options.Select(x=>x.Key+"="+x.Value))));
                 string path=ResolveTftpFile(normalizedName,safeName);
                 if(path is null)
                 {
@@ -579,6 +579,7 @@ internal sealed class PxeHost : IDisposable
         {
             using var client=new UdpClient(0);
             await using var file=File.OpenRead(path);
+            Activity?.Invoke($"TFTP 세션 시작 · {Path.GetFileName(path)} · 클라이언트={peer} · 서버 TID={client.Client.LocalEndPoint} · 옵션={string.Join(", ",requested.Select(x=>x.Key+"="+x.Value))}");
             int blockSize=512;
             if(requested.TryGetValue("blksize",out var requestedBlock)&&int.TryParse(requestedBlock,out var parsedBlock))
                 blockSize=Math.Clamp(parsedBlock,8,1468);
@@ -618,9 +619,11 @@ internal sealed class PxeHost : IDisposable
                 for(int retry=0;retry<5&&!gotAck;retry++)
                 {
                     await client.SendAsync(oack,peer,ct);
+                    Activity?.Invoke($"TFTP OACK 송신 · {Path.GetFileName(path)} · 서버 TID={client.Client.LocalEndPoint} · 대상={peer} · 재시도={retry+1}");
                     try
                     {
                         var ack=await client.ReceiveAsync(ct).AsTask().WaitAsync(TimeSpan.FromSeconds(timeoutSeconds),ct);
+                        Activity?.Invoke($"TFTP 옵션 응답 수신 · {Path.GetFileName(path)} · 출발지={ack.RemoteEndPoint} · 길이={ack.Buffer.Length} · 데이터={Convert.ToHexString(ack.Buffer)}");
                         gotAck=ack.RemoteEndPoint.Address.Equals(peer.Address)&&ack.Buffer.Length>=4&&ack.Buffer[0]==0&&ack.Buffer[1]==4&&ack.Buffer[2]==0&&ack.Buffer[3]==0;
                     }
                     catch(TimeoutException){Activity?.Invoke($"TFTP 옵션 응답 대기 · {Path.GetFileName(path)} · 재시도 {retry+1}/5");}
