@@ -629,3 +629,13 @@
 - Samsung R60 retest logs uploaded at 2026-12-10 12:24:52Z and 12:25:47Z still show `TFTP 옵션 확인(ACK 0) 시간 초과` after the #331 build. They also show successful 79,446-byte `undionly.kpxe` DATA transfer and successful `boot.ipxe` transfer, so multiple RRQ sessions may be overlapping and the status does not identify which session timed out.
 - Added targeted diagnostics for each TFTP RRQ client endpoint, server transfer ID (TID), requested options, OACK destination/retry, and every received option-response packet (source endpoint, length, hex bytes). This is diagnostic instrumentation only; do not claim the protocol issue is fixed until a subsequent R60 log confirms the actual OACK/ACK exchange and iPXE chain-load.
 - Source commit: 216f5f3a736d4f22b269dfc285f441a1dfaca1a2. Build result pending.
+
+
+## Easy PXE 2.0 Samsung R60 OS-not-found report (2026-12-10 12:41 UTC)
+- User reports that the latest Samsung R60 attempt does not boot and displays an OS-not-found message.
+- Uploaded diagnostic log: `logs/EasyPXE_20261210_124127_446_b2f5ce08.txt`, app version 2.0, Windows 10.0.18363.0, client MAC 00:13:77:5B:7A:52, Legacy BIOS x86, leased address 192.168.77.100.
+- DHCP successfully supplies `undionly.kpxe`, and the 79,446-byte iPXE payload transfer completes. iPXE then requests the 48-byte TFTP bootstrap script; that script is the expected HTTP chain-load to `/boot.ipxe`.
+- The server records delivery of the dynamic HTTP menu containing 11 ISO entries and 0 WIM entries. This confirms the server generated and sent the catalog menu, but does not prove that the R60 displayed it or that an ISO was selected.
+- No `클라이언트 ISO 접근` event for `/iso/{id}` appears in this captured activity list. Therefore the log does not show the client reaching the ISO SAN/Range transfer stage. Do not claim that an ISO was fetched or booted.
+- Source review: `ImageCatalog.BuildIpxeMenu` emits `sanboot --no-describe ${base}/iso/${selected}`; `PxeHost.HandleHttp` serves the selected original ISO at that route with the HTTP file/range handler. The next investigation must distinguish whether the client menu was displayed/selected and whether iPXE executed the SAN boot request. Do not blindly change ISO boot arguments before that boundary is identified.
+- Result: PXE bootstrap and dynamic menu HTTP delivery observed; client menu display, ISO selection, ISO HTTP Range access, SAN attachment, and OS boot all remain unverified. Version remains 2.0; no successful boot is claimed.
