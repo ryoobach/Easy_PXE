@@ -34,6 +34,8 @@ internal sealed class MainForm : Form
     private long lastProgressUiUpdate;
     private readonly Panel directPanel=new(),routerPanel=new(),stateDot=new();
     private readonly ListBox activity=new();
+    private readonly ListBox catalogView=new();
+    private readonly Label catalogSummary=new();
     private readonly ProgressBar transfer=new();
     private readonly System.Windows.Forms.Timer pulse=new();
     private PxeHost? host;
@@ -49,58 +51,56 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE Boot 2.0";MinimumSize=new Size(780,700);Size=new Size(800,760);
-        StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(244,247,251);
+        Text="Easy PXE 2.0";MinimumSize=new Size(900,680);Size=new Size(1040,780);
+        StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(242,246,251);
         Font=new Font("Malgun Gothic",9.5F);ForeColor=navy;
         LoadSavedImagePath();
 
-        var logo=new PictureBox{Location=new Point(24,5),Size=new Size(48,48),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
+        var header=new Panel{Location=new Point(0,0),Size=new Size(ClientSize.Width,82),BackColor=navy,Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right};
+        var logo=new PictureBox{Location=new Point(22,15),Size=new Size(50,50),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
         var logoPath=Path.Combine(AppContext.BaseDirectory,"Resources","js_choiPD_icon.png");
         if(File.Exists(logoPath)){using var src=Image.FromFile(logoPath);logo.Image=new Bitmap(src);}
-        var heading=new Label{Text="Easy PXE Boot",AutoSize=true,Font=new Font("Malgun Gothic",19,FontStyle.Bold),Location=new Point(84,11),ForeColor=navy};
-        var subtitle=new Label{Text="네트워크 부팅 서버",AutoSize=true,Location=new Point(270,27),ForeColor=Color.FromArgb(105,122,145)};
-        var about=new Label{Text="ⓘ",Size=new Size(28,28),Location=new Point(ClientSize.Width-48,10),Anchor=AnchorStyles.Top|AnchorStyles.Right,BackColor=Color.Transparent,ForeColor=navy,Font=new Font("Malgun Gothic",18,FontStyle.Bold),TextAlign=ContentAlignment.MiddleCenter,Cursor=Cursors.Hand};
+        var heading=new Label{Text="Easy PXE",AutoSize=true,Font=new Font("Malgun Gothic",21,FontStyle.Bold),Location=new Point(86,12),ForeColor=Color.White};
+        var subtitle=new Label{Text="NETWORK MULTIBOOT MANAGER",AutoSize=true,Location=new Point(89,49),ForeColor=Color.FromArgb(183,204,229),Font=new Font("Segoe UI",8,FontStyle.Bold)};
+        var about=new Label{Text="ⓘ",Size=new Size(32,32),Location=new Point(ClientSize.Width-48,18),Anchor=AnchorStyles.Top|AnchorStyles.Right,BackColor=Color.Transparent,ForeColor=Color.White,Font=new Font("Malgun Gothic",18,FontStyle.Bold),TextAlign=ContentAlignment.MiddleCenter,Cursor=Cursors.Hand};
         about.Click+=(_,_)=>ShowAbout();
+        header.Controls.AddRange([logo,heading,subtitle,about]);
 
-        directModeButton=MakeButton("↔  다이렉트 연결",340,52,24,62,Color.White,navy);var directTab=directModeButton;directTab.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
-        routerModeButton=MakeButton("▣  공유기 연결",340,52,376,62,Color.White,navy);var routerTab=routerModeButton;routerTab.Anchor=AnchorStyles.Top|AnchorStyles.Right;
-        directTab.Click+=(_,_)=>SelectMode(false,directTab,routerTab);routerTab.Click+=(_,_)=>SelectMode(true,directTab,routerTab);
-
-        directPanel.SetBounds(24,128,ClientSize.Width-48,100);directPanel.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
-        directPanel.BackColor=Color.White;directPanel.BorderStyle=BorderStyle.FixedSingle;
-        networkId.SetBounds(18,12,150,54);networkId.Text="네트워크 ID\r\n연결 전";networkId.TextAlign=ContentAlignment.MiddleCenter;
-        networkId.BackColor=pale;networkId.ForeColor=navy;networkId.Font=new Font(Font.FontFamily,10,FontStyle.Bold);
-        var imageLabel=new Label{Text="ISO/WIM 이미지 폴더",AutoSize=true,Location=new Point(184,8)};
-        imagePath.SetBounds(184,30,364,32);imagePath.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
+        var sourceCard=new Panel{Location=new Point(24,102),Size=new Size(ClientSize.Width-48,76),Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right,BackColor=Color.White,BorderStyle=BorderStyle.FixedSingle};
+        var sourceLabel=new Label{Text="ISO / WIM 라이브러리 폴더",Location=new Point(16,9),AutoSize=true,ForeColor=navy,Font=new Font(Font.FontFamily,9,FontStyle.Bold)};
+        imagePath.SetBounds(16,32,ClientSize.Width-310,30);imagePath.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
         imagePath.ReadOnly=true;imagePath.BorderStyle=BorderStyle.FixedSingle;imagePath.BackColor=Color.White;
-        browse=MakeButton("폴더 선택",84,32,556,30,Color.FromArgb(235,240,248),navy);browse.Anchor=AnchorStyles.Top|AnchorStyles.Right;browse.Click+=(_,_)=>ChooseImage();
-        connect.Text="서버 준비";connect.Size=new Size(94,32);connect.Location=new Point(648,30);connect.Anchor=AnchorStyles.Top|AnchorStyles.Right;connect.BackColor=blue;connect.ForeColor=Color.White;connect.Enabled=false;connect.Click+=async (_,_)=>await HandleMainActionAsync();
-        imageInfo.SetBounds(184,66,ClientSize.Width-230,22);imageInfo.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;imageInfo.Text="ISO/WIM 폴더를 선택하면 하위 폴더까지 자동 검색합니다.";imageInfo.ForeColor=Color.FromArgb(91,112,143);imageInfo.AutoEllipsis=true;
-        directPanel.Controls.AddRange([networkId,imageLabel,imagePath,browse,connect,imageInfo]);
+        browse=MakeButton("폴더 선택",100,30,ClientSize.Width-278,32,Color.FromArgb(235,241,249),navy);browse.Anchor=AnchorStyles.Top|AnchorStyles.Right;browse.Click+=(_,_)=>ChooseImage();
+        connect.Text="이미지 검색";connect.Size=new Size(126,30);connect.Location=new Point(ClientSize.Width-168,32);connect.Anchor=AnchorStyles.Top|AnchorStyles.Right;connect.BackColor=blue;connect.ForeColor=Color.White;connect.Enabled=!string.IsNullOrWhiteSpace(imagePath.Text);connect.Click+=async (_,_)=>await HandleMainActionAsync();
+        sourceCard.Controls.AddRange([sourceLabel,imagePath,browse,connect]);
 
-        routerPanel.SetBounds(24,128,ClientSize.Width-48,100);routerPanel.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
-        routerPanel.BackColor=Color.White;routerPanel.BorderStyle=BorderStyle.FixedSingle;
-        routerPanel.Controls.Add(new Label{Text="공유기 연결은 다음 단계에서 구현합니다.",AutoSize=true,Location=new Point(24,28),ForeColor=Color.FromArgb(91,112,143),Font=new Font(Font.FontFamily,10,FontStyle.Bold)});
+        var libraryCard=new Panel{Location=new Point(24,194),Size=new Size(ClientSize.Width-350,330),Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right,BackColor=Color.White,BorderStyle=BorderStyle.FixedSingle};
+        var libraryTitle=new Label{Text="부팅 이미지 라이브러리",Location=new Point(16,12),AutoSize=true,Font=new Font(Font.FontFamily,12,FontStyle.Bold),ForeColor=navy};
+        catalogSummary.SetBounds(16,42,libraryCard.Width-32,22);catalogSummary.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;catalogSummary.Text="폴더를 선택하고 이미지를 검색하세요.";catalogSummary.ForeColor=Color.FromArgb(100,117,140);
+        catalogView.SetBounds(16,72,libraryCard.Width-32,libraryCard.Height-88);catalogView.Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;
+        catalogView.BorderStyle=BorderStyle.FixedSingle;catalogView.BackColor=Color.White;catalogView.ForeColor=navy;catalogView.Font=new Font("Malgun Gothic",10F);
+        libraryCard.Controls.AddRange([libraryTitle,catalogSummary,catalogView]);
 
-        var liveCard=new Panel{Location=new Point(24,242),Size=new Size(ClientSize.Width-48,140),Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right,BackColor=Color.White,BorderStyle=BorderStyle.FixedSingle};
-        stateDot.SetBounds(18,12,14,14);stateDot.BackColor=Color.DarkGray;
-        serverState.SetBounds(42,7,620,24);serverState.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
-        serverState.Text="서버 대기 중";serverState.Font=new Font(Font.FontFamily,11,FontStyle.Bold);serverState.ForeColor=Color.FromArgb(91,112,143);
-        flowArrow.SetBounds(18,39,500,28);flowArrow.Text="서버  ───────────────  클라이언트";flowArrow.Font=new Font("Consolas",13,FontStyle.Bold);flowArrow.ForeColor=Color.FromArgb(150,160,175);
-        transferText.SetBounds(16,68,liveCard.Width-32,20);transferText.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;transferText.Text="전송 대기 · 아직 클라이언트 요청이 없습니다.";
-        transfer.SetBounds(16,98,liveCard.Width-32,16);transfer.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;transfer.Minimum=0;transfer.Maximum=100;transfer.Value=0;
-        liveCard.Controls.AddRange([stateDot,serverState,flowArrow,transferText,transfer]);
+        var statusCard=new Panel{Location=new Point(ClientSize.Width-302,194),Size=new Size(254,330),Anchor=AnchorStyles.Top|AnchorStyles.Right|AnchorStyles.Bottom,BackColor=Color.White,BorderStyle=BorderStyle.FixedSingle};
+        var statusHeading=new Label{Text="PXE 서버",Location=new Point(16,14),AutoSize=true,Font=new Font(Font.FontFamily,12,FontStyle.Bold),ForeColor=navy};
+        stateDot.SetBounds(18,54,12,12);stateDot.BackColor=Color.DarkGray;
+        serverState.SetBounds(38,48,195,28);serverState.Text="서버 대기 중";serverState.Font=new Font(Font.FontFamily,10,FontStyle.Bold);serverState.ForeColor=Color.FromArgb(91,112,143);
+        networkId.SetBounds(16,88,220,50);networkId.Text="네트워크 어댑터\r\n연결 전";networkId.TextAlign=ContentAlignment.MiddleCenter;networkId.BackColor=pale;networkId.ForeColor=navy;networkId.Font=new Font(Font.FontFamily,9,FontStyle.Bold);
+        transferText.SetBounds(16,150,220,40);transferText.Text="클라이언트 PXE 접속 대기";transferText.ForeColor=Color.FromArgb(91,112,143);
+        transfer.SetBounds(16,196,220,14);transfer.Minimum=0;transfer.Maximum=100;transfer.Value=0;
+        flowArrow.SetBounds(16,224,220,28);flowArrow.Text="서버  ───────  클라이언트";flowArrow.Font=new Font("Consolas",10,FontStyle.Bold);flowArrow.ForeColor=Color.FromArgb(150,160,175);
+        statusCard.Controls.AddRange([statusHeading,stateDot,serverState,networkId,transferText,transfer,flowArrow]);
 
-        activityTitle.SetBounds(24,390,300,22);activityTitle.Text="실시간 활동 내역";activityTitle.Font=new Font(Font.FontFamily,10,FontStyle.Bold);
-        logsButton.Text="GitHub 로그 전송";logsButton.SetBounds(ClientSize.Width-174,386,150,28);logsButton.Anchor=AnchorStyles.Top|AnchorStyles.Right;logsButton.BackColor=blue;logsButton.ForeColor=Color.White;logsButton.FlatStyle=FlatStyle.Flat;logsButton.FlatAppearance.BorderSize=0;logsButton.Font=new Font(Font.FontFamily,9,FontStyle.Bold);logsButton.Cursor=Cursors.Hand;logsButton.Click+=async (_,_)=>await UploadLogsToGitHubAsync();
-        activity.SetBounds(24,414,ClientSize.Width-48,Math.Max(120,ClientSize.Height-462));activity.Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;
+        activityTitle.SetBounds(24,540,300,22);activityTitle.Text="실시간 네트워크 로그";activityTitle.Font=new Font(Font.FontFamily,10,FontStyle.Bold);
+        logsButton.Text="GitHub 로그 전송";logsButton.SetBounds(ClientSize.Width-174,536,150,28);logsButton.Anchor=AnchorStyles.Top|AnchorStyles.Right;logsButton.BackColor=blue;logsButton.ForeColor=Color.White;logsButton.FlatStyle=FlatStyle.Flat;logsButton.FlatAppearance.BorderSize=0;logsButton.Font=new Font(Font.FontFamily,9,FontStyle.Bold);logsButton.Cursor=Cursors.Hand;logsButton.Click+=async (_,_)=>await UploadLogsToGitHubAsync();
+        activity.SetBounds(24,568,ClientSize.Width-48,Math.Max(70,ClientSize.Height-592));activity.Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;
         activity.BorderStyle=BorderStyle.FixedSingle;activity.BackColor=Color.White;activity.ForeColor=navy;activity.HorizontalScrollbar=true;
         status.Text="상태: 대기 중";
-        Controls.AddRange([logo,heading,subtitle,about,directTab,routerTab,directPanel,routerPanel,liveCard,activityTitle,logsButton,activity]);
+        Controls.AddRange([header,sourceCard,libraryCard,statusCard,activityTitle,logsButton,activity]);
 
         pulse.Interval=420;pulse.Tick+=(_,_)=>{pulseFrame=(pulseFrame+1)%4;flowArrow.Text="서버  "+new string('─',10)+" "+new string('›',pulseFrame+1)+new string('─',4)+"  클라이언트";};
-        FormClosing+=(_,_)=>StopServer();SelectMode(false,directTab,routerTab);
-        Resize+=(_,_)=>{transfer.Width=Math.Max(100,liveCard.ClientSize.Width-32);transferText.Width=Math.Max(100,liveCard.ClientSize.Width-32);};
+        FormClosing+=(_,_)=>StopServer();
+        Resize+=(_,_)=>{transfer.Width=Math.Max(100,statusCard.ClientSize.Width-32);transferText.Width=Math.Max(100,statusCard.ClientSize.Width-32);};
     }
 
     private void ShowAbout()
@@ -186,6 +186,7 @@ internal sealed class MainForm : Form
             catalogFolder=fullPath;catalog=null;
             preparedAnalysis=null;preparedImagePath=null;preparedRootPath=null;
             try{Directory.CreateDirectory(Path.GetDirectoryName(CatalogSettingPath)!);File.WriteAllText(CatalogSettingPath,fullPath,new System.Text.UTF8Encoding(false));}catch(Exception ex){AddActivity("이미지 폴더 경로 저장 실패 · "+ex.Message);}
+            catalogView.Items.Clear();catalogSummary.Text="이미지 검색 대기 중";
             imageInfo.Text="카탈로그 검색 대기 · "+fullPath;
             connect.Text="이미지 검색";connect.Enabled=true;
             AddActivity("멀티부팅 이미지 폴더 선택 · "+fullPath);
@@ -210,7 +211,14 @@ internal sealed class MainForm : Form
             string selectedFolder=Path.GetFullPath(imagePath.Text);
             AddActivity("ISO/WIM 자동 검색 시작 · "+selectedFolder);
             catalog=await System.Threading.Tasks.Task.Run(()=>ImageCatalog.Scan(selectedFolder));
-            foreach(var entry in catalog.Entries)AddActivity("카탈로그 항목 · "+entry.Kind+" · "+entry.RelativePath+" · "+entry.Length.ToString("N0")+" bytes");
+            catalogView.Items.Clear();
+            foreach(var entry in catalog.Entries)
+            {
+                string row=(entry.IsIso?"[ISO] ":"[WIM] ")+entry.RelativePath+"    ·    "+(entry.Length/1024d/1024d).ToString("N1")+" MB";
+                catalogView.Items.Add(row);
+                AddActivity("카탈로그 항목 · "+entry.Kind+" · "+entry.RelativePath+" · "+entry.Length.ToString("N0")+" bytes");
+            }
+            catalogSummary.Text="총 "+catalog.Entries.Count+"개  ·  ISO "+catalog.Entries.Count(x=>x.IsIso)+"개  ·  WIM "+catalog.Entries.Count(x=>x.IsWim)+"개";
             catalogFolder=selectedFolder;
             if(catalog.Entries.Count==0)throw new InvalidDataException("선택한 폴더와 하위 폴더에서 ISO/WIM 파일을 찾지 못했습니다.");
             imageInfo.Text="이미지 "+catalog.Entries.Count+"개 검색 · ISO "+catalog.Entries.Count(x=>x.IsIso)+"개 · WIM "+catalog.Entries.Count(x=>x.IsWim)+"개";
