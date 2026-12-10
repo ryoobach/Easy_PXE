@@ -566,3 +566,12 @@
 - 단계별 검증: 폴더 카탈로그/동적 iPXE 메뉴 → HTTP Range ISO 부팅 → Windows WIM/PE 경로 → 추가 호환성 계층 → 다중 클라이언트 회귀. CI/패키지 검증과 실제 PXE 부팅 성공은 별도 기록한다.
 - 1.68은 마지막 1.x 기준 성공 빌드로 보존한다. 2.0 빌드 실패 시 버전 2.0을 유지하고, 성공 및 기본 패키지 검증 이후에만 다음 버전으로 증가시킨다.
 - 상세 설계는 EASYPXE_2.0_ARCHITECTURE.md에 기록했다. 이번 커밋은 설계/지침 반영이며, 아직 2.0 실행파일 빌드나 클라이언트 부팅 성공을 의미하지 않는다.
+
+
+## 2.0 버전 문자열 및 배포 파일명 일괄 정렬 (2026-12-10)
+- 2.0 메이저 전환 후 workflow의 portable package 폴더명/artifact명이 이전 1.x 문자열로 남지 않도록 수정한다.
+- `.github/workflows/build.yml`의 workflow 표시명 주석, 패키지 폴더 `EasyPXE-2.0-x64`, artifact `EasyPXE-2.0-x64`로 정렬.
+- `EasyPXE.csproj`의 Version/FileVersion/InformationalVersion을 2.0으로 정렬.
+- `Program.cs`의 창 제목, 정보창 버전, 진단 로그 앱 버전을 2.0으로 정렬.
+- README 제목/버전 표기도 2.0으로 정렬.
+- 변경 후 Actions run #307 (run ID 48530469717)이 push 이벤트로 queued 상태. 빌드 성공 및 ZIP 내부 파일명/실행파일 버전 검증은 아직 대기 중.
