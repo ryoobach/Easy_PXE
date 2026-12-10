@@ -54,7 +54,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE 2.08";
+        Text="Easy PXE 2.09";
         MinimumSize=new Size(760,560);Size=new Size(900,650);
         StartPosition=FormStartPosition.CenterScreen;
         BackColor=Color.FromArgb(244,247,252);
@@ -92,7 +92,7 @@ internal sealed class MainForm : Form
         imagePath.ReadOnly=true;imagePath.BorderStyle=BorderStyle.FixedSingle;imagePath.BackColor=Color.FromArgb(249,251,254);
         browse=MakeButton("폴더 선택",96,32,sourceCard.Width-204,34,Color.FromArgb(235,241,249),navy);browse.Anchor=AnchorStyles.Top|AnchorStyles.Right;browse.Click+=(_,_)=>ChooseImage();
         connect.Text="이미지 검색";connect.Size=new Size(104,32);connect.Location=new Point(sourceCard.Width-100,34);connect.Anchor=AnchorStyles.Top|AnchorStyles.Right;connect.BackColor=blue;connect.ForeColor=Color.White;connect.FlatStyle=FlatStyle.Flat;connect.FlatAppearance.BorderSize=0;connect.Font=new Font(Font.FontFamily,9,FontStyle.Bold);connect.Cursor=Cursors.Hand;connect.Enabled=!string.IsNullOrWhiteSpace(imagePath.Text);connect.Click+=async (_,_)=>await HandleMainActionAsync();
-        var macLabel=new Label{Text="허용할 클라이언트 MAC 주소 (두 자리씩 여섯 칸 · 여러 개 등록 가능)",Location=new Point(16,70),AutoSize=true,ForeColor=navy,Font=new Font(Font.FontFamily,9.5F,FontStyle.Bold)};
+        var macLabel=new Label{Text="허용할 클라이언트 MAC 주소 (콜론 없이 두 자리씩 여섯 칸 · 여러 개 등록 가능)",Location=new Point(16,70),AutoSize=true,ForeColor=navy,Font=new Font(Font.FontFamily,9.5F,FontStyle.Bold)};
         macAddressRows.SetBounds(16,92,sourceCard.Width-32,52);macAddressRows.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
         macAddressRows.FlowDirection=FlowDirection.TopDown;macAddressRows.WrapContents=false;macAddressRows.AutoScroll=true;
         macAddressRows.BackColor=Color.FromArgb(249,251,254);macAddressRows.Padding=new Padding(0,0,0,2);
@@ -137,7 +137,7 @@ internal sealed class MainForm : Form
         activity.BorderStyle=BorderStyle.None;activity.BackColor=Color.FromArgb(250,252,255);activity.ForeColor=navy;activity.HorizontalScrollbar=true;
         logCard.Controls.AddRange([activityTitle,lastLogUploadStatus,logsButton,activity]);
         logCard.Resize+=(_,_)=>{activity.Width=logCard.ClientSize.Width-28;activity.Height=Math.Max(55,logCard.ClientSize.Height-48);logsButton.Left=logCard.ClientSize.Width-114;lastLogUploadStatus.Left=Math.Max(320,logsButton.Left-330);lastLogUploadStatus.Width=Math.Max(0,logsButton.Left-lastLogUploadStatus.Left-10);};
-        status.Text="Easy PXE 2.08  ·  Ryoo Jaesang & 최피디";
+        status.Text="Easy PXE 2.09  ·  Ryoo Jaesang & 최피디";
         root.Controls.Add(header,0,0);root.Controls.Add(body,0,1);root.Controls.Add(logCard,0,2);
         Controls.Add(root);
 
@@ -163,7 +163,7 @@ internal sealed class MainForm : Form
         var appIcon=new PictureBox{Location=new Point(28,24),Size=new Size(72,72),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
         if(Icon is not null)appIcon.Image=Icon.ToBitmap();
         var appName=new Label{Text="Easy PXE",Location=new Point(120,28),Size=new Size(270,34),Font=new Font("Malgun Gothic",19,FontStyle.Bold),ForeColor=navy};
-        var version=new Label{Text="버전  2.08",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
+        var version=new Label{Text="버전  2.09",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
         var date=new Label{Text="개발일  2026년 12월 9일",Location=new Point(122,94),Size=new Size(270,22),ForeColor=Color.FromArgb(91,112,143)};
         var line=new Panel{Location=new Point(28,124),Size=new Size(374,1),BackColor=Color.FromArgb(220,230,243)};
         var teamLogo=new PictureBox{Location=new Point(32,148),Size=new Size(104,104),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
@@ -237,24 +237,20 @@ internal sealed class MainForm : Form
 
     private void AddMacAddressRow(string? address=null)
     {
-        var row=new Panel{Width=470,Height=38,Margin=new Padding(0,0,0,3)};
+        var row=new Panel{Width=470,Height=42,Margin=new Padding(0,0,0,3)};
         var boxes=new TextBox[6];
         int x=0;
         for(int i=0;i<6;i++)
         {
-            var box=new TextBox{Location=new Point(x,2),Size=new Size(39,32),MaxLength=2,TextAlign=HorizontalAlignment.Center,
-                BorderStyle=BorderStyle.FixedSingle,BackColor=Color.White,ForeColor=navy,
-                Font=new Font("Consolas",12.5F,FontStyle.Bold),CharacterCasing=CharacterCasing.Upper};
+            var box=new TextBox{Location=new Point(x,2),Size=new Size(48,36),MaxLength=2,TextAlign=HorizontalAlignment.Center,
+                BorderStyle=BorderStyle.FixedSingle,BackColor=Color.White,ForeColor=Color.FromArgb(15,35,60),
+                Font=new Font("Arial",14F,FontStyle.Bold,GraphicsUnit.Point),CharacterCasing=CharacterCasing.Upper,
+                ImeMode=ImeMode.Disable,ShortcutsEnabled=true};
             box.KeyPress+=(_,e)=>{if(!char.IsControl(e.KeyChar)&&!Uri.IsHexDigit(e.KeyChar))e.Handled=true;};
             int index=i;
-            box.TextChanged+=(_,_)=>{if(box.Text.Length==2&&index<5&&boxes[index+1] is TextBox next)next.Focus();};
-            boxes[i]=box;row.Controls.Add(box);x+=39;
-            if(i<5)
-            {
-                row.Controls.Add(new Label{Text=":",Location=new Point(x,7),Size=new Size(9,22),TextAlign=ContentAlignment.MiddleCenter,
-                    ForeColor=Color.FromArgb(91,112,143),Font=new Font("Consolas",11,FontStyle.Bold)});
-                x+=9;
-            }
+            box.TextChanged+=(_,_)=>{if(!loadingMacRows&&box.Text.Length==2&&index<5&&boxes[index+1] is TextBox next)next.Focus();};
+            boxes[i]=box;row.Controls.Add(box);x+=48;
+            if(i<5)x+=8;
             if(address is not null&&address.Length>=12)box.Text=address.Substring(i*2,2);
         }
         var add=MakeButton("+",34,30,x+7,3,blue,Color.White);
@@ -496,7 +492,7 @@ internal sealed class MainForm : Form
             string bootScript;
             if(catalog is not null)
             {
-                bootScript="#!ipxe\necho Easy PXE 2.08 - Loading network multiboot menu...\nchain --replace http://"+serverAddress+":8080/boot.ipxe || goto boot_error\n:boot_error\necho Easy PXE could not load the menu script. Check the server connection.\nprompt Press any key to retry...\ngoto boot_error\n";
+                bootScript="#!ipxe\necho Easy PXE 2.09 - Loading network multiboot menu...\nchain --replace http://"+serverAddress+":8080/boot.ipxe || goto boot_error\n:boot_error\necho Easy PXE could not load the menu script. Check the server connection.\nprompt Press any key to retry...\ngoto boot_error\n";
                 AddActivity("동적 Easy PXE 멀티부팅 메뉴 구성 · HTTP Range ISO 직접 연결");
             }
             else if(analysis.IsWindowsPe)
