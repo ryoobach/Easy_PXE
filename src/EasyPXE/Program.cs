@@ -51,56 +51,87 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE 2.0";MinimumSize=new Size(900,680);Size=new Size(1040,780);
-        StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(242,246,251);
+        Text="Easy PXE 2.0";
+        MinimumSize=new Size(980,700);Size=new Size(1180,820);
+        StartPosition=FormStartPosition.CenterScreen;
+        BackColor=Color.FromArgb(244,247,252);
         Font=new Font("Malgun Gothic",9.5F);ForeColor=navy;
         LoadSavedImagePath();
 
-        var header=new Panel{Location=new Point(0,0),Size=new Size(ClientSize.Width,82),BackColor=navy,Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right};
-        var logo=new PictureBox{Location=new Point(22,15),Size=new Size(50,50),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
-        var logoPath=Path.Combine(AppContext.BaseDirectory,"Resources","js_choiPD_icon.png");
+        var root=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=3,BackColor=BackColor,Padding=new Padding(22,18,22,16)};
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute,86));
+        root.RowStyles.Add(new RowStyle(SizeType.Percent,100));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute,178));
+
+        var header=new Panel{Dock=DockStyle.Fill,BackColor=navy,Padding=new Padding(18,12,20,12)};
+        var logo=new PictureBox{Location=new Point(18,14),Size=new Size(56,56),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
+        var logoPath=Path.Combine(AppContext.BaseDirectory,"Resources","js_choipd_icon.png");
         if(File.Exists(logoPath)){using var src=Image.FromFile(logoPath);logo.Image=new Bitmap(src);}
-        var heading=new Label{Text="Easy PXE",AutoSize=true,Font=new Font("Malgun Gothic",21,FontStyle.Bold),Location=new Point(86,12),ForeColor=Color.White};
-        var subtitle=new Label{Text="NETWORK MULTIBOOT MANAGER",AutoSize=true,Location=new Point(89,49),ForeColor=Color.FromArgb(183,204,229),Font=new Font("Segoe UI",8,FontStyle.Bold)};
-        var about=new Label{Text="ⓘ",Size=new Size(32,32),Location=new Point(ClientSize.Width-48,18),Anchor=AnchorStyles.Top|AnchorStyles.Right,BackColor=Color.Transparent,ForeColor=Color.White,Font=new Font("Malgun Gothic",18,FontStyle.Bold),TextAlign=ContentAlignment.MiddleCenter,Cursor=Cursors.Hand};
-        about.Click+=(_,_)=>ShowAbout();
+        var heading=new Label{Text="Easy PXE",Location=new Point(88,13),AutoSize=true,Font=new Font("Malgun Gothic",21,FontStyle.Bold),ForeColor=Color.White};
+        var subtitle=new Label{Text="NETWORK MULTIBOOT  ·  ISO LIBRARY",Location=new Point(91,49),AutoSize=true,ForeColor=Color.FromArgb(181,203,231),Font=new Font("Segoe UI",8.5F,FontStyle.Bold)};
+        var about=MakeButton("ⓘ 정보",84,34,0,25,Color.FromArgb(43,62,87),Color.White);
+        about.Anchor=AnchorStyles.Top|AnchorStyles.Right;about.Location=new Point(header.Width-104,24);about.FlatAppearance.BorderColor=Color.FromArgb(74,96,124);about.Click+=(_,_)=>ShowAbout();
         header.Controls.AddRange([logo,heading,subtitle,about]);
+        header.Resize+=(_,_)=>about.Location=new Point(header.ClientSize.Width-104,24);
 
-        var sourceCard=new Panel{Location=new Point(24,102),Size=new Size(ClientSize.Width-48,76),Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right,BackColor=Color.White,BorderStyle=BorderStyle.FixedSingle};
-        var sourceLabel=new Label{Text="ISO / WIM 라이브러리 폴더",Location=new Point(16,9),AutoSize=true,ForeColor=navy,Font=new Font(Font.FontFamily,9,FontStyle.Bold)};
-        imagePath.SetBounds(16,32,ClientSize.Width-310,30);imagePath.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
-        imagePath.ReadOnly=true;imagePath.BorderStyle=BorderStyle.FixedSingle;imagePath.BackColor=Color.White;
-        browse=MakeButton("폴더 선택",100,30,ClientSize.Width-278,32,Color.FromArgb(235,241,249),navy);browse.Anchor=AnchorStyles.Top|AnchorStyles.Right;browse.Click+=(_,_)=>ChooseImage();
-        connect.Text="이미지 검색";connect.Size=new Size(126,30);connect.Location=new Point(ClientSize.Width-168,32);connect.Anchor=AnchorStyles.Top|AnchorStyles.Right;connect.BackColor=blue;connect.ForeColor=Color.White;connect.Enabled=!string.IsNullOrWhiteSpace(imagePath.Text);connect.Click+=async (_,_)=>await HandleMainActionAsync();
+        var body=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=1,Padding=new Padding(0,18,0,14),BackColor=BackColor};
+        body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,70));
+        body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,30));
+
+        var left=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=2,BackColor=BackColor,Padding=new Padding(0,0,14,0)};
+        left.RowStyles.Add(new RowStyle(SizeType.Absolute,92));
+        left.RowStyles.Add(new RowStyle(SizeType.Percent,100));
+        var sourceCard=new Panel{Dock=DockStyle.Fill,BackColor=Color.White,Padding=new Padding(16),BorderStyle=BorderStyle.FixedSingle};
+        var sourceLabel=new Label{Text="이미지 라이브러리 위치",Location=new Point(15,9),AutoSize=true,ForeColor=navy,Font=new Font(Font.FontFamily,9,FontStyle.Bold)};
+        imagePath.SetBounds(16,34,sourceCard.Width-230,32);imagePath.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
+        imagePath.ReadOnly=true;imagePath.BorderStyle=BorderStyle.FixedSingle;imagePath.BackColor=Color.FromArgb(249,251,254);
+        browse=MakeButton("폴더 선택",96,32,sourceCard.Width-204,34,Color.FromArgb(235,241,249),navy);browse.Anchor=AnchorStyles.Top|AnchorStyles.Right;browse.Click+=(_,_)=>ChooseImage();
+        connect.Text="이미지 검색";connect.Size=new Size(104,32);connect.Location=new Point(sourceCard.Width-100,34);connect.Anchor=AnchorStyles.Top|AnchorStyles.Right;connect.BackColor=blue;connect.ForeColor=Color.White;connect.FlatStyle=FlatStyle.Flat;connect.FlatAppearance.BorderSize=0;connect.Font=new Font(Font.FontFamily,9,FontStyle.Bold);connect.Cursor=Cursors.Hand;connect.Enabled=!string.IsNullOrWhiteSpace(imagePath.Text);connect.Click+=async (_,_)=>await HandleMainActionAsync();
         sourceCard.Controls.AddRange([sourceLabel,imagePath,browse,connect]);
+        sourceCard.Resize+=(_,_)=>{imagePath.Width=Math.Max(120,sourceCard.ClientSize.Width-232);browse.Left=sourceCard.ClientSize.Width-216;connect.Left=sourceCard.ClientSize.Width-112;};
 
-        var libraryCard=new Panel{Location=new Point(24,194),Size=new Size(ClientSize.Width-350,330),Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right,BackColor=Color.White,BorderStyle=BorderStyle.FixedSingle};
-        var libraryTitle=new Label{Text="부팅 이미지 라이브러리",Location=new Point(16,12),AutoSize=true,Font=new Font(Font.FontFamily,12,FontStyle.Bold),ForeColor=navy};
-        catalogSummary.SetBounds(16,42,libraryCard.Width-32,22);catalogSummary.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;catalogSummary.Text="폴더를 선택하고 이미지를 검색하세요.";catalogSummary.ForeColor=Color.FromArgb(100,117,140);
-        catalogView.SetBounds(16,72,libraryCard.Width-32,libraryCard.Height-88);catalogView.Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;
-        catalogView.BorderStyle=BorderStyle.FixedSingle;catalogView.BackColor=Color.White;catalogView.ForeColor=navy;catalogView.Font=new Font("Malgun Gothic",10F);
-        libraryCard.Controls.AddRange([libraryTitle,catalogSummary,catalogView]);
+        var libraryCard=new Panel{Dock=DockStyle.Fill,BackColor=Color.White,BorderStyle=BorderStyle.FixedSingle,Padding=new Padding(16)};
+        var libHeading=new Label{Text="부팅 이미지",Location=new Point(16,13),AutoSize=true,Font=new Font(Font.FontFamily,13,FontStyle.Bold),ForeColor=navy};
+        catalogSummary.SetBounds(16,43,libraryCard.Width-32,24);catalogSummary.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;catalogSummary.Text="ISO와 WIM을 담은 폴더를 선택해 검색하세요.";catalogSummary.ForeColor=Color.FromArgb(105,121,143);
+        catalogView.SetBounds(16,76,libraryCard.Width-32,libraryCard.Height-92);catalogView.Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;
+        catalogView.BorderStyle=BorderStyle.None;catalogView.BackColor=Color.FromArgb(250,252,255);catalogView.ForeColor=navy;catalogView.Font=new Font("Malgun Gothic",10.5F);catalogView.IntegralHeight=false;
+        libraryCard.Controls.AddRange([libHeading,catalogSummary,catalogView]);
+        libraryCard.Resize+=(_,_)=>{catalogSummary.Width=libraryCard.ClientSize.Width-32;catalogView.Width=libraryCard.ClientSize.Width-32;catalogView.Height=Math.Max(60,libraryCard.ClientSize.Height-92);};
+        left.Controls.Add(sourceCard,0,0);left.Controls.Add(libraryCard,0,1);
 
-        var statusCard=new Panel{Location=new Point(ClientSize.Width-302,194),Size=new Size(254,330),Anchor=AnchorStyles.Top|AnchorStyles.Right|AnchorStyles.Bottom,BackColor=Color.White,BorderStyle=BorderStyle.FixedSingle};
-        var statusHeading=new Label{Text="PXE 서버",Location=new Point(16,14),AutoSize=true,Font=new Font(Font.FontFamily,12,FontStyle.Bold),ForeColor=navy};
-        stateDot.SetBounds(18,54,12,12);stateDot.BackColor=Color.DarkGray;
-        serverState.SetBounds(38,48,195,28);serverState.Text="서버 대기 중";serverState.Font=new Font(Font.FontFamily,10,FontStyle.Bold);serverState.ForeColor=Color.FromArgb(91,112,143);
-        networkId.SetBounds(16,88,220,50);networkId.Text="네트워크 어댑터\r\n연결 전";networkId.TextAlign=ContentAlignment.MiddleCenter;networkId.BackColor=pale;networkId.ForeColor=navy;networkId.Font=new Font(Font.FontFamily,9,FontStyle.Bold);
-        transferText.SetBounds(16,150,220,40);transferText.Text="클라이언트 PXE 접속 대기";transferText.ForeColor=Color.FromArgb(91,112,143);
-        transfer.SetBounds(16,196,220,14);transfer.Minimum=0;transfer.Maximum=100;transfer.Value=0;
-        flowArrow.SetBounds(16,224,220,28);flowArrow.Text="서버  ───────  클라이언트";flowArrow.Font=new Font("Consolas",10,FontStyle.Bold);flowArrow.ForeColor=Color.FromArgb(150,160,175);
-        statusCard.Controls.AddRange([statusHeading,stateDot,serverState,networkId,transferText,transfer,flowArrow]);
+        var right=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=2,BackColor=BackColor};
+        right.RowStyles.Add(new RowStyle(SizeType.Absolute,230));
+        right.RowStyles.Add(new RowStyle(SizeType.Percent,100));
+        var serverCard=new Panel{Dock=DockStyle.Fill,BackColor=Color.White,BorderStyle=BorderStyle.FixedSingle,Padding=new Padding(16)};
+        var serverHeading=new Label{Text="네트워크 서버",Location=new Point(16,14),AutoSize=true,Font=new Font(Font.FontFamily,13,FontStyle.Bold),ForeColor=navy};
+        stateDot.SetBounds(18,57,12,12);stateDot.BackColor=Color.DarkGray;
+        serverState.SetBounds(40,50,240,26);serverState.Text="서버 대기 중";serverState.Font=new Font(Font.FontFamily,10,FontStyle.Bold);serverState.ForeColor=Color.FromArgb(91,112,143);
+        networkId.SetBounds(16,88,serverCard.Width-32,54);networkId.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;networkId.Text="네트워크 어댑터\r\n연결 전";networkId.TextAlign=ContentAlignment.MiddleCenter;networkId.BackColor=Color.FromArgb(242,246,251);networkId.ForeColor=navy;networkId.Font=new Font(Font.FontFamily,9,FontStyle.Bold);
+        transferText.SetBounds(16,153,serverCard.Width-32,30);transferText.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;transferText.Text="클라이언트 PXE 접속 대기";transferText.ForeColor=Color.FromArgb(91,112,143);
+        transfer.SetBounds(16,190,serverCard.Width-32,12);transfer.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;transfer.Minimum=0;transfer.Maximum=100;transfer.Value=0;
+        serverCard.Controls.AddRange([serverHeading,stateDot,serverState,networkId,transferText,transfer]);
+        var hintCard=new Panel{Dock=DockStyle.Fill,BackColor=Color.FromArgb(231,239,250),Padding=new Padding(18)};
+        var hintTitle=new Label{Text="사용 순서",Location=new Point(16,18),AutoSize=true,Font=new Font(Font.FontFamily,11,FontStyle.Bold),ForeColor=navy};
+        var hintText=new Label{Text="1. ISO 폴더 선택\r\n2. 이미지 검색\r\n3. 서버 연결\r\n4. 클라이언트에서 네트워크 부팅",Location=new Point(18,54),AutoSize=true,ForeColor=Color.FromArgb(67,87,115),Font=new Font(Font.FontFamily,9.5F)};
+        flowArrow.SetBounds(16,160,260,28);flowArrow.Text="SERVER   →   PXE CLIENT";flowArrow.Font=new Font("Segoe UI",9,FontStyle.Bold);flowArrow.ForeColor=blue;
+        hintCard.Controls.AddRange([hintTitle,hintText,flowArrow]);
+        right.Controls.Add(serverCard,0,0);right.Controls.Add(hintCard,0,1);
+        serverCard.Resize+=(_,_)=>{networkId.Width=serverCard.ClientSize.Width-32;transferText.Width=serverCard.ClientSize.Width-32;transfer.Width=serverCard.ClientSize.Width-32;};
 
-        activityTitle.SetBounds(24,540,300,22);activityTitle.Text="실시간 네트워크 로그";activityTitle.Font=new Font(Font.FontFamily,10,FontStyle.Bold);
-        logsButton.Text="GitHub 로그 전송";logsButton.SetBounds(ClientSize.Width-174,536,150,28);logsButton.Anchor=AnchorStyles.Top|AnchorStyles.Right;logsButton.BackColor=blue;logsButton.ForeColor=Color.White;logsButton.FlatStyle=FlatStyle.Flat;logsButton.FlatAppearance.BorderSize=0;logsButton.Font=new Font(Font.FontFamily,9,FontStyle.Bold);logsButton.Cursor=Cursors.Hand;logsButton.Click+=async (_,_)=>await UploadLogsToGitHubAsync();
-        activity.SetBounds(24,568,ClientSize.Width-48,Math.Max(70,ClientSize.Height-592));activity.Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;
-        activity.BorderStyle=BorderStyle.FixedSingle;activity.BackColor=Color.White;activity.ForeColor=navy;activity.HorizontalScrollbar=true;
-        status.Text="상태: 대기 중";
-        Controls.AddRange([header,sourceCard,libraryCard,statusCard,activityTitle,logsButton,activity]);
+        body.Controls.Add(left,0,0);body.Controls.Add(right,1,0);
+        var logCard=new Panel{Dock=DockStyle.Fill,BackColor=Color.White,BorderStyle=BorderStyle.FixedSingle,Padding=new Padding(12)};
+        activityTitle.SetBounds(14,8,300,24);activityTitle.Text="실시간 진단 로그";activityTitle.Font=new Font(Font.FontFamily,9.5F,FontStyle.Bold);activityTitle.ForeColor=navy;
+        logsButton.Text="로그 전송";logsButton.SetBounds(0,6,100,28);logsButton.Anchor=AnchorStyles.Top|AnchorStyles.Right;logsButton.BackColor=blue;logsButton.ForeColor=Color.White;logsButton.FlatStyle=FlatStyle.Flat;logsButton.FlatAppearance.BorderSize=0;logsButton.Font=new Font(Font.FontFamily,8.5F,FontStyle.Bold);logsButton.Cursor=Cursors.Hand;logsButton.Click+=async (_,_)=>await UploadLogsToGitHubAsync();
+        activity.SetBounds(14,38,logCard.Width-28,logCard.Height-48);activity.Anchor=AnchorStyles.Top|AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;
+        activity.BorderStyle=BorderStyle.None;activity.BackColor=Color.FromArgb(250,252,255);activity.ForeColor=navy;activity.HorizontalScrollbar=true;
+        logCard.Controls.AddRange([activityTitle,logsButton,activity]);
+        logCard.Resize+=(_,_)=>{activity.Width=logCard.ClientSize.Width-28;activity.Height=Math.Max(55,logCard.ClientSize.Height-48);logsButton.Left=logCard.ClientSize.Width-114;};
+        status.Text="Easy PXE 2.0  ·  Ryoo Jaesang & 최피디";
+        root.Controls.Add(header,0,0);root.Controls.Add(body,0,1);root.Controls.Add(logCard,0,2);
+        Controls.Add(root);
 
-        pulse.Interval=420;pulse.Tick+=(_,_)=>{pulseFrame=(pulseFrame+1)%4;flowArrow.Text="서버  "+new string('─',10)+" "+new string('›',pulseFrame+1)+new string('─',4)+"  클라이언트";};
+        pulse.Interval=420;pulse.Tick+=(_,_)=>{pulseFrame=(pulseFrame+1)%4;flowArrow.Text="SERVER   "+new string('─',5)+" "+new string('›',pulseFrame+1)+"  PXE CLIENT";};
         FormClosing+=(_,_)=>StopServer();
-        Resize+=(_,_)=>{transfer.Width=Math.Max(100,statusCard.ClientSize.Width-32);transferText.Width=Math.Max(100,statusCard.ClientSize.Width-32);};
     }
 
     private void ShowAbout()
