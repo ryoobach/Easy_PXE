@@ -207,10 +207,11 @@ internal sealed class MainForm : Form
         try
         {
             connect.Enabled=false;browse.Enabled=false;
-            AddActivity("ISO/WIM 자동 검색 시작 · "+imagePath.Text);
-            catalog=await System.Threading.Tasks.Task.Run(()=>ImageCatalog.Scan(imagePath.Text));
+            string selectedFolder=Path.GetFullPath(imagePath.Text);
+            AddActivity("ISO/WIM 자동 검색 시작 · "+selectedFolder);
+            catalog=await System.Threading.Tasks.Task.Run(()=>ImageCatalog.Scan(selectedFolder));
             foreach(var entry in catalog.Entries)AddActivity("카탈로그 항목 · "+entry.Kind+" · "+entry.RelativePath+" · "+entry.Length.ToString("N0")+" bytes");
-            catalogFolder=Path.GetFullPath(imagePath.Text);
+            catalogFolder=selectedFolder;
             if(catalog.Entries.Count==0)throw new InvalidDataException("선택한 폴더와 하위 폴더에서 ISO/WIM 파일을 찾지 못했습니다.");
             imageInfo.Text="이미지 "+catalog.Entries.Count+"개 검색 · ISO "+catalog.Entries.Count(x=>x.IsIso)+"개 · WIM "+catalog.Entries.Count(x=>x.IsWim)+"개";
             connect.Text="서버 연결";connect.Enabled=true;browse.Enabled=true;
