@@ -5,7 +5,7 @@
 - 본앱은 소스가 공개되어 있는 pxesrv를 토대로 인터페이스만 바꾸는 것으로 한다. 전체 파일의 크기를 최소화하기 위해, 한글과 영문만 지원한다.
 - 모든 앱의 정보창의 규칙은
 - 앱아이콘 앱 이름
-- 버전 넘버는 모든 빌드에서 0.01을린다.
+- 정식 버전 번호는 빌드 성공 및 기본 패키지 검증을 통과한 경우에만 증가시킨다. 실패한 재빌드는 같은 버전을 유지한다.
 - js_choipd_icon.png Ryoo jaesang & 최피디
 
 - 모든 앱은 버전 업데이트를 위해 서명키를 보존한다.(서명키가 존재할 경우)
@@ -216,3 +216,14 @@
 - 리디렉션된 표준 출력 이벤트가 시작 메서드 종료 후 도착할 수 있으므로, 메서드 종료 시 폐기되는 readiness 이벤트 객체에 뒤늦게 접근하는 구조를 제거한다. RPC 포트 소유 상태를 폴링해 초기 준비를 판정한다.
 - 모든 앱/어셈블리/정보창/진단 로그/workflow/package/artifact 버전을 1.68로 정렬한다. Windows x64만 빌드한다. CI 성공과 실기동 NFS/클라이언트 부팅 성공은 별도로 판정한다.
 - Build result: SUCCESS (Actions run #299, run ID 48432980284; commit 42bf47290a5474d090f3064c2795037e64de2ebc). Artifact: EasyPXE-1.68-x64 (artifact ID 16347861342). ZIP contents and version strings verified; physical PXE boot remains pending.
+
+
+## Easy PXE 2.0 메이저 전환
+- 1.68은 마지막 1.x 기준 성공 빌드로 보존하고, 다음 개발 기준 버전은 2.0이다.
+- 제품 방향은 Easy PXE 자체가 네트워크 부팅용 Ventoy 역할을 하는 구조다. Windows x64 서버 앱이 ISO/WIM 폴더를 자동 검색하고, PXE 클라이언트에 Easy PXE 브랜딩의 동적 부팅 메뉴를 제공한다.
+- 기존 단일 이미지 선택/추출 중심 구조를 2.0의 기본 경로로 삼지 않는다. 원본 ISO를 보존하고, 공통 네트워크 부팅 계층을 우선 검증한다.
+- ISO 직접 부팅은 공식 iPXE HTTP SAN(sanboot) 경로를 우선 프로토타입으로 검증하되 HTTP Range 지원이 필수다. 모든 ISO/BIOS/UEFI 호환성을 가정하지 않고 실기기 테스트 결과를 기록한다.
+- WIM은 ISO와 다른 Windows 부팅 구성요소가 필요하므로 별도 경로로 구현한다. WIM 단독 파일은 필요한 BCD/boot.sdi/boot.wim 등 구성요소를 확인하기 전 부팅 가능하다고 표시하지 않는다.
+- NBD/iSCSI/NFS/SMB는 필요성과 클라이언트 초기화 조건을 확인한 뒤 도입한다. Ventoy/iVentoy 독점 코드·바이너리는 복사하지 않는다.
+- 구현 세부 및 단계별 합격 기준은 EASYPXE_2.0_ARCHITECTURE.md를 따른다.
+- Windows x64 only, one-extraction portable package, top-level EasyPXE.exe with BootFiles/Resources. 앱/어셈블리/정보창/로그/workflow/package/artifact 버전은 모두 2.0으로 일치시킨다.
