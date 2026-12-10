@@ -604,3 +604,7 @@
 - Program.cs의 MainForm 기본 화면을 기존 탭/기존 배치 기반이 아닌 새 레이아웃으로 재구성: 상단 브랜드 헤더, 좌측 이미지 라이브러리 경로 및 ISO/WIM 목록, 우측 네트워크 서버 상태와 사용 순서, 하단 실시간 진단 로그/로그 전송.
 - 기존 카탈로그 검색, 서버 연결/해제, 로그 업로드 및 정보창 동작을 유지하고 컨트롤 재배치.
 - Version remains 2.0. Build and package validation pending. This UI change does not claim universal ISO compatibility or physical PXE boot success.
+
+- 새 인터페이스 빌드 결과: SUCCESS, GitHub Actions #323 (run ID 48536565165), commit ab3b3589eed23093a3e2432105b8576e054743c5.
+- Artifact EasyPXE-2.0-x64 (ID 16400794504, ZIP 1,392,030 bytes, SHA-256 c30b00e1c0cd970152760ef3083e5a5bc1f2f5434a3c49334e6fdd4a13794880). Downloaded ZIP integrity test passed; contains EasyPXE.exe, BootFiles/undionly.kpxe, ipxe.efi, wimboot, WinNFSd.exe and Resources/js_choiPD_icon.png.
+- This confirms compilation and package integrity only. The new UI has not yet been visually checked on the user's Windows PC, and physical PXE client boot / broad ISO compatibility remain unverified.
