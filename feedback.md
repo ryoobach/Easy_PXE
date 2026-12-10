@@ -587,3 +587,10 @@
 - Windows x64 빌드 run #315 (ID 48532916440, commit d0696828) 성공. 컴파일, portable package 조립, artifact 업로드가 모두 통과했다. Artifact ID 16398652583, SHA-256 61212a09c838bee2d03cd8985f1c8634dfa42fb4599fbbe0c6b2f48912266894. ZIP 내부에 최상위 EasyPXE.exe, BootFiles/, Resources/ 구조가 있음을 다운로드 후 직접 확인했다.
 - 현재 CI 성공은 실제 R60 BIOS/UEFI PXE 부팅 및 각 ISO의 SAN 호환성 검증을 의미하지 않는다. 최신 run 성공 후에도 실제 클라이언트에서 DHCP→TFTP→HTTP 메뉴 표시→ISO Range/SAN 요청을 단계별로 확인해야 한다.
 - 정식 버전은 2.0 유지. 실패 시 2.0으로 수정/재빌드한다. 성공 빌드 및 기본 패키지 검증 후에만 버전 증가.
+
+## Easy PXE 2.0 UI 전환 시도 — Ventoy형 라이브러리 중심 화면
+- 사용자는 기존 다이렉트/공유기 탭 및 단일 이미지 준비 화면이 그대로 남아 있는 것을 지적했다. 2.0의 목적은 화면 문구 변경이 아니라 ISO 원본을 카탈로그화하고 PXE 클라이언트가 선택해 부팅하는 네트워크 멀티부팅이다.
+- `src/EasyPXE/Program.cs`: 기존 다이렉트/공유기 탭을 기본 화면에서 제거하고, 이미지 폴더 선택, 부팅 이미지 라이브러리 목록, PXE 서버 상태, 실시간 네트워크 로그를 한 화면에 배치했다. 검색 결과는 화면의 라이브러리 목록에 실제로 표시한다.
+- `src/EasyPXE/ImageCatalog.cs`: iPXE 메뉴에서 선택된 원본 ISO를 카탈로그 ID 기반 HTTP 경로로 SAN 부팅하는 안내를 명확히 했다. 실제 SAN 부팅은 아직 실기기 검증 전이다.
+- Source commits: 440b228a300459e317e346820009527c8bb31cdd, 0fb6f6ad83c582feff52e21477af15480fde5f98.
+- Version remains 2.0. CI compile/package result and artifact verification pending. No physical PXE client boot success is claimed.
