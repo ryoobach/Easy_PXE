@@ -76,17 +76,17 @@ internal sealed class ImageCatalog
         sb.AppendLine("set menu-timeout 8000");
         sb.AppendLine("set menu-default exit");
         sb.AppendLine(":menu");
-        sb.AppendLine("menu Easy PXE - 네트워크 멀티부팅");
-        sb.AppendLine("item --gap -- ---------------- ISO 이미지 ----------------");
+        sb.AppendLine("menu Easy PXE - Network Multiboot");
+        sb.AppendLine("item --gap -- ---------------- ISO IMAGES ----------------");
         foreach (var entry in Entries.Where(x => x.IsIso))
         {
             string label = SanitizeMenuLabel(entry.RelativePath);
             sb.Append("item ").Append(entry.Id).Append(' ').AppendLine(label);
         }
-        sb.AppendLine("item --gap -- ---------------- WIM 이미지 ----------------");
+        sb.AppendLine("item --gap -- ---------------- WIM IMAGES ----------------");
         foreach (var entry in Entries.Where(x => x.IsWim))
-            sb.Append("item wim_").Append(entry.Id).Append(' ').Append(SanitizeMenuLabel(entry.RelativePath)).AppendLine(" (Windows PE 부팅 구성 확인 필요)");
-        sb.AppendLine("item --key x exit 종료");
+            sb.Append("item wim_").Append(entry.Id).Append(' ').Append(SanitizeMenuLabel(entry.RelativePath)).AppendLine(" (Windows PE boot setup required)");
+        sb.AppendLine("item --key x exit Exit");
         sb.AppendLine("choose --timeout ${menu-timeout} --default ${menu-default} selected || goto exit");
         sb.AppendLine("isset ${selected} || goto exit");
         sb.AppendLine("iseq ${selected} exit && goto exit");
@@ -94,18 +94,18 @@ internal sealed class ImageCatalog
         {
             sb.Append("iseq ${selected} wim_").Append(entry.Id).Append(" && goto wim_").AppendLine(entry.Id);
         }
-        sb.AppendLine("echo Easy PXE: 선택한 원본 ISO를 네트워크 디스크로 연결합니다.");
+        sb.AppendLine("echo Easy PXE: Connecting the selected ISO as a network disk.");
         sb.AppendLine("sanboot --no-describe ${base}/iso/${selected} || goto failed");
         foreach (var entry in Entries.Where(x => x.IsWim))
         {
             sb.Append(":wim_").AppendLine(entry.Id);
-            sb.AppendLine("echo Windows PE WIM 부팅에는 BCD와 boot.sdi 등 추가 구성요소가 필요합니다.");
+            sb.AppendLine("echo Windows PE boot requires additional files such as BCD and boot.sdi.");
             sb.AppendLine("sleep 4");
             sb.AppendLine("goto menu");
         }
         sb.AppendLine(":failed");
-        sb.AppendLine("echo 선택한 ISO의 직접 네트워크 부팅을 지원하지 않거나 실패했습니다.");
-        sb.AppendLine("echo 이 ISO에는 별도의 호환 부팅 경로가 필요할 수 있습니다.");
+        sb.AppendLine("echo Direct network boot is not supported for this ISO or the attempt failed.");
+        sb.AppendLine("echo This ISO may require a separate compatible boot method.");
         sb.AppendLine("sleep 5");
         sb.AppendLine("goto menu");
         sb.AppendLine(":exit");
