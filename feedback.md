@@ -594,3 +594,7 @@
 - `src/EasyPXE/ImageCatalog.cs`: iPXE 메뉴에서 선택된 원본 ISO를 카탈로그 ID 기반 HTTP 경로로 SAN 부팅하는 안내를 명확히 했다. 실제 SAN 부팅은 아직 실기기 검증 전이다.
 - Source commits: 440b228a300459e317e346820009527c8bb31cdd, 0fb6f6ad83c582feff52e21477af15480fde5f98.
 - Version remains 2.0. CI compile/package result and artifact verification pending. No physical PXE client boot success is claimed.
+
+- Follow-up build result: SUCCESS (Actions run #320, run ID 48535638101; commit 0fb6f6ad83c582feff52e21477af15480fde5f98). Artifact: EasyPXE-2.0-x64 (artifact ID 16399964174; ZIP size 1,390,904 bytes; SHA-256 1a24abf7ef46fa44d735eb5d79b7d8f0d0e8582d575a65a3ea86e22f6d298ca2).
+- Downloaded artifact and verified ZIP integrity and presence of EasyPXE.exe, BIOS undionly.kpxe, UEFI ipxe.efi, wimboot, WinNFSd and team resource. Package contents are at ZIP root with BootFiles/ and Resources/ folders.
+- CI compile and package checks passed. No PXE client screen or ISO SAN boot was tested on physical hardware. Do not report Ventoy-equivalent functionality complete.
