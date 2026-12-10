@@ -152,7 +152,7 @@ internal sealed class MainForm : Form
         var appIcon=new PictureBox{Location=new Point(28,24),Size=new Size(72,72),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
         if(Icon is not null)appIcon.Image=Icon.ToBitmap();
         var appName=new Label{Text="Easy PXE",Location=new Point(120,28),Size=new Size(270,34),Font=new Font("Malgun Gothic",19,FontStyle.Bold),ForeColor=navy};
-        var version=new Label{Text="버전  2.0",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
+        var version=new Label{Text="버전  2.01",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
         var date=new Label{Text="개발일  2026년 12월 9일",Location=new Point(122,94),Size=new Size(270,22),ForeColor=Color.FromArgb(91,112,143)};
         var line=new Panel{Location=new Point(28,124),Size=new Size(374,1),BackColor=Color.FromArgb(220,230,243)};
         var teamLogo=new PictureBox{Location=new Point(32,148),Size=new Size(104,104),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
@@ -380,7 +380,7 @@ internal sealed class MainForm : Form
             }
             var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"EasyPXE","BootFiles");
             var preparedRoot=preparedRootPath??catalog?.Root??"";
-            var analysis=preparedAnalysis??new ImageAnalysisResult("Easy PXE","2.0","x64","",null,null,null,preparedRoot,"multiboot");
+            var analysis=preparedAnalysis??new ImageAnalysisResult("Easy PXE","2.01","x64","",null,null,null,preparedRoot,"multiboot");
             if(catalog is not null)
             {
                 foreach(var name in new[]{"ipxe.efi","undionly.kpxe"})

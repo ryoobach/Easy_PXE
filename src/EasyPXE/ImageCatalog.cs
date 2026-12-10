@@ -73,8 +73,7 @@ internal sealed class ImageCatalog
         sb.AppendLine("#!ipxe");
         sb.AppendLine("dhcp");
         sb.AppendLine("set base http://" + serverAddress + ":" + port);
-        sb.AppendLine("set menu-timeout 8000");
-        sb.AppendLine("set menu-default exit");
+        // Keep the network boot menu open until the user explicitly chooses an image or Exit.
         sb.AppendLine(":menu");
         sb.AppendLine("menu Easy PXE - Network Multiboot");
         sb.AppendLine("item --gap -- ---------------- ISO IMAGES ----------------");
@@ -87,7 +86,7 @@ internal sealed class ImageCatalog
         foreach (var entry in Entries.Where(x => x.IsWim))
             sb.Append("item wim_").Append(entry.Id).Append(' ').Append(SanitizeMenuLabel(entry.RelativePath)).AppendLine(" (Windows PE boot setup required)");
         sb.AppendLine("item --key x exit Exit");
-        sb.AppendLine("choose --timeout ${menu-timeout} --default ${menu-default} selected || goto exit");
+        sb.AppendLine("choose selected || goto exit");
         sb.AppendLine("isset ${selected} || goto exit");
         sb.AppendLine("iseq ${selected} exit && goto exit");
         foreach (var entry in Entries.Where(x => x.IsWim))

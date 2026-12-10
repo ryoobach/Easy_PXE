@@ -34,7 +34,7 @@ internal sealed class PxeHost : IDisposable
     public PxeHost(string bootRoot, ImageCatalog imageCatalog, IPAddress address, IPAddress subnetMask)
     {
         root=bootRoot; catalog=imageCatalog; imageRoot=imageCatalog.Root; iso="";
-        analysis=new ImageAnalysisResult("Easy PXE","2.0","x64","",null,null,null,imageCatalog.Root,"multiboot");
+        analysis=new ImageAnalysisResult("Easy PXE","2.01","x64","",null,null,null,imageCatalog.Root,"multiboot");
         serverIp=address; mask=subnetMask;
     }
 

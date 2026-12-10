@@ -639,3 +639,12 @@
 - No `클라이언트 ISO 접근` event for `/iso/{id}` appears in this captured activity list. Therefore the log does not show the client reaching the ISO SAN/Range transfer stage. Do not claim that an ISO was fetched or booted.
 - Source review: `ImageCatalog.BuildIpxeMenu` emits `sanboot --no-describe ${base}/iso/${selected}`; `PxeHost.HandleHttp` serves the selected original ISO at that route with the HTTP file/range handler. The next investigation must distinguish whether the client menu was displayed/selected and whether iPXE executed the SAN boot request. Do not blindly change ISO boot arguments before that boundary is identified.
 - Result: PXE bootstrap and dynamic menu HTTP delivery observed; client menu display, ISO selection, ISO HTTP Range access, SAN attachment, and OS boot all remain unverified. Version remains 2.0; no successful boot is claimed.
+
+
+## Easy PXE 2.01 iPXE 메뉴 자동 종료 방지 (2026-12-10)
+- 2.0 R60 로그에서 DHCP 및 iPXE 로더 전송, 48-byte TFTP chain-load 스크립트 전송, HTTP 동적 카탈로그 메뉴 응답까지 확인됐다. ISO 경로 요청은 기록되지 않았다.
+- 소스 검토에서 `ImageCatalog.BuildIpxeMenu`가 메뉴 제한 시간을 8초로 설정하고 기본 선택을 `exit`로 지정한 것을 확인했다. 사용자가 제한 시간 안에 항목을 선택하지 않으면 iPXE가 종료되어 BIOS로 돌아갈 수 있으며, BIOS는 이때 OS not found를 표시할 수 있다. 이는 관찰된 로그와 일치하는 원인 후보이나, ISO 선택 후 SAN 부팅 실패 가능성까지 배제하는 것은 아니다.
+- 2.01 수정: 메뉴 제한 시간 및 기본 Exit 동작을 제거하고 `choose selected`로 명시적 선택을 기다린다. 사용자는 기존 Exit 항목을 선택해 직접 나갈 수 있다. ISO SAN 경로와 원본 ISO 제공 방식은 변경하지 않는다.
+- 모든 앱 표시/진단/어셈블리/정보창/워크플로/패키지/아티팩트 버전을 2.01로 정렬한다. Windows x64 portable package.
+- 검증 기준: CI 성공과 ZIP 구조/실행파일 버전 확인 후에만 배포. 실제 R60에서 ISO 선택 후 `/iso/{id}` HTTP Range 요청 및 OS 부팅 성공은 별도 실기기 검증으로 남긴다.
+- Build result: pending.

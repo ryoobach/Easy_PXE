@@ -1,4 +1,4 @@
-name: Easy PXE x64 Build # 2.0 Linux NFS and Windows PE
+name: Easy PXE x64 Build # 2.01 Linux NFS and Windows PE
 on:
   push:
     branches: [main]
@@ -42,7 +42,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force -Path BootFiles | Out-Null
-          Invoke-WebRequest 'https://github.com/ipxe/ipxe/releases/download/v2.0.0/ipxeboot.tar.gz' -OutFile "$env:RUNNER_TEMP/ipxeboot.tar.gz"
+          Invoke-WebRequest 'https://github.com/ipxe/ipxe/releases/download/v2.01.0/ipxeboot.tar.gz' -OutFile "$env:RUNNER_TEMP/ipxeboot.tar.gz"
           New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP/ipxeboot" | Out-Null
           tar -xzf "$env:RUNNER_TEMP/ipxeboot.tar.gz" -C "$env:RUNNER_TEMP/ipxeboot"
           $bios = Get-ChildItem "$env:RUNNER_TEMP/ipxeboot" -Filter undionly.kpxe -Recurse | Select-Object -First 1
@@ -59,25 +59,25 @@ jobs:
           $actualHash = (Get-FileHash 'BootFiles/WinNFSd.exe' -Algorithm SHA256).Hash.ToLowerInvariant()
           if ($actualHash -ne '35cb5a74b2bf2aaa94302f5c9ed70786b61f245b96dc1f20214fe337c24af6b2') { throw "WinNFSd SHA256 mismatch: $actualHash" }
           $licenseUrls = @(
-            'https://raw.githubusercontent.com/spdx/license-list-data/main/text/GPL-2.0-only.txt',
-            'https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt'
+            'https://raw.githubusercontent.com/spdx/license-list-data/main/text/GPL-2.01-only.txt',
+            'https://www.gnu.org/licenses/old-licenses/gpl-2.01.txt'
           )
           $licenseDownloaded = $false
           foreach ($url in $licenseUrls) {
             for ($attempt = 1; $attempt -le 3 -and !$licenseDownloaded; $attempt++) {
               try {
-                Invoke-WebRequest $url -OutFile 'BootFiles/WinNFSd-GPL-2.0.txt' -TimeoutSec 30
-                if ((Get-Item 'BootFiles/WinNFSd-GPL-2.0.txt').Length -lt 10000) { throw 'GPL license file is unexpectedly small' }
+                Invoke-WebRequest $url -OutFile 'BootFiles/WinNFSd-GPL-2.01.txt' -TimeoutSec 30
+                if ((Get-Item 'BootFiles/WinNFSd-GPL-2.01.txt').Length -lt 10000) { throw 'GPL license file is unexpectedly small' }
                 $licenseDownloaded = $true
               } catch {
                 Write-Warning "License download attempt $attempt failed from $url : $($_.Exception.Message)"
-                Remove-Item 'BootFiles/WinNFSd-GPL-2.0.txt' -Force -ErrorAction SilentlyContinue
+                Remove-Item 'BootFiles/WinNFSd-GPL-2.01.txt' -Force -ErrorAction SilentlyContinue
                 Start-Sleep -Seconds 2
               }
             }
             if ($licenseDownloaded) { break }
           }
-          if (!$licenseDownloaded) { throw 'Unable to download the WinNFSd GPL-2.0 license from either verified source' }
+          if (!$licenseDownloaded) { throw 'Unable to download the WinNFSd GPL-2.01 license from either verified source' }
       - name: Download iPXE wimboot for Windows PE
         shell: pwsh
         run: |
@@ -90,19 +90,19 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path EasyPXE-2.0-x64/BootFiles,EasyPXE-2.0-x64/Resources | Out-Null
-          Copy-Item publish/EasyPXE.exe EasyPXE-2.0-x64/EasyPXE.exe
-          Copy-Item BootFiles/* EasyPXE-2.0-x64/BootFiles/
-          Copy-Item src/EasyPXE/Resources/js_choiPD_icon.png EasyPXE-2.0-x64/Resources/
-          if (!(Test-Path EasyPXE-2.0-x64/EasyPXE.exe)) { throw 'Application executable missing' }
-          if (!(Test-Path EasyPXE-2.0-x64/BootFiles/ipxe.efi)) { throw 'UEFI boot file missing' }
-          if (!(Test-Path EasyPXE-2.0-x64/BootFiles/undionly.kpxe)) { throw 'BIOS boot file missing' }
-          if (!(Test-Path EasyPXE-2.0-x64/BootFiles/wimboot)) { throw 'Windows PE wimboot file missing' }
-          if (!(Test-Path EasyPXE-2.0-x64/BootFiles/WinNFSd.exe)) { throw 'Linux NFS server missing' }
-          Get-ChildItem EasyPXE-2.0-x64 -Recurse -File | ForEach-Object { "{0} {1:N0} bytes" -f $_.FullName,$_.Length } | Out-File package-files.txt
+          New-Item -ItemType Directory -Force -Path EasyPXE-2.01-x64/BootFiles,EasyPXE-2.01-x64/Resources | Out-Null
+          Copy-Item publish/EasyPXE.exe EasyPXE-2.01-x64/EasyPXE.exe
+          Copy-Item BootFiles/* EasyPXE-2.01-x64/BootFiles/
+          Copy-Item src/EasyPXE/Resources/js_choiPD_icon.png EasyPXE-2.01-x64/Resources/
+          if (!(Test-Path EasyPXE-2.01-x64/EasyPXE.exe)) { throw 'Application executable missing' }
+          if (!(Test-Path EasyPXE-2.01-x64/BootFiles/ipxe.efi)) { throw 'UEFI boot file missing' }
+          if (!(Test-Path EasyPXE-2.01-x64/BootFiles/undionly.kpxe)) { throw 'BIOS boot file missing' }
+          if (!(Test-Path EasyPXE-2.01-x64/BootFiles/wimboot)) { throw 'Windows PE wimboot file missing' }
+          if (!(Test-Path EasyPXE-2.01-x64/BootFiles/WinNFSd.exe)) { throw 'Linux NFS server missing' }
+          Get-ChildItem EasyPXE-2.01-x64 -Recurse -File | ForEach-Object { "{0} {1:N0} bytes" -f $_.FullName,$_.Length } | Out-File package-files.txt
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: EasyPXE-2.0-x64
-          path: EasyPXE-2.0-x64/
+          name: EasyPXE-2.01-x64
+          path: EasyPXE-2.01-x64/
           if-no-files-found: error
