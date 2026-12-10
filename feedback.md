@@ -598,3 +598,9 @@
 - Follow-up build result: SUCCESS (Actions run #320, run ID 48535638101; commit 0fb6f6ad83c582feff52e21477af15480fde5f98). Artifact: EasyPXE-2.0-x64 (artifact ID 16399964174; ZIP size 1,390,904 bytes; SHA-256 1a24abf7ef46fa44d735eb5d79b7d8f0d0e8582d575a65a3ea86e22f6d298ca2).
 - Downloaded artifact and verified ZIP integrity and presence of EasyPXE.exe, BIOS undionly.kpxe, UEFI ipxe.efi, wimboot, WinNFSd and team resource. Package contents are at ZIP root with BootFiles/ and Resources/ folders.
 - CI compile and package checks passed. No PXE client screen or ISO SAN boot was tested on physical hardware. Do not report Ventoy-equivalent functionality complete.
+
+## Easy PXE 2.0 새 인터페이스 전면 재설계
+- 사용자 요청: 지금까지의 인터페이스를 잊고 새롭게 자유롭게 화면 구성하되, Easy PXE 이름과 js_choipd_icon.png 아이콘, "Ryoo Jaesang & 최피디" 표기는 유지.
+- Program.cs의 MainForm 기본 화면을 기존 탭/기존 배치 기반이 아닌 새 레이아웃으로 재구성: 상단 브랜드 헤더, 좌측 이미지 라이브러리 경로 및 ISO/WIM 목록, 우측 네트워크 서버 상태와 사용 순서, 하단 실시간 진단 로그/로그 전송.
+- 기존 카탈로그 검색, 서버 연결/해제, 로그 업로드 및 정보창 동작을 유지하고 컨트롤 재배치.
+- Version remains 2.0. Build and package validation pending. This UI change does not claim universal ISO compatibility or physical PXE boot success.
