@@ -71,7 +71,7 @@ internal sealed class ImageCatalog
     {
         var sb = new StringBuilder();
         sb.AppendLine("#!ipxe");
-        sb.AppendLine("dhcp");
+        sb.AppendLine("echo Easy PXE: Network address already configured. Loading menu...");
         sb.AppendLine("set base http://" + serverAddress + ":" + port);
         // Keep the network boot menu open until the user explicitly chooses an image or Exit.
         sb.AppendLine(":menu");
@@ -87,8 +87,8 @@ internal sealed class ImageCatalog
             sb.Append("item wim_").Append(entry.Id).Append(' ').Append(SanitizeMenuLabel(entry.RelativePath)).AppendLine(" (Windows PE boot setup required)");
         sb.AppendLine("item --key x exit Exit");
         sb.AppendLine("echo Easy PXE: Select an image with the arrow keys, then press ENTER.");
-        sb.AppendLine("choose selected || goto exit");
-        sb.AppendLine("isset ${selected} || goto exit");
+        sb.AppendLine("choose selected || goto menu_error");
+        sb.AppendLine("isset ${selected} || goto menu_error");
         sb.AppendLine("iseq ${selected} exit && goto exit");
         foreach (var entry in Entries.Where(x => x.IsWim))
         {
@@ -110,6 +110,10 @@ internal sealed class ImageCatalog
         sb.AppendLine("echo Direct network boot is not supported for this ISO or the attempt failed.");
         sb.AppendLine("echo This ISO may require a separate compatible boot method.");
         sb.AppendLine("sleep 5");
+        sb.AppendLine("goto menu");
+        sb.AppendLine(":menu_error");
+        sb.AppendLine("echo Easy PXE: Menu selection failed. iPXE error ${errno}. Retrying...");
+        sb.AppendLine("sleep 3");
         sb.AppendLine("goto menu");
         sb.AppendLine(":exit");
         sb.AppendLine("exit");
