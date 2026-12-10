@@ -623,3 +623,9 @@
 - Build result: pending.
 
 - TFTP compatibility fix build result: SUCCESS (Actions run #331, run ID 48545012134; source commit 01d51b38ca32ae7795958ddd3653da576cc8c35a). Artifact EasyPXE-2.0-x64, artifact ID 16405656495, ZIP size 1,392,384 bytes, SHA-256 32ca2099795aaf294e1f7eaf93ad12a28d1ff1e64f3078743fc311ff792a42b7. Downloaded ZIP validation passed; package contains top-level EasyPXE.exe, BootFiles/ (BIOS undionly.kpxe, UEFI ipxe.efi, wimboot, WinNFSd and license) and Resources/js_choiPD_icon.png. CI build and package integrity passed. Physical Samsung R60 retest is still required; no client-menu or ISO boot success is claimed yet.
+
+
+## Easy PXE 2.0 TFTP follow-up diagnostics
+- Samsung R60 retest logs uploaded at 2026-12-10 12:24:52Z and 12:25:47Z still show `TFTP 옵션 확인(ACK 0) 시간 초과` after the #331 build. They also show successful 79,446-byte `undionly.kpxe` DATA transfer and successful `boot.ipxe` transfer, so multiple RRQ sessions may be overlapping and the status does not identify which session timed out.
+- Added targeted diagnostics for each TFTP RRQ client endpoint, server transfer ID (TID), requested options, OACK destination/retry, and every received option-response packet (source endpoint, length, hex bytes). This is diagnostic instrumentation only; do not claim the protocol issue is fixed until a subsequent R60 log confirms the actual OACK/ACK exchange and iPXE chain-load.
+- Source commit: 216f5f3a736d4f22b269dfc285f441a1dfaca1a2. Build result pending.
