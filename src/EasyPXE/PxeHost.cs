@@ -585,6 +585,22 @@ internal sealed class PxeHost : IDisposable
             int timeoutSeconds=3;
             if(requested.TryGetValue("timeout",out var requestedTimeout)&&int.TryParse(requestedTimeout,out var parsedTimeout))
                 timeoutSeconds=Math.Clamp(parsedTimeout,1,5);
+            // Some legacy PXE ROMs issue a standalone RRQ with only tsize=0
+            // as a file-size probe, then issue a second RRQ for the actual transfer.
+            // They may not send ACK(0) for this metadata-only OACK. Answer the probe
+            // and close it without treating the missing ACK as a failed file transfer.
+            if(requested.Count==1 && requested.TryGetValue("tsize",out var sizeProbe) && sizeProbe=="0")
+            {
+                using var sizeReply=new MemoryStream();
+                var key=Encoding.ASCII.GetBytes("tsize");
+                var value=Encoding.ASCII.GetBytes(file.Length.ToString());
+                sizeReply.Write(key);sizeReply.WriteByte(0);sizeReply.Write(value);sizeReply.WriteByte(0);
+                var body=sizeReply.ToArray();var response=new byte[body.Length+2];response[1]=6;
+                Buffer.BlockCopy(body,0,response,2,body.Length);
+                await client.SendAsync(response,peer,ct);
+                Activity?.Invoke($"TFTP 파일 크기 조회 응답 · {Path.GetFileName(path)} · {file.Length:N0} bytes · 후속 RRQ 대기");
+                return;
+            }
             bool negotiated=requested.ContainsKey("blksize")||requested.ContainsKey("tsize")||requested.ContainsKey("timeout");
             if(negotiated)
             {
