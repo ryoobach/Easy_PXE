@@ -51,17 +51,17 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE 2.02";
-        MinimumSize=new Size(980,700);Size=new Size(1180,820);
+        Text="Easy PXE 2.03";
+        MinimumSize=new Size(760,560);Size=new Size(900,650);
         StartPosition=FormStartPosition.CenterScreen;
         BackColor=Color.FromArgb(244,247,252);
         Font=new Font("Malgun Gothic",9.5F);ForeColor=navy;
         LoadSavedImagePath();
 
-        var root=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=3,BackColor=BackColor,Padding=new Padding(22,18,22,16)};
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute,86));
+        var root=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=3,BackColor=BackColor,Padding=new Padding(14,12,14,12)};
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute,76));
         root.RowStyles.Add(new RowStyle(SizeType.Percent,100));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute,178));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute,150));
 
         var header=new Panel{Dock=DockStyle.Fill,BackColor=navy,Padding=new Padding(18,12,20,12)};
         var logo=new PictureBox{Location=new Point(18,14),Size=new Size(56,56),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
@@ -74,7 +74,7 @@ internal sealed class MainForm : Form
         header.Controls.AddRange([logo,heading,subtitle,about]);
         header.Resize+=(_,_)=>about.Location=new Point(header.ClientSize.Width-104,24);
 
-        var body=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=1,Padding=new Padding(0,18,0,14),BackColor=BackColor};
+        var body=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=1,Padding=new Padding(0,12,0,10),BackColor=BackColor};
         body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,70));
         body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,30));
 
@@ -380,7 +380,7 @@ internal sealed class MainForm : Form
             }
             var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"EasyPXE","BootFiles");
             var preparedRoot=preparedRootPath??catalog?.Root??"";
-            var analysis=preparedAnalysis??new ImageAnalysisResult("Easy PXE","2.02","x64","",null,null,null,preparedRoot,"multiboot");
+            var analysis=preparedAnalysis??new ImageAnalysisResult("Easy PXE","2.03","x64","",null,null,null,preparedRoot,"multiboot");
             if(catalog is not null)
             {
                 foreach(var name in new[]{"ipxe.efi","undionly.kpxe"})
