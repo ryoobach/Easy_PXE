@@ -235,3 +235,10 @@
 - WIM은 카탈로그 표시와 Windows PE 부팅 지원을 구분한다. BCD, boot.sdi, boot.wim, wimboot 등 필수 구성요소를 확인하지 못한 WIM은 부팅 가능으로 표시하지 않는다.
 - 검증 단계: (1) 폴더/하위 폴더 카탈로그 (2) BIOS/UEFI PXE DHCP 및 TFTP chain-load (3) HTTP 메뉴 표시 (4) ISO HEAD/Range 및 대용량 전송 (5) 실제 SAN 부팅 (6) Windows PE 전용 경로.
 - 실제 클라이언트 테스트 전까지 2.0은 프로토타입이며, Bodhi/Slax/HamoniKR/Zorin/Windows PE의 성공 여부를 추정하지 않는다.
+
+
+## Current Easy PXE build rule override (2026-12-10)
+- This current rule supersedes older historical versioning notes below: every build attempt consumes exactly +0.01, whether the build succeeds or fails. A retry is another build attempt and increments again.
+- Keep application title, About dialog, diagnostic log, assembly/file version, workflow display name, portable package folder and artifact name synchronized for each attempt.
+- Current source version at this rule's adoption: 2.02; next build attempt: 2.03.
+- Default desktop window should fit low-resolution laptop screens; current target is 900×650 with 760×560 minimum, subject to visual verification.
