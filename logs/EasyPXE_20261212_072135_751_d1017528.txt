@@ -1,0 +1,36 @@
+Easy PXE diagnostic log
+App version: 2.18
+Captured KST: 2026-12-12T07:21:35.7513552+09:00
+OS: Microsoft Windows NT 10.0.18363.0
+Runtime: 8.0.34
+Selected image: windows_backup
+Current status: PXE 대기 상태 · 관리 화면에서 서버 IP와 DHCP 풀을 설정하고 PXE 시작을 눌러야 합니다.
+
+Activity (newest first):
+07:21:35  GitHub 로그 전송 시작
+07:20:54  GitHub 로그 저장 성공 · logs/EasyPXE_20261212_072052_957_e6fa5da4.txt
+07:20:52  GitHub 로그 전송 시작
+07:19:35  MAC 허용 목록은 iVentoy 관리 화면의 MAC Filter에서 별도로 적용해야 함
+07:19:35  중요 · 관리 서비스 응답만 확인됨 · PXE/DHCP 서비스는 아직 시작되지 않음
+07:19:35  iVentoy 관리 서비스 응답 확인 · http://127.0.0.1:26000
+07:19:35  네트워크 후보 · Wi-Fi · IPv4=192.168.0.106 · 마스크=255.255.255.0 · 게이트웨이=192.168.0.1 · MAC=70C94E518811
+07:19:35  네트워크 후보 · 이더넷 3 · IPv4 주소 없음 · MAC=00E04C68002B
+07:19:35  네트워크 어댑터 진단 시작 · 활성 어댑터 2개
+07:19:33  4/4 · iVentoy 엔진 시작 중 · 로컬 관리 서비스 응답을 확인합니다.
+07:19:33  ISO 폴더 연결 완료 · 11개 · 원본 이미지 유지
+07:19:33  3/4 · 이미지 폴더 연결 중 · 선택한 ISO 라이브러리를 iVentoy iso 폴더에 연결합니다.
+07:19:33  1/4 · 공식 iVentoy 확인 중 · iVentoy Free 1.0.52를 준비합니다.
+07:19:33  MAC 입력값 1개 저장 · iVentoy MAC Filter 허용 목록에는 아직 자동 반영되지 않음
+07:18:55  카탈로그 항목 · ISO · Zorin-OS-18.1-Core-64-bit.iso · 3,909,091,328 bytes
+07:18:55  카탈로그 항목 · ISO · WXPPSP3.iso · 665,059,328 bytes
+07:18:55  카탈로그 항목 · ISO · world_best_7_pe.ISO · 260,696,064 bytes
+07:18:55  카탈로그 항목 · ISO · WinPE11_10_8_Sergei_Strelec_x86_x64_2023.06.25_English.iso · 5,026,682,880 bytes
+07:18:55  카탈로그 항목 · ISO · Windows_7_ultimate_K_x64_IE11_hotfix_2016-09-14.iso · 4,351,336,448 bytes
+07:18:55  카탈로그 항목 · ISO · Win98_Se.iso · 307,714,048 bytes
+07:18:55  카탈로그 항목 · ISO · Win10_19H2(18363.657)_6in1_Remiz_20.02.15.iso · 8,519,526,400 bytes
+07:18:55  카탈로그 항목 · ISO · Win10PE_x64_RS5(17763.107)_CITY.iso · 723,255,296 bytes
+07:18:55  카탈로그 항목 · ISO · slax-2026.13-64bit-1.iso · 508,323,840 bytes
+07:18:55  카탈로그 항목 · ISO · hamonikr-hanla-5.0-amd64.iso · 3,405,774,848 bytes
+07:18:55  카탈로그 항목 · ISO · bodhi-7.0.0-64.iso · 1,290,584,064 bytes
+07:18:55  ISO/WIM 자동 검색 시작 · D:\recovery\windows_backup
+07:18:43  이전 멀티부팅 이미지 폴더 복원 · D:\recovery\windows_backup
