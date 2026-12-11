@@ -735,3 +735,10 @@
 - 2.11 수정: `config/local`을 미리 생성하고, iVentoy의 build.sh에 적힌 BIOS/UEFI 명령과 동일한 변수 및 정확한 출력 경로를 사용해 각각 빌드한다. 버전 2.10은 실패 시도로 소비하며 다음 시도는 2.11.
 - KST 로그 파일명/캡처 시각 및 2.10의 다른 변경 사항은 유지한다.
 - Build result: pending.
+
+
+## Easy PXE 2.11 빌드 실패 및 2.12 재시도
+- Actions run #367 (run ID 48719471551), commit `79b8c37ef0e67cc929b2aadd03925cd9a203e3bb`: iVentoy 소스 checkout 및 BIOS/UEFI 아키텍처 변수 적용 후 컴파일이 진행됐으나 최신 GCC 경고가 `-Werror`로 승격되어 `core/sanboot.c`의 ISO9660 문자열 초기화에서 실패했다. `CPU_TYPE` 및 `config/local` 문제는 해결되어 BIOS 개체 파일 컴파일 단계까지 진행됐다.
+- iVentoy iPXE Makefile에 `NO_WERROR=1` 옵션이 공식 정의되어 있음을 확인. 2.12에서는 BIOS와 UEFI make 명령에 `NO_WERROR=1`을 추가해 최신 GCC 경고를 치명 오류로 취급하지 않도록 한다.
+- 버전 2.11은 실패 시도로 소비했으며 다음 시도는 2.12. 기존 KST 로그 수정은 유지한다.
+- Build result: pending.

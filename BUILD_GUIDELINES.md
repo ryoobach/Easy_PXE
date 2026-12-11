@@ -301,3 +301,9 @@
 - 2.10 CI 실패 원인: iVentoy에 포함된 iPXE 소스는 일반 upstream iPXE와 달리 GRUB 호환 계층에 `CPU_TYPE` 및 `TOY_ARCH` 정의가 필요하고 `config/local` 생성 디렉터리를 전제로 한다. 기본 `bin/undionly.kpxe` 목표로는 CPU_TYPE이 비어 있어 컴파일에 실패했다.
 - 2.11에서는 iVentoy 저장소의 `src/build.sh`에 명시된 빌드 설정을 그대로 적용한다. BIOS는 `bin-x86_64-pcbios/undionly.kpxe` + `BIOS_MODE=BIOS TOY_ARCH=x86 CPU_TYPE=1`, UEFI는 `bin-x86_64-efi/ipxe.efi` + `BIOS_MODE=UEFI TOY_ARCH=X64 CPU_TYPE=2`로 각각 빌드한다. `config/local`을 먼저 생성한다.
 - 2.10 실패로 버전 번호를 소비했으며, 이번 재시도 버전은 2.11이다.
+
+
+## 2.12 GCC 최신 경고 호환 빌드
+- 2.11 컴파일은 BIOS 소스의 `ISO9660_ID` 초기화가 최신 GCC에서 `-Werror=unterminated-string-initialization` 경고로 처리되어 중단됨. iVentoy의 소스 코드 자체 오류로 단정하지 않으며, 최신 컴파일러 경고 정책과 기존 소스 호환 문제로 기록한다.
+- iPXE Makefile은 `NO_WERROR=1`을 공식 제공해 `-Werror`를 비활성화할 수 있다. 2.12 BIOS/UEFI 빌드에 이 옵션을 적용해 기존 경고는 표시하되 컴파일을 막지 않도록 한다.
+- 다음 빌드 시도는 사용자 규칙에 따라 2.12.
