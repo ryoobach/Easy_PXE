@@ -779,3 +779,10 @@
 - The local iVentoy management page is opened for network-interface and DHCP-pool selection. The undocumented API is not automated in this build.
 - MAC values are retained but not applied as per-client filters. WIM-only boot is not supported.
 - Build attempt 2.16; CI result pending. Real PXE and Samsung R60 Legacy BIOS boot remain unverified.
+
+
+## Easy PXE 2.17 — MAC address display and persistence
+- User reported existing saved MAC values display with ':' and requested plain letters/numbers only, without re-entering.
+- Parser now normalizes existing colon/hyphen/dot-separated addresses to 12 uppercase hexadecimal characters.
+- Saved settings now use compact 12-character format; old saved values remain compatible.
+- Build attempt 2.17, x64 only.

@@ -285,8 +285,8 @@ internal sealed class MainForm : Form
         {
             string value=raw.Trim().Replace(":","").Replace("-","").Replace(".","");
             if(value.Length!=12||value.Any(ch=>!Uri.IsHexDigit(ch)))
-                throw new FormatException("잘못된 MAC 주소입니다: "+raw+Environment.NewLine+"예: 00:13:77:5B:7A:52");
-            result.Add(string.Join(":",Enumerable.Range(0,6).Select(i=>value.Substring(i*2,2).ToUpperInvariant())));
+                throw new FormatException("잘못된 MAC 주소입니다: "+raw+Environment.NewLine+"예: 0013775B7A52");
+            result.Add(value.ToUpperInvariant());
         }
         return result.OrderBy(x=>x,StringComparer.OrdinalIgnoreCase).ToArray();
     }
@@ -294,7 +294,7 @@ internal sealed class MainForm : Form
     private void SaveAllowedMacAddresses(string[] addresses)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(AllowedMacSettingPath)!);
-        File.WriteAllText(AllowedMacSettingPath,string.Join(Environment.NewLine,addresses),new UTF8Encoding(false));
+        File.WriteAllText(AllowedMacSettingPath,string.Join(Environment.NewLine,addresses.Select(x=>x.Replace(":","").Replace("-","").Replace(".","").ToUpperInvariant())),new UTF8Encoding(false));
     }
 
     private void ChooseImage()

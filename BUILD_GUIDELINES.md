@@ -342,3 +342,10 @@
 - Wait for local management page 127.0.0.1:26000. The original management page remains required for server-interface and DHCP-pool selection; this build does not automate an undocumented API.
 - MAC entry rows remain visible and saved but per-MAC filtering is not integrated. WIM-only boot is not supported.
 - Every build attempt consumes +0.01. Attempt 2.16; Windows x64 only. CI success is separate from PXE and Samsung R60 Legacy BIOS testing.
+
+
+## Easy PXE 2.17 — MAC address display and persistence
+- Normalize all MAC values to 12 uppercase hexadecimal characters without colons, hyphens or dots.
+- Legacy saved values containing ':' / '-' / '.' remain accepted and are loaded into the six two-character input boxes correctly.
+- Persist values in compact 12-character format so the user does not need to re-enter existing addresses.
+- Keep x64 only. Every build attempt increments the version by +0.01.

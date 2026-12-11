@@ -10,9 +10,9 @@
     <DebugSymbols>false</DebugSymbols>
     <AssemblyName>EasyPXE</AssemblyName>
     <RootNamespace>EasyPXE</RootNamespace>
-    <Version>2.16</Version>
-    <FileVersion>2.16.0.0</FileVersion>
-    <InformationalVersion>2.16</InformationalVersion>
+    <Version>2.17</Version>
+    <FileVersion>2.17.0.0</FileVersion>
+    <InformationalVersion>2.17</InformationalVersion>
     <ApplicationIcon>Resources\EasyPXE.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
