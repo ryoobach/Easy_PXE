@@ -770,3 +770,12 @@
 - 기존 iPXE build job, WinNFSd/wimboot 다운로드 및 Easy PXE 자체 PXE 패키징을 제거한다. 2.15 artifact는 EasyPXE.exe 런처와 README만 포함한다.
 - Build attempt version: 2.15. CI 성공은 런처 빌드/패키징만 의미하며, 공식 iVentoy 실행 및 Samsung R60 실기동 PXE 부팅은 별도 확인한다.
 - Build result: pending.
+
+
+## Easy PXE 2.16 — restore Easy PXE interface and use official iVentoy engine
+- User clarified that iPXE/iVentoy functions should be used behind the Easy PXE interface, not replace the interface with iVentoy's page.
+- Restored the original 2.14 WinForms UI, including ISO/WIM folder scan/list, MAC entry rows, status panel, log upload, saved settings and branding.
+- Replaced custom PXE start with runtime download of official iVentoy Free 1.0.52, SHA-256 verification, extraction, and launch of the original engine. The selected image folder is connected to iVentoy's iso folder using a junction; source ISO files remain unchanged.
+- The local iVentoy management page is opened for network-interface and DHCP-pool selection. The undocumented API is not automated in this build.
+- MAC values are retained but not applied as per-client filters. WIM-only boot is not supported.
+- Build attempt 2.16; CI result pending. Real PXE and Samsung R60 Legacy BIOS boot remain unverified.

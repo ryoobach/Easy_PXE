@@ -333,3 +333,12 @@
 - 2.14의 iPXE bootstrap 변경은 이 방향으로 대체되며, 2.14 빌드 성공 여부와 무관하게 새 구조를 2.15에서 빌드한다. 모든 버전 표기를 2.15로 맞추고 Windows x64만 빌드한다.
 - 2.15 빌드 검증: 런처 컴파일/패키징 성공, 실행 파일 버전, README 포함 여부 확인. 실제 iVentoy 다운로드/시작 및 Samsung R60 PXE 부팅은 사용자 환경에서 별도 검증한다.
 - Build result: pending.
+
+
+## Easy PXE 2.16 — restore Easy PXE interface and connect iVentoy
+- Restore the 2.14 WinForms interface, ISO/WIM library scan/list, MAC input rows, status panel, log upload and branding.
+- Use official iVentoy Free 1.0.52 as the PXE engine. Download the official archive at runtime, verify SHA-256, extract under C:\\EasyPXE and start its original executable.
+- Link the selected image library to the iVentoy iso folder with a Windows junction. Preserve source ISO files and reject relative ISO paths containing spaces or non-ASCII characters.
+- Wait for local management page 127.0.0.1:26000. The original management page remains required for server-interface and DHCP-pool selection; this build does not automate an undocumented API.
+- MAC entry rows remain visible and saved but per-MAC filtering is not integrated. WIM-only boot is not supported.
+- Every build attempt consumes +0.01. Attempt 2.16; Windows x64 only. CI success is separate from PXE and Samsung R60 Legacy BIOS testing.

@@ -1,4 +1,4 @@
-name: Easy PXE x64 Build # 2.15 iVentoy Free launcher
+name: Easy PXE x64 Build # 2.16 restored UI + official iVentoy engine
 on:
   push:
     branches: [main]
@@ -10,42 +10,38 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install .NET 8
-        uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
-      - name: Prepare app icon
+      - name: Prepare icon and team logo
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force -Path src/EasyPXE/Resources | Out-Null
           Add-Type -AssemblyName System.Drawing
-          $appIcon = [System.Drawing.Image]::FromFile((Resolve-Path 'easy boot icon.png'))
-          $bmp = [System.Drawing.Bitmap]::new(256,256)
-          $g = [System.Drawing.Graphics]::FromImage($bmp)
-          $g.Clear([System.Drawing.Color]::Transparent)
-          $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-          $side = [Math]::Min($appIcon.Width,$appIcon.Height)
-          $g.DrawImage($appIcon,[System.Drawing.Rectangle]::new(0,0,256,256),[int](($appIcon.Width-$side)/2),[int](($appIcon.Height-$side)/2),$side,$side,[System.Drawing.GraphicsUnit]::Pixel)
-          $ms = [IO.MemoryStream]::new(); $bmp.Save($ms,[System.Drawing.Imaging.ImageFormat]::Png); $png=$ms.ToArray()
-          $ms.Dispose(); $g.Dispose(); $bmp.Dispose(); $appIcon.Dispose()
-          $stream=[IO.File]::Create('src/EasyPXE/Resources/EasyPXE.ico'); $w=[IO.BinaryWriter]::new($stream)
+          $app=[System.Drawing.Image]::FromFile((Resolve-Path 'easy boot icon.png'))
+          $bmp=[System.Drawing.Bitmap]::new(256,256);$g=[System.Drawing.Graphics]::FromImage($bmp);$g.Clear([System.Drawing.Color]::Transparent)
+          $side=[Math]::Min($app.Width,$app.Height);$g.DrawImage($app,[System.Drawing.Rectangle]::new(0,0,256,256),[int](($app.Width-$side)/2),[int](($app.Height-$side)/2),$side,$side,[System.Drawing.GraphicsUnit]::Pixel)
+          $ms=[IO.MemoryStream]::new();$bmp.Save($ms,[System.Drawing.Imaging.ImageFormat]::Png);$png=$ms.ToArray();$ms.Dispose();$g.Dispose();$bmp.Dispose();$app.Dispose()
+          $fs=[IO.File]::Create('src/EasyPXE/Resources/EasyPXE.ico');$w=[IO.BinaryWriter]::new($fs)
           $w.Write([UInt16]0);$w.Write([UInt16]1);$w.Write([UInt16]1);$w.Write([Byte]0);$w.Write([Byte]0);$w.Write([Byte]0);$w.Write([Byte]0);$w.Write([UInt16]1);$w.Write([UInt16]32);$w.Write([UInt32]$png.Length);$w.Write([UInt32]22);$w.Write($png);$w.Dispose()
-      - name: Build x64 launcher
+          $brand=[System.Drawing.Image]::FromFile((Resolve-Path 'js_choiPD_icon.png'));$bb=[System.Drawing.Bitmap]::new(256,256);$bg=[System.Drawing.Graphics]::FromImage($bb);$bg.Clear([System.Drawing.Color]::Transparent)
+          $scale=[Math]::Min(256.0/$brand.Width,256.0/$brand.Height);$ww=[int]($brand.Width*$scale);$hh=[int]($brand.Height*$scale);$bg.DrawImage($brand,[System.Drawing.Rectangle]::new([int]((256-$ww)/2),[int]((256-$hh)/2),$ww,$hh))
+          $bb.Save('src/EasyPXE/Resources/js_choiPD_icon.png',[System.Drawing.Imaging.ImageFormat]::Png);$bg.Dispose();$bb.Dispose();$brand.Dispose()
+      - name: Build Easy PXE x64
         run: dotnet publish src/EasyPXE/EasyPXE.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false -o publish
-      - name: Assemble portable launcher package
+      - name: Assemble portable package
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path EasyPXE-2.15-x64 | Out-Null
-          Copy-Item publish/EasyPXE.exe EasyPXE-2.15-x64/EasyPXE.exe
-          Copy-Item README-iVentoy.txt EasyPXE-2.15-x64/README-iVentoy.txt
-          if (!(Test-Path EasyPXE-2.15-x64/EasyPXE.exe)) { throw 'Launcher executable missing' }
-          if (!(Test-Path EasyPXE-2.15-x64/README-iVentoy.txt)) { throw 'iVentoy usage note missing' }
-          Get-ChildItem EasyPXE-2.15-x64 -Recurse -File | ForEach-Object { "{0} {1:N0} bytes" -f $_.FullName,$_.Length } | Out-File package-files.txt
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
+          New-Item -ItemType Directory -Force -Path EasyPXE-2.16-x64/Resources | Out-Null
+          Copy-Item publish/EasyPXE.exe EasyPXE-2.16-x64/EasyPXE.exe
+          Copy-Item src/EasyPXE/Resources/js_choiPD_icon.png EasyPXE-2.16-x64/Resources/
+          Copy-Item README-iVentoy.txt EasyPXE-2.16-x64/README-iVentoy.txt
+          if (!(Test-Path EasyPXE-2.16-x64/EasyPXE.exe)) { throw 'Easy PXE executable missing' }
+          Get-ChildItem EasyPXE-2.16-x64 -Recurse -File | ForEach-Object { "{0} {1:N0} bytes" -f $_.FullName,$_.Length } | Out-File package-files.txt
+      - uses: actions/upload-artifact@v4
         with:
-          name: EasyPXE-2.15-x64
-          path: EasyPXE-2.15-x64/
+          name: EasyPXE-2.16-x64
+          path: EasyPXE-2.16-x64/
           if-no-files-found: error
