@@ -1,4 +1,4 @@
-Easy PXE 2.16 — restored Easy PXE interface with official iVentoy Free engine
+Easy PXE 2.20 — restored Easy PXE interface with official iVentoy Free engine
 
 This build restores the original Easy PXE interface, ISO/WIM library search/list, MAC entry rows,
 status panel, diagnostic log panel and branding.
@@ -8,11 +8,10 @@ C:\EasyPXE, and starts the original iVentoy executable. The selected image folde
 iVentoy's iso directory with a Windows junction; original ISO files are not copied or modified.
 ISO relative paths containing spaces or non-ASCII characters are rejected.
 
-The original iVentoy management page opens for network-interface and DHCP-pool selection. This
-version does not automate the undocumented iVentoy management API.
+The original iVentoy management page opens for network-interface and DHCP-pool selection. Easy PXE logs active IPv4 adapters and clearly reports that the PXE service is not started until the user starts it in iVentoy. The undocumented management API is not automated.
 
 Limitations:
-- MAC rows are preserved, but per-MAC filtering is not connected to iVentoy in this build.
+- MAC rows are preserved, but per-MAC filtering is not automatically applied. Configure the allowed addresses in iVentoy's MAC Filter page.
 - WIM-only boot is not implemented by this ISO-folder integration.
 - CI success is not proof of PXE boot. Samsung R60 Legacy BIOS testing is still required.
 - iVentoy Free is for non-commercial use and supports up to 20 clients.
