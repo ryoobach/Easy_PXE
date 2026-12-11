@@ -793,3 +793,11 @@
 - Align the application assembly, file and informational versions to 2.18. Keep the 2.17 MAC normalization and saved-address compatibility behavior unchanged.
 - Build attempt 2.18, Windows x64 only. CI/package success does not establish iVentoy startup or physical PXE boot success.
 - Build result: pending.
+
+
+## 2.19 MAC 영역 버튼 배치
+- 초기 화면의 이미지 검색/서버 연결 상태 버튼을 이미지 폴더 선택 줄에서 MAC 주소 입력 줄 오른쪽으로 이동한다. 버튼 하나가 이미지 검색 후 서버 연결로 전환되는 기존 상태 흐름은 유지한다.
+- MAC 주소 추가(+) 버튼은 각 MAC 입력 행의 맨 오른쪽에서 맨 왼쪽으로 이동하고, MAC 입력칸은 그 오른쪽에 배치한다. 기존 MAC 저장·복원과 6자리 16진수 입력 동작은 유지한다.
+- 창 너비 변경 시 폴더 경로/폴더 선택과 MAC 입력/주 동작 버튼의 위치 및 폭을 다시 계산한다.
+- 앱 표시/어셈블리/파일/정보창/workflow/artifact 버전을 2.19로 정렬한다. Windows x64 빌드 및 실제 PXE 부팅 검증은 별도 기록한다.
+- Build attempt 2.19: pending.
