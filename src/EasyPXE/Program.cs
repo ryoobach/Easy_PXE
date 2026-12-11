@@ -60,7 +60,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE 2.21";
+        Text="Easy PXE 2.22";
         MinimumSize=new Size(760,560);Size=new Size(900,650);
         StartPosition=FormStartPosition.CenterScreen;
         BackColor=Color.FromArgb(244,247,252);
@@ -255,8 +255,8 @@ internal sealed class MainForm : Form
             box.KeyPress+=(_,e)=>{if(!char.IsControl(e.KeyChar)&&!Uri.IsHexDigit(e.KeyChar))e.Handled=true;};
             int index=i;
             box.TextChanged+=(_,_)=>{if(!loadingMacRows&&box.Text.Length==2&&index<5&&boxes[index+1] is TextBox next)next.Focus();};
-            boxes[i]=box;row.Controls.Add(box);x+=48;
-            if(i<5)x+=8;
+            boxes[i]=box;row.Controls.Add(box);x+=44;
+            if(i<5)x+=0;
             if(address is not null&&address.Length>=12)box.Text=address.Substring(i*2,2);
         }
         var add=MakeButton("+",34,30,0,3,blue,Color.White);
@@ -265,7 +265,7 @@ internal sealed class MainForm : Form
         row.Controls.Add(add);
         if(macAddressInputs.Count>0)
         {
-            var remove=MakeButton("−",34,30,x+8,3,Color.FromArgb(235,241,249),navy);
+            var remove=MakeButton("−",30,28,x-4,4,Color.FromArgb(235,241,249),navy);
             remove.Font=new Font("Malgun Gothic",12,FontStyle.Bold);
             remove.Click+=(_,_)=>{macAddressRows.Controls.Remove(row);macAddressInputs.Remove(boxes);row.Dispose();};
             row.Controls.Add(remove);
