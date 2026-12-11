@@ -1,4 +1,4 @@
-name: Easy PXE x64 Build # 2.09 Linux NFS and Windows PE
+name: Easy PXE x64 Build # 2.10 iVentoy open-source iPXE base
 on:
   push:
     branches: [main]
@@ -7,7 +7,39 @@ permissions:
   contents: read
   actions: read
 jobs:
+  build-ipxe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout iVentoy public iPXE source
+        uses: actions/checkout@v4
+        with:
+          repository: ventoy/PXE
+          ref: 37a7e99816147dd02eb97c49f16997f82d9cc8ee
+          path: vendor/iventoy-pxe
+          sparse-checkout: iPXE/ipxe-bd13697
+          sparse-checkout-cone-mode: true
+      - name: Build BIOS and UEFI iPXE from iVentoy source
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y build-essential liblzma-dev mtools perl
+          SRC=vendor/iventoy-pxe/iPXE/ipxe-bd13697/src
+          make -C "$SRC" -j2 bin/undionly.kpxe bin-x86_64-efi/ipxe.efi
+          mkdir -p ipxe-payloads
+          install -m 0644 "$SRC/bin/undionly.kpxe" ipxe-payloads/undionly.kpxe
+          install -m 0644 "$SRC/bin-x86_64-efi/ipxe.efi" ipxe-payloads/ipxe.efi
+          cp vendor/iventoy-pxe/iPXE/ipxe-bd13697/COPYING* ipxe-payloads/
+          test "$(stat -c%s ipxe-payloads/undionly.kpxe)" -gt 10000
+          test "$(stat -c%s ipxe-payloads/ipxe.efi)" -gt 10000
+      - name: Upload iVentoy-based iPXE payloads
+        uses: actions/upload-artifact@v4
+        with:
+          name: iventoy-ipxe-payloads
+          path: ipxe-payloads/*
+          if-no-files-found: error
   build:
+    needs: build-ipxe
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -37,20 +69,11 @@ jobs:
           $scale=[Math]::Min(256.0/$brand.Width,256.0/$brand.Height);$ww=[int]($brand.Width*$scale);$hh=[int]($brand.Height*$scale)
           $bg.DrawImage($brand,[System.Drawing.Rectangle]::new([int]((256-$ww)/2),[int]((256-$hh)/2),$ww,$hh))
           $bb.Save('src/EasyPXE/Resources/js_choiPD_icon.png',[System.Drawing.Imaging.ImageFormat]::Png);$bg.Dispose();$bb.Dispose();$brand.Dispose()
-      - name: Download official iPXE network boot archive
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path BootFiles | Out-Null
-          Invoke-WebRequest 'https://github.com/ipxe/ipxe/releases/download/v2.0.0/ipxeboot.tar.gz' -OutFile "$env:RUNNER_TEMP/ipxeboot.tar.gz"
-          New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP/ipxeboot" | Out-Null
-          tar -xzf "$env:RUNNER_TEMP/ipxeboot.tar.gz" -C "$env:RUNNER_TEMP/ipxeboot"
-          $bios = Get-ChildItem "$env:RUNNER_TEMP/ipxeboot" -Filter undionly.kpxe -Recurse | Select-Object -First 1
-          $uefi = Get-ChildItem "$env:RUNNER_TEMP/ipxeboot" -Filter ipxe.efi -Recurse | Select-Object -First 1
-          if (!$bios -or !$uefi) { throw 'Required BIOS/UEFI iPXE payloads were not found in the official release archive' }
-          Copy-Item $bios.FullName BootFiles/undionly.kpxe
-          Copy-Item $uefi.FullName BootFiles/ipxe.efi
-          if ((Get-Item BootFiles/undionly.kpxe).Length -lt 10000 -or (Get-Item BootFiles/ipxe.efi).Length -lt 10000) { throw 'Downloaded iPXE payload validation failed' }
+      - name: Download iVentoy-based BIOS and UEFI boot files
+        uses: actions/download-artifact@v4
+        with:
+          name: iventoy-ipxe-payloads
+          path: BootFiles
       - name: Download and verify NFSv3 server for Linux network boot
         shell: pwsh
         run: |
@@ -90,19 +113,19 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path EasyPXE-2.09-x64/BootFiles,EasyPXE-2.09-x64/Resources | Out-Null
-          Copy-Item publish/EasyPXE.exe EasyPXE-2.09-x64/EasyPXE.exe
-          Copy-Item BootFiles/* EasyPXE-2.09-x64/BootFiles/
-          Copy-Item src/EasyPXE/Resources/js_choiPD_icon.png EasyPXE-2.09-x64/Resources/
-          if (!(Test-Path EasyPXE-2.09-x64/EasyPXE.exe)) { throw 'Application executable missing' }
-          if (!(Test-Path EasyPXE-2.09-x64/BootFiles/ipxe.efi)) { throw 'UEFI boot file missing' }
-          if (!(Test-Path EasyPXE-2.09-x64/BootFiles/undionly.kpxe)) { throw 'BIOS boot file missing' }
-          if (!(Test-Path EasyPXE-2.09-x64/BootFiles/wimboot)) { throw 'Windows PE wimboot file missing' }
-          if (!(Test-Path EasyPXE-2.09-x64/BootFiles/WinNFSd.exe)) { throw 'Linux NFS server missing' }
-          Get-ChildItem EasyPXE-2.09-x64 -Recurse -File | ForEach-Object { "{0} {1:N0} bytes" -f $_.FullName,$_.Length } | Out-File package-files.txt
+          New-Item -ItemType Directory -Force -Path EasyPXE-2.10-x64/BootFiles,EasyPXE-2.10-x64/Resources | Out-Null
+          Copy-Item publish/EasyPXE.exe EasyPXE-2.10-x64/EasyPXE.exe
+          Copy-Item BootFiles/* EasyPXE-2.10-x64/BootFiles/
+          Copy-Item src/EasyPXE/Resources/js_choiPD_icon.png EasyPXE-2.10-x64/Resources/
+          if (!(Test-Path EasyPXE-2.10-x64/EasyPXE.exe)) { throw 'Application executable missing' }
+          if (!(Test-Path EasyPXE-2.10-x64/BootFiles/ipxe.efi)) { throw 'UEFI boot file missing' }
+          if (!(Test-Path EasyPXE-2.10-x64/BootFiles/undionly.kpxe)) { throw 'BIOS boot file missing' }
+          if (!(Test-Path EasyPXE-2.10-x64/BootFiles/wimboot)) { throw 'Windows PE wimboot file missing' }
+          if (!(Test-Path EasyPXE-2.10-x64/BootFiles/WinNFSd.exe)) { throw 'Linux NFS server missing' }
+          Get-ChildItem EasyPXE-2.10-x64 -Recurse -File | ForEach-Object { "{0} {1:N0} bytes" -f $_.FullName,$_.Length } | Out-File package-files.txt
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: EasyPXE-2.09-x64
-          path: EasyPXE-2.09-x64/
+          name: EasyPXE-2.10-x64
+          path: EasyPXE-2.10-x64/
           if-no-files-found: error

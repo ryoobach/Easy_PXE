@@ -38,7 +38,7 @@ internal sealed class PxeHost : IDisposable
     public PxeHost(string bootRoot, ImageCatalog imageCatalog, IPAddress address, IPAddress subnetMask, IEnumerable<string>? allowedMacAddresses = null)
     {
         root=bootRoot; catalog=imageCatalog; imageRoot=imageCatalog.Root; iso="";
-        analysis=new ImageAnalysisResult("Easy PXE","2.06","x64","",null,null,null,imageCatalog.Root,"multiboot");
+        analysis=new ImageAnalysisResult("Easy PXE","2.10","x64","",null,null,null,imageCatalog.Root,"multiboot");
         serverIp=address; mask=subnetMask;
         allowedMacs=new HashSet<string>(allowedMacAddresses??Array.Empty<string>(),StringComparer.OrdinalIgnoreCase);
     }

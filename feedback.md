@@ -717,3 +717,13 @@
 - 현재 공유기 모드는 `SelectMode`에서 "공유기 연결 기능은 다음 단계에서 제공됩니다"라고 표시하고 `StartServerAsync`에서 실행을 중단하는 placeholder다. 따라서 2.09는 공통 MAC 입력 UI 기반만 정비하며, 실제 공유기 DHCP/PXE 동작을 구현했다고 주장하지 않는다. 직접 연결과 공유기 연결의 네트워크 설정·DHCP 충돌 처리·어댑터 선택은 별도 구현 및 실기동 검증이 필요하다.
 - 앱 제목/상태/About/진단/어셈블리/workflow/package/artifact 버전을 2.09로 정렬하고 Windows x64만 빌드한다.
 - Build result: pending.
+
+
+## Easy PXE 2.10 — iVentoy 공개 iPXE 소스 기반 부트 파일 전환 (2026-12-11)
+- 사용자 결정: iVentoy와 Easy PXE의 기능이 겹치고 공개된 소스가 있으면 iVentoy 공개 코드를 우선 재사용한다. 공개되지 않은 부분만 Easy PXE에서 구현하고, Easy PXE는 인터페이스와 클라이언트별 관리 기능을 담당한다.
+- 공식 `ventoy/PXE` 저장소 README는 iVentoy가 부분 공개이며 이 저장소에는 공개된 부분만 포함된다고 명시한다. 서버 핵심/비공개 초기화 도구는 재사용 범위에 포함된다고 가정하지 않는다.
+- 2.10에서는 공식 저장소 커밋 `37a7e99816147dd02eb97c49f16997f82d9cc8ee`의 `iPXE/ipxe-bd13697` 소스를 CI에서 직접 빌드해 BIOS `undionly.kpxe`와 x86_64 UEFI `ipxe.efi`를 만든다. 기존 iPXE v2.0.0 사전 빌드 다운로드를 제거한다. GPL/UBDL 라이선스 고지 파일을 BootFiles에 동봉한다.
+- 앱/어셈블리/정보창/진단 로그/workflow/portable 폴더/artifact 버전을 2.10으로 정렬한다. 진단 로그의 앱 버전도 2.10으로 바로잡는다.
+- 진단 로그 파일명 timestamp와 캡처 시각을 KST로 기록한다.
+- 실제 삼성 R60 BIOS 부팅과 ISO 선택 이후 OS 부팅은 CI 빌드만으로 성공 판정하지 않는다. 사용자 실기동 로그로 별도 확인한다.
+- Build result: pending.
