@@ -322,3 +322,14 @@
 - 다음 검증 합격 기준은 실제 클라이언트 로그에 boot.ipxe TFTP RRQ/전송 완료와 HTTP GET /boot.ipxe가 순서대로 나타나는 것이다. 그 후에야 메뉴 표시, ISO 선택 및 HTTP Range 전송을 평가한다. CI 성공만으로 실기기 부팅 성공을 선언하지 않는다.
 - 모든 앱/어셈블리/정보창/진단 로그/workflow/package/artifact 버전을 2.14로 정렬하고 Windows x64만 빌드한다.
 - Build result: pending.
+
+
+## 2.15 iVentoy Free를 실제 PXE 엔진으로 직접 사용
+- 사용자의 방향 전환: Easy PXE 자체 DHCP/TFTP/iPXE/ISO 부팅 구현을 중단하고, iVentoy 원본을 그대로 PXE 엔진으로 사용한다. Easy PXE의 기존 인터페이스는 폐기해도 되며, iVentoy 원본 Web UI와 부팅 메뉴를 그대로 사용한다.
+- iVentoy Free 1.0.52 Windows x64 공식 패키지를 확인했다. 공식 GitHub release asset은 iventoy-1.0.52-win64-free.zip, 24,941,214 bytes, SHA-256 5e13c7097b01035346ec440de7da113238fa9ece392cc41c298df6c9f95d75c4이다.
+- iVentoy 서버는 독점/비공개이므로 Easy PXE 빌드에 바이너리를 재패키징하지 않는다. Easy PXE 2.15는 최초 실행 시 공식 GitHub release에서 직접 다운로드하고 SHA-256을 검증한 뒤 C:\EasyPXE 아래에 압축을 풀고 원본 iVentoy 실행 파일을 실행하는 경량 런처로 변경한다. 이로써 원본 서버/클라이언트/부팅 엔진을 수정하지 않는다.
+- 공식 iVentoy Web UI는 http://127.0.0.1:26000에서 사용한다. 서버 IP와 DHCP 풀은 iVentoy 원본 화면에서 설정한다. ISO는 iVentoy 설치 폴더의 iso 디렉터리를 사용한다. 이전 Easy PXE 이미지 폴더는 경로 및 하위 파일명이 ASCII-only이고 공백이 없을 때만 junction 연결을 시도한다.
+- 공식 Free Edition 조건: 비상업적 사용 전용, 최대 클라이언트 20대. 상업적 사용은 Pro 라이선스 필요. 원본 UI/부팅 메뉴 브랜딩은 수정하지 않는다.
+- 2.14의 iPXE bootstrap 변경은 이 방향으로 대체되며, 2.14 빌드 성공 여부와 무관하게 새 구조를 2.15에서 빌드한다. 모든 버전 표기를 2.15로 맞추고 Windows x64만 빌드한다.
+- 2.15 빌드 검증: 런처 컴파일/패키징 성공, 실행 파일 버전, README 포함 여부 확인. 실제 iVentoy 다운로드/시작 및 Samsung R60 PXE 부팅은 사용자 환경에서 별도 검증한다.
+- Build result: pending.

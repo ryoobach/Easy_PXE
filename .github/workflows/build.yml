@@ -1,55 +1,12 @@
-name: Easy PXE x64 Build # 2.14 iVentoy open-source iPXE base
+name: Easy PXE x64 Build # 2.15 iVentoy Free launcher
 on:
   push:
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
-  actions: read
 jobs:
-  build-ipxe:
-    runs-on: ubuntu-22.04
-    steps:
-      - name: Checkout iVentoy public iPXE source
-        uses: actions/checkout@v4
-        with:
-          repository: ventoy/PXE
-          ref: 37a7e99816147dd02eb97c49f16997f82d9cc8ee
-          path: vendor/iventoy-pxe
-          sparse-checkout: iPXE/ipxe-bd13697
-          sparse-checkout-cone-mode: true
-      - name: Build BIOS and UEFI iPXE from iVentoy source
-        shell: bash
-        run: |
-          set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y build-essential liblzma-dev mtools perl
-          SRC=vendor/iventoy-pxe/iPXE/ipxe-bd13697/src
-          mkdir -p "$SRC/config/local" ipxe-payloads
-          cat > "$GITHUB_WORKSPACE/ipxe-bootstrap.ipxe" <<'IPXE'
-          #!ipxe
-          dhcp || goto retry
-          chain tftp://${next-server}/boot.ipxe || goto retry
-          :retry
-          echo Easy PXE: Could not load the network boot script.
-          sleep 3
-          goto retry
-          IPXE
-          make -C "$SRC" -j2 -e bin-x86_64-pcbios/undionly.kpxe BIOS_MODE=BIOS TOY_ARCH=x86 CPU_TYPE=1 NO_WERROR=1 EMBED="$GITHUB_WORKSPACE/ipxe-bootstrap.ipxe"
-          make -C "$SRC" -j2 -e bin-x86_64-efi/ipxe.efi BIOS_MODE=UEFI TOY_ARCH=X64 CPU_TYPE=2 NO_WERROR=1 EMBED="$GITHUB_WORKSPACE/ipxe-bootstrap.ipxe"
-          install -m 0644 "$SRC/bin-x86_64-pcbios/undionly.kpxe" ipxe-payloads/undionly.kpxe
-          install -m 0644 "$SRC/bin-x86_64-efi/ipxe.efi" ipxe-payloads/ipxe.efi
-          cp vendor/iventoy-pxe/iPXE/ipxe-bd13697/COPYING* ipxe-payloads/
-          test "$(stat -c%s ipxe-payloads/undionly.kpxe)" -gt 10000
-          test "$(stat -c%s ipxe-payloads/ipxe.efi)" -gt 10000
-      - name: Upload iVentoy-based iPXE payloads
-        uses: actions/upload-artifact@v4
-        with:
-          name: iventoy-ipxe-payloads
-          path: ipxe-payloads/*
-          if-no-files-found: error
   build:
-    needs: build-ipxe
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -57,7 +14,7 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
-      - name: Prepare app icon and team logo
+      - name: Prepare app icon
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -74,68 +31,21 @@ jobs:
           $ms.Dispose(); $g.Dispose(); $bmp.Dispose(); $appIcon.Dispose()
           $stream=[IO.File]::Create('src/EasyPXE/Resources/EasyPXE.ico'); $w=[IO.BinaryWriter]::new($stream)
           $w.Write([UInt16]0);$w.Write([UInt16]1);$w.Write([UInt16]1);$w.Write([Byte]0);$w.Write([Byte]0);$w.Write([Byte]0);$w.Write([Byte]0);$w.Write([UInt16]1);$w.Write([UInt16]32);$w.Write([UInt32]$png.Length);$w.Write([UInt32]22);$w.Write($png);$w.Dispose()
-          $brand=[System.Drawing.Image]::FromFile((Resolve-Path 'js_choiPD_icon.png'))
-          $bb=[System.Drawing.Bitmap]::new(256,256);$bg=[System.Drawing.Graphics]::FromImage($bb);$bg.Clear([System.Drawing.Color]::Transparent)
-          $scale=[Math]::Min(256.0/$brand.Width,256.0/$brand.Height);$ww=[int]($brand.Width*$scale);$hh=[int]($brand.Height*$scale)
-          $bg.DrawImage($brand,[System.Drawing.Rectangle]::new([int]((256-$ww)/2),[int]((256-$hh)/2),$ww,$hh))
-          $bb.Save('src/EasyPXE/Resources/js_choiPD_icon.png',[System.Drawing.Imaging.ImageFormat]::Png);$bg.Dispose();$bb.Dispose();$brand.Dispose()
-      - name: Download iVentoy-based BIOS and UEFI boot files
-        uses: actions/download-artifact@v4
-        with:
-          name: iventoy-ipxe-payloads
-          path: BootFiles
-      - name: Download and verify NFSv3 server for Linux network boot
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          Invoke-WebRequest 'https://github.com/winnfsd/winnfsd/releases/download/2.4.0/WinNFSd.exe' -OutFile 'BootFiles/WinNFSd.exe'
-          $actualHash = (Get-FileHash 'BootFiles/WinNFSd.exe' -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ($actualHash -ne '35cb5a74b2bf2aaa94302f5c9ed70786b61f245b96dc1f20214fe337c24af6b2') { throw "WinNFSd SHA256 mismatch: $actualHash" }
-          $licenseUrls = @(
-            'https://raw.githubusercontent.com/spdx/license-list-data/main/text/GPL-2.0-only.txt',
-            'https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt'
-          )
-          $licenseDownloaded = $false
-          foreach ($url in $licenseUrls) {
-            for ($attempt = 1; $attempt -le 3 -and !$licenseDownloaded; $attempt++) {
-              try {
-                Invoke-WebRequest $url -OutFile 'BootFiles/WinNFSd-GPL-2.0.txt' -TimeoutSec 30
-                if ((Get-Item 'BootFiles/WinNFSd-GPL-2.0.txt').Length -lt 10000) { throw 'GPL license file is unexpectedly small' }
-                $licenseDownloaded = $true
-              } catch {
-                Write-Warning "License download attempt $attempt failed from $url : $($_.Exception.Message)"
-                Remove-Item 'BootFiles/WinNFSd-GPL-2.0.txt' -Force -ErrorAction SilentlyContinue
-                Start-Sleep -Seconds 2
-              }
-            }
-            if ($licenseDownloaded) { break }
-          }
-          if (!$licenseDownloaded) { throw 'Unable to download the WinNFSd GPL-2.0 license from either verified source' }
-      - name: Download iPXE wimboot for Windows PE
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          Invoke-WebRequest 'https://github.com/ipxe/wimboot/releases/latest/download/wimboot' -OutFile 'BootFiles/wimboot'
-          if ((Get-Item 'BootFiles/wimboot').Length -lt 10000) { throw 'wimboot download validation failed' }
-      - name: Build x64 application
+      - name: Build x64 launcher
         run: dotnet publish src/EasyPXE/EasyPXE.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false -o publish
-      - name: Assemble portable package
+      - name: Assemble portable launcher package
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path EasyPXE-2.14-x64/BootFiles,EasyPXE-2.14-x64/Resources | Out-Null
-          Copy-Item publish/EasyPXE.exe EasyPXE-2.14-x64/EasyPXE.exe
-          Copy-Item BootFiles/* EasyPXE-2.14-x64/BootFiles/
-          Copy-Item src/EasyPXE/Resources/js_choiPD_icon.png EasyPXE-2.14-x64/Resources/
-          if (!(Test-Path EasyPXE-2.14-x64/EasyPXE.exe)) { throw 'Application executable missing' }
-          if (!(Test-Path EasyPXE-2.14-x64/BootFiles/ipxe.efi)) { throw 'UEFI boot file missing' }
-          if (!(Test-Path EasyPXE-2.14-x64/BootFiles/undionly.kpxe)) { throw 'BIOS boot file missing' }
-          if (!(Test-Path EasyPXE-2.14-x64/BootFiles/wimboot)) { throw 'Windows PE wimboot file missing' }
-          if (!(Test-Path EasyPXE-2.14-x64/BootFiles/WinNFSd.exe)) { throw 'Linux NFS server missing' }
-          Get-ChildItem EasyPXE-2.14-x64 -Recurse -File | ForEach-Object { "{0} {1:N0} bytes" -f $_.FullName,$_.Length } | Out-File package-files.txt
+          New-Item -ItemType Directory -Force -Path EasyPXE-2.15-x64 | Out-Null
+          Copy-Item publish/EasyPXE.exe EasyPXE-2.15-x64/EasyPXE.exe
+          Copy-Item README-iVentoy.txt EasyPXE-2.15-x64/README-iVentoy.txt
+          if (!(Test-Path EasyPXE-2.15-x64/EasyPXE.exe)) { throw 'Launcher executable missing' }
+          if (!(Test-Path EasyPXE-2.15-x64/README-iVentoy.txt)) { throw 'iVentoy usage note missing' }
+          Get-ChildItem EasyPXE-2.15-x64 -Recurse -File | ForEach-Object { "{0} {1:N0} bytes" -f $_.FullName,$_.Length } | Out-File package-files.txt
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: EasyPXE-2.14-x64
-          path: EasyPXE-2.14-x64/
+          name: EasyPXE-2.15-x64
+          path: EasyPXE-2.15-x64/
           if-no-files-found: error

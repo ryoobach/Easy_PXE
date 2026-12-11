@@ -758,3 +758,15 @@
 - 2.14 수정: BIOS undionly.kpxe와 UEFI ipxe.efi 모두에 bootstrap 스크립트를 EMBED로 내장한다. 스크립트는 DHCP를 수행하고 DHCP next-server 주소의 TFTP boot.ipxe를 직접 chain-load한다. 이후 기존 HTTP 동적 메뉴 경로를 유지한다.
 - 다음 실기동 로그의 필수 확인점은 boot.ipxe RRQ 및 전송 완료, HTTP /boot.ipxe 요청, 메뉴 선택 후 /iso/{id} HTTP Range 접근이다. 이 단계가 확인되기 전에는 ISO/OS 부팅 성공으로 판단하지 않는다.
 - 2.13은 성공 빌드였지만 실기동 부팅은 미완료로 기록한다. 다음 빌드 시도는 2.14이며, 사용자 규칙에 따라 모든 시도에서 버전을 +0.01 증가시킨다.
+
+
+## Easy PXE 2.15 — 기존 PXE 엔진 폐기, 공식 iVentoy 런처 전환
+- 사용자 지시: “그냥 iVentoy 그대로 쓰고 화면만 바꿀 수 없니?”에 이어 “그렇게 해서 빌드하자. 원래 우리의 인터페이스화면은 무시해도 되.”라고 승인했다. 이에 따라 Easy PXE 자체의 DHCP/TFTP/iPXE/ISO/NFS/WIM 부팅 경로와 기존 화면을 더 이상 기본 실행 경로로 사용하지 않는다.
+- 공식 iVentoy 문서 확인: Windows에서 원본 exe를 실행하면 iVentoy가 시작되고 Web UI는 http://127.0.0.1:26000에서 열린다. Web UI에서 서버 IP와 DHCP 주소 풀을 선택하고 PXE 서비스를 시작한다. 공식 문서는 설치 경로 및 ISO 경로/파일명에 공백이나 Unicode 문자가 없어야 한다고 경고한다.
+- 최신 공식 release v1.0.52의 Windows x64 Free archive는 iventoy-1.0.52-win64-free.zip (24,941,214 bytes), SHA-256 5e13c7097b01035346ec440de7da113238fa9ece392cc41c298df6c9f95d75c4로 확인했다.
+- iVentoy 서버는 proprietary/closed-source다. Easy PXE artifact에 원본 바이너리를 포함해 재배포하지 않고, 런처가 최초 실행 시 공식 GitHub release에서 직접 다운로드하고 SHA-256을 확인한 후 C:\EasyPXE\iVentoy-1.0.52에 압축 해제하고 원본 exe를 실행하도록 전환한다. 원본 iVentoy UI와 PXE 기능은 변경하지 않는다.
+- 이전 Easy PXE 이미지 폴더 설정이 남아 있으면 ASCII-only/no-space 경로와 파일명 조건을 통과한 경우에만 iVentoy iso 폴더 junction 연결을 시도한다. 조건을 통과하지 않으면 원본 iVentoy iso 폴더를 사용자가 열어 파일을 배치할 수 있도록 한다.
+- 공식 Free Edition은 비상업적 사용만 허용하고 최대 클라이언트 20대다. 상업적 사용은 Pro가 필요하다. 이 제한을 런처 화면과 README에 표시한다.
+- 기존 iPXE build job, WinNFSd/wimboot 다운로드 및 Easy PXE 자체 PXE 패키징을 제거한다. 2.15 artifact는 EasyPXE.exe 런처와 README만 포함한다.
+- Build attempt version: 2.15. CI 성공은 런처 빌드/패키징만 의미하며, 공식 iVentoy 실행 및 Samsung R60 실기동 PXE 부팅은 별도 확인한다.
+- Build result: pending.
