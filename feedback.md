@@ -786,3 +786,10 @@
 - Parser now normalizes existing colon/hyphen/dot-separated addresses to 12 uppercase hexadecimal characters.
 - Saved settings now use compact 12-character format; old saved values remain compatible.
 - Build attempt 2.17, x64 only.
+
+
+## Easy PXE 2.18 — version alignment and MAC input regression check
+- Corrected the stale WinForms title, status banner, About version and diagnostic log version that still reported 2.16 despite the 2.17 package metadata.
+- Align the application assembly, file and informational versions to 2.18. Keep the 2.17 MAC normalization and saved-address compatibility behavior unchanged.
+- Build attempt 2.18, Windows x64 only. CI/package success does not establish iVentoy startup or physical PXE boot success.
+- Build result: pending.
