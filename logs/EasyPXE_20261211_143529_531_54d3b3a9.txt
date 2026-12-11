@@ -1,0 +1,109 @@
+Easy PXE diagnostic log
+App version: 2.13
+Captured KST: 2026-12-11T14:35:29.5315338+09:00
+OS: Microsoft Windows NT 10.0.18363.0
+Runtime: 8.0.34
+Selected image: windows backup
+Current status: 상태: 대기 중
+
+Activity (newest first):
+14:35:29  GitHub 로그 전송 시작
+14:35:26  서버 해제
+14:35:26  기존 유선 랜 자동 IP 설정 복구 완료 · 이더넷 3
+14:35:26  Windows 방화벽 임시 허용 규칙 제거
+14:35:16  DHCP 요청 제외 · 허용 MAC 목록에 없음 · MAC=64:E5:99:2C:D0:89 · XID=26-71-F3-5A
+14:35:16  DHCP UDP 패킷 수신 · 548 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=26-71-F3-5A · MAC=64:E5:99:2C:D0:89
+14:35:14  DHCP 요청 제외 · 허용 MAC 목록에 없음 · MAC=64:E5:99:2C:D0:89 · XID=26-71-F3-5A
+14:35:14  DHCP UDP 패킷 수신 · 548 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=26-71-F3-5A · MAC=64:E5:99:2C:D0:89
+14:35:12  DHCP 요청 제외 · 허용 MAC 목록에 없음 · MAC=64:E5:99:2C:D0:89 · XID=26-71-F3-5A
+14:35:12  DHCP UDP 패킷 수신 · 548 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=26-71-F3-5A · MAC=64:E5:99:2C:D0:89
+14:34:50  PXE 요청 처리 · DHCP DISCOVER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · undionly.kpxe
+14:34:50  DHCP 응답 송신 · OFFER · 목적지 255.255.255.255:68 · XID=F3-B8-B9-72 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=undionly.kpxe
+14:34:50  DHCP 메시지 해석 · DISCOVER · XID=F3-B8-B9-72 · MAC=00:13:77:5B:7A:52
+14:34:50  DHCP UDP 패킷 수신 · 587 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=F3-B8-B9-72 · MAC=00:13:77:5B:7A:52
+14:34:48  DHCP 요청 제외 · 허용 MAC 목록에 없음 · MAC=64:E5:99:2C:D0:89 · XID=EA-F6-AB-55
+14:34:48  DHCP UDP 패킷 수신 · 548 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=EA-F6-AB-55 · MAC=64:E5:99:2C:D0:89
+14:34:46  PXE 요청 처리 · DHCP DISCOVER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · undionly.kpxe
+14:34:46  DHCP 응답 송신 · OFFER · 목적지 255.255.255.255:68 · XID=F3-B8-B9-72 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=undionly.kpxe
+14:34:46  DHCP 메시지 해석 · DISCOVER · XID=F3-B8-B9-72 · MAC=00:13:77:5B:7A:52
+14:34:46  DHCP UDP 패킷 수신 · 587 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=F3-B8-B9-72 · MAC=00:13:77:5B:7A:52
+14:34:46  DHCP 요청 제외 · 허용 MAC 목록에 없음 · MAC=64:E5:99:2C:D0:89 · XID=EA-F6-AB-55
+14:34:46  DHCP UDP 패킷 수신 · 548 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=EA-F6-AB-55 · MAC=64:E5:99:2C:D0:89
+14:34:44  PXE 요청 처리 · DHCP DISCOVER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · undionly.kpxe
+14:34:44  DHCP 응답 송신 · OFFER · 목적지 255.255.255.255:68 · XID=F3-B8-B9-72 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=undionly.kpxe
+14:34:44  DHCP 메시지 해석 · DISCOVER · XID=F3-B8-B9-72 · MAC=00:13:77:5B:7A:52
+14:34:44  DHCP UDP 패킷 수신 · 587 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=F3-B8-B9-72 · MAC=00:13:77:5B:7A:52
+14:34:44  DHCP 요청 제외 · 허용 MAC 목록에 없음 · MAC=64:E5:99:2C:D0:89 · XID=EA-F6-AB-55
+14:34:44  DHCP UDP 패킷 수신 · 548 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=EA-F6-AB-55 · MAC=64:E5:99:2C:D0:89
+14:34:41  TFTP 전송 완료 · undionly.kpxe · 134,036/134,036 bytes
+14:34:41  TFTP 전송 시작 · undionly.kpxe · 134,036 bytes · 블록 1456 bytes
+14:34:41  TFTP 옵션 응답 수신 · undionly.kpxe · 출발지=192.168.77.100:2071 · 길이=4 · 데이터=00040000
+14:34:41  TFTP OACK 송신 · undionly.kpxe · 서버 TID=192.168.77.1:49416 · 대상=192.168.77.100:2071 · 재시도=1
+14:34:41  TFTP 세션 시작 · undionly.kpxe · 클라이언트=192.168.77.100:2071 · 서버 TID=192.168.77.1:49416 · 옵션=blksize=1456
+14:34:41  TFTP 요청 수신 · undionly.kpxe · 파일 134,036 bytes · 192.168.77.100
+14:34:41  TFTP RRQ 수신 · 요청=undionly.kpxe? · 정규화=undionly.kpxe · 모드=octet · 클라이언트=192.168.77.100:2071 · 옵션=blksize=1456
+14:34:41  TFTP 파일 크기 조회 응답 · undionly.kpxe · 134,036 bytes · 후속 RRQ 대기
+14:34:41  TFTP 세션 시작 · undionly.kpxe · 클라이언트=192.168.77.100:2070 · 서버 TID=192.168.77.1:49415 · 옵션=tsize=0
+14:34:41  TFTP 요청 수신 · undionly.kpxe · 파일 134,036 bytes · 192.168.77.100
+14:34:41  TFTP RRQ 수신 · 요청=undionly.kpxe? · 정규화=undionly.kpxe · 모드=octet · 클라이언트=192.168.77.100:2070 · 옵션=tsize=0
+14:34:41  PXE 요청 처리 · DHCP REQUEST · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · undionly.kpxe
+14:34:41  DHCP 응답 송신 · ACK · 목적지 255.255.255.255:68 · XID=7B-5B-7A-52 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=undionly.kpxe
+14:34:41  DHCP 메시지 해석 · REQUEST · XID=7B-5B-7A-52 · MAC=00:13:77:5B:7A:52
+14:34:41  DHCP UDP 패킷 수신 · 548 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=7B-5B-7A-52 · MAC=00:13:77:5B:7A:52
+14:34:37  PXE 요청 처리 · DHCP DISCOVER · 00:13:77:5B:7A:52 · Legacy BIOS x86 · Option 93 0 · 192.168.77.100 · undionly.kpxe
+14:34:37  DHCP 응답 송신 · OFFER · 목적지 255.255.255.255:68 · XID=7B-5B-7A-52 · MAC=00:13:77:5B:7A:52 · 할당=192.168.77.100 · 부트파일=undionly.kpxe
+14:34:37  DHCP 메시지 해석 · DISCOVER · XID=7B-5B-7A-52 · MAC=00:13:77:5B:7A:52
+14:34:37  DHCP UDP 패킷 수신 · 548 bytes · 출발지 0.0.0.0:68 · BOOTP op=1 htype=1 hlen=6 · XID=7B-5B-7A-52 · MAC=00:13:77:5B:7A:52
+14:34:35  Casper 준비 파일 · vmlinuz · 11,586,408 bytes
+14:34:35  Casper 준비 파일 · initrd · 117,857,411 bytes
+14:34:35  TFTP 준비 파일 · wimboot · 76,064 bytes
+14:34:35  TFTP 준비 파일 · undionly.kpxe · 134,036 bytes
+14:34:35  TFTP 준비 파일 · ipxe.efi · 1,150,464 bytes
+14:34:35  TFTP 준비 파일 · boot.ipxe · 268 bytes
+14:34:35  TFTP/커널 캐시 경로 · C:\Users\Administrator\AppData\Local\EasyPXE\BootFiles
+14:34:35  원본 ISO 직접 제공 · HTTP Range 지원 · ISO 전체 압축 해제 없음
+14:34:35  카탈로그 항목 · ISO · Zorin-OS-18.1-Core-64-bit.iso · 3,909,091,328 bytes · ID=6e86c914e443b06a
+14:34:35  카탈로그 항목 · ISO · WXPPSP3.iso · 665,059,328 bytes · ID=98fe1f5146f40192
+14:34:35  카탈로그 항목 · ISO · world best 7 pe.ISO · 260,696,064 bytes · ID=d2b20b2b027c85df
+14:34:35  카탈로그 항목 · ISO · WinPE11_10_8_Sergei_Strelec_x86_x64_2023.06.25_English.iso · 5,026,682,880 bytes · ID=e9df81fb34f46f8a
+14:34:35  카탈로그 항목 · ISO · Windows_7_ultimate_K_x64_IE11_hotfix_2016-09-14.iso · 4,351,336,448 bytes · ID=13c38e6238f982c2
+14:34:35  카탈로그 항목 · ISO · Win98 Se.iso · 307,714,048 bytes · ID=9facc1f32fdb9373
+14:34:35  카탈로그 항목 · ISO · Win10PE_x64_RS5(17763.107)_CITY(홍차의_꿈)_689MB_24초.iso · 723,255,296 bytes · ID=480039211e951803
+14:34:35  카탈로그 항목 · ISO · Win10 19H2(18363.657) 6in1 Remiz 20.02.15.iso · 8,519,526,400 bytes · ID=4539f42625cdfa15
+14:34:35  카탈로그 항목 · ISO · slax-2026.13-64bit-1.iso · 508,323,840 bytes · ID=de2b6e4c20da7154
+14:34:35  카탈로그 항목 · ISO · hamonikr-hanla-5.0-amd64.iso · 3,405,774,848 bytes · ID=8f0f0c8e7b393af1
+14:34:35  카탈로그 항목 · ISO · bodhi-7.0.0-64.iso · 1,290,584,064 bytes · ID=1ce500e7ea49bd34
+14:34:35  Easy PXE 2.0 멀티부팅 카탈로그 · 11개 이미지
+14:34:35  HTTP TCP 8080 시작 · 커널/initrd 및 요청된 추출 파일 제공 대기
+14:34:35  TFTP UDP 69 시작 · BIOS/UEFI 부트 파일 대기
+14:34:35  DHCP UDP 67 시작 · 클라이언트 주소 할당 대기 · 0.0.0.0:67 전체 IPv4 인터페이스 수신
+14:34:35  DHCP 수신 소켓 바인딩 확인 · 0.0.0.0:67 · 브로드캐스트 허용=True
+14:34:35  DHCP 요청 수신 전 · 클라이언트 PXE 부팅 대기
+14:34:35  서버 프로세스 시작 · 이더넷 3 / 서버 IP 192.168.77.1
+14:34:35  NFS 시작 직전 서버 IP 재확인 완료 · 이더넷 3 · 192.168.77.1
+14:34:35  Windows netsh 및 실제 소켓 바인딩 확인 · 이더넷 3 · 192.168.77.1
+14:34:35  준비된 이미지 참조 ·  · 클라이언트 요청 파일은 서버 임시폴더에서 제공
+14:34:35  4/5 · PXE 서버 시작 중 · DHCP, TFTP, HTTP 서비스를 열고 부트 경로를 준비합니다.
+14:34:35  방화벽 규칙 확인 · EasyPXE-Direct-HTTP · 규칙 이름:                            EasyPXE-Direct-HTTP  | ----------------------------------------------------------------------  | 사용:                                 예  | 방향:                                 들어오는 메시지  | 프로필:                               도메인,개인,공용  | 그룹화:                                 | LocalIP:                              모두  | RemoteIP:                             모두  | Protocol:                             TCP  | LocalPort:                            8080  | RemotePort:                           모두  | 에지 통과:                            아니요  | InterfaceTypes:                       모두  | Security:                             NotRequired  | 규칙 원본:                            로컬 설정  | 작업:                                 허용  | 확인됨
+14:34:35  방화벽 규칙 확인 · EasyPXE-Direct-UDP · 규칙 이름:                            EasyPXE-Direct-UDP  | ----------------------------------------------------------------------  | 사용:                                 예  | 방향:                                 들어오는 메시지  | 프로필:                               도메인,개인,공용  | 그룹화:                                 | LocalIP:                              모두  | RemoteIP:                             모두  | Protocol:                             UDP  | LocalPort:                            67,69  | RemotePort:                           모두  | 에지 통과:                            아니요  | InterfaceTypes:                       모두  | Security:                             NotRequired  | 규칙 원본:                            로컬 설정  | 작업:                                 허용  | 확인됨
+14:34:35  방화벽 프로필 상태 · 도메인 프로필 설정:   | ----------------------------------------------------------------------  | 상태                                  사용  | 방화벽 정책                           BlockInbound,AllowOutbound  | LocalFirewallRules                    해당 없음(GPO 저장소 전용)  | LocalConSecRules                      해당 없음(GPO 저장소 전용)  | InboundUserNotification               사용  | RemoteManagement                      사용 안 함  | UnicastResponseToMulticast            사용  |   | 로깅:  | LogAllowedConnections                 사용 안 함  | LogDroppedConnections                 사용 안 함  | FileName                              %systemroot%\system32\LogFiles\Firewall\pfirewall.log  | MaxFileSize                           4096  |   |   | 개인 프로필 설정:   | ----------------------------------------------------------------------  | 상태                                  사용  | 방화벽 정책                           BlockInbound,AllowOutbound  | LocalFirewallRules                    해당 없음(GPO 저장소 전용)  | LocalConSecRules                      해당 없음(GPO 저장소 전용)  | InboundUserNotification               사용  | RemoteManagement                      사용 안 함  | UnicastResponseToMulticast            사용  |   | 로깅:  | LogAllowedConnections                 사용 안 함  | LogDroppedConnections                 사용 안 함  | FileName                              %systemroot%\system32\LogFiles\Firewall\pfirewall.log  | MaxFileSize                           4096  |   |   | 공용 프로필 설정:   | ----------------------------------------------------------------------  | 상태                                  사용  | 방화벽 정책                           BlockInbound,AllowOutbound  | LocalFirewallRules                    해당 없음(GPO 저장소 전용)  | LocalConSecRules                      해당 없음(GPO 저장소 전용)  | InboundUserNotification               사용  | RemoteManagement                      사용 안 함  | UnicastResponseToMulticast            사용  |   | 로깅:  | LogAllowedConnections                 사용 안 함  | LogDroppedConnections                 사용 안 함  | FileName                              %systemroot%\system32\LogFiles\Firewall\pfirewall.log  | MaxFileSize                           4096  |   | 확인됨
+14:34:35  네트워크 진단 · IPv4=192.168.77.1 · 마스크=255.255.255.0 · 어댑터=이더넷 3
+14:34:35  네트워크 진단 · MAC=00E04C68002B · DHCP=False · 서버 IP=192.168.77.1
+14:34:35  네트워크 진단 · 어댑터=이더넷 3 · ID={4046B05B-F5AE-4B81-BB53-A6DD7DBEB6B8} · 상태=Up · 유형=Ethernet · IPv4 인덱스=42 · 속도=100000000
+14:34:35  Windows 방화벽 허용 규칙 적용 · DHCP/TFTP/HTTP 및 NFS 서버 프로세스
+14:34:35  방화벽 NFS 규칙 명령 결과 · 확인됨
+14:34:34  방화벽 HTTP 규칙 명령 결과 · 확인됨
+14:34:34  방화벽 DHCP/TFTP 규칙 명령 결과 · 확인됨
+14:34:34  3/5 · Windows 방화벽 규칙 설정 중 · PXE 클라이언트가 DHCP, TFTP, HTTP 포트에 접근할 수 있도록 허용합니다.
+14:34:34  iPXE 부팅 스크립트 준비 완료 · TFTP boot.ipxe
+14:34:34  동적 Easy PXE 멀티부팅 메뉴 구성 · HTTP Range ISO 직접 연결
+14:34:34  2/5 · 네트워크 부팅 구성 생성 중 · 분석된 운영체제에 맞는 부팅 스크립트를 구성합니다.
+14:34:34  ISO/WIM 카탈로그 기반 네트워크 부팅 구성 · 원본 파일 유지 · 전체 압축 해제 없음
+14:34:34  다이렉트 서버 IP 적용 확인 완료 · 이더넷 3 · 192.168.77.1/24
+14:34:34  Windows netsh 및 실제 소켓 바인딩 확인 · 이더넷 3 · 192.168.77.1
+14:34:31  다이렉트 IP 설정 명령 완료 · netsh 출력 없음
+14:34:31  1/5 · 다이렉트 서버 IP 설정 중 · 클라이언트 통신용 192.168.77.1 주소를 유선 랜에 설정합니다.
+14:34:31  1/5 · 네트워크 어댑터 확인 중 · 이 PC의 유선 랜 연결과 서버 IP를 확인하고 있습니다.
+14:34:31  DHCP MAC 허용 목록 저장 · 1개 · 00:13:77:5B:7A:52
+14:34:05  카탈로그 항목 · ISO · Zorin-OS-18.1-Core-64-bit.iso · 3,909,091,328 bytes
+14:34:05  카탈로그 항목 · ISO · WXPPSP3.iso · 665,059,328 bytes
