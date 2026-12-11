@@ -1,0 +1,30 @@
+Easy PXE diagnostic log
+App version: 2.16
+Captured KST: 2026-12-11T15:41:15.1857465+09:00
+OS: Microsoft Windows NT 10.0.18363.0
+Runtime: 8.0.34
+Selected image: windows_backup
+Current status: iVentoy 엔진 실행 · 관리 화면에서 서버 IP와 DHCP 풀 설정 필요
+
+Activity (newest first):
+15:41:15  GitHub 로그 전송 시작
+15:32:21  PXE 서비스 시작과 실제 클라이언트 부팅은 별도 확인 필요
+15:32:21  iVentoy 관리 서비스 응답 확인 · http://127.0.0.1:26000
+15:32:18  4/4 · iVentoy 엔진 시작 중 · 로컬 관리 서비스 응답을 확인합니다.
+15:32:18  ISO 폴더 연결 완료 · 11개 · 원본 이미지 유지
+15:32:18  3/4 · 이미지 폴더 연결 중 · 선택한 ISO 라이브러리를 iVentoy iso 폴더에 연결합니다.
+15:32:18  1/4 · 공식 iVentoy 확인 중 · iVentoy Free 1.0.52를 준비합니다.
+15:32:18  MAC 입력값 1개 보존 · iVentoy MAC 필터에는 미연동
+15:32:14  카탈로그 항목 · ISO · Zorin-OS-18.1-Core-64-bit.iso · 3,909,091,328 bytes
+15:32:14  카탈로그 항목 · ISO · WXPPSP3.iso · 665,059,328 bytes
+15:32:14  카탈로그 항목 · ISO · world_best_7_pe.ISO · 260,696,064 bytes
+15:32:14  카탈로그 항목 · ISO · WinPE11_10_8_Sergei_Strelec_x86_x64_2023.06.25_English.iso · 5,026,682,880 bytes
+15:32:14  카탈로그 항목 · ISO · Windows_7_ultimate_K_x64_IE11_hotfix_2016-09-14.iso · 4,351,336,448 bytes
+15:32:14  카탈로그 항목 · ISO · Win98_Se.iso · 307,714,048 bytes
+15:32:14  카탈로그 항목 · ISO · Win10_19H2(18363.657)_6in1_Remiz_20.02.15.iso · 8,519,526,400 bytes
+15:32:14  카탈로그 항목 · ISO · Win10PE_x64_RS5(17763.107)_CITY.iso · 723,255,296 bytes
+15:32:14  카탈로그 항목 · ISO · slax-2026.13-64bit-1.iso · 508,323,840 bytes
+15:32:14  카탈로그 항목 · ISO · hamonikr-hanla-5.0-amd64.iso · 3,405,774,848 bytes
+15:32:14  카탈로그 항목 · ISO · bodhi-7.0.0-64.iso · 1,290,584,064 bytes
+15:32:14  ISO/WIM 자동 검색 시작 · D:\recovery\windows_backup
+15:32:12  이전 멀티부팅 이미지 폴더 복원 · D:\recovery\windows_backup
