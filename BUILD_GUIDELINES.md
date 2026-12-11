@@ -295,3 +295,9 @@
 - 버전은 빌드 시도마다 성공 여부와 관계없이 0.01 증가한다. 이 규칙은 문서 내 과거 성공 빌드만 버전 증가 규칙보다 우선한다.
 - 진단 로그 파일명과 캡처 시각은 한국 표준시(KST, UTC+9)를 사용한다.
 - CI 성공은 부트 파일 생성과 패키징 성공만 의미한다. 삼성 R60 실제 부팅 및 OS 시작 성공은 별도 로그로 확인한다.
+
+
+## 2.11 iVentoy iPXE 빌드 변수 및 생성 디렉터리 보완
+- 2.10 CI 실패 원인: iVentoy에 포함된 iPXE 소스는 일반 upstream iPXE와 달리 GRUB 호환 계층에 `CPU_TYPE` 및 `TOY_ARCH` 정의가 필요하고 `config/local` 생성 디렉터리를 전제로 한다. 기본 `bin/undionly.kpxe` 목표로는 CPU_TYPE이 비어 있어 컴파일에 실패했다.
+- 2.11에서는 iVentoy 저장소의 `src/build.sh`에 명시된 빌드 설정을 그대로 적용한다. BIOS는 `bin-x86_64-pcbios/undionly.kpxe` + `BIOS_MODE=BIOS TOY_ARCH=x86 CPU_TYPE=1`, UEFI는 `bin-x86_64-efi/ipxe.efi` + `BIOS_MODE=UEFI TOY_ARCH=X64 CPU_TYPE=2`로 각각 빌드한다. `config/local`을 먼저 생성한다.
+- 2.10 실패로 버전 번호를 소비했으며, 이번 재시도 버전은 2.11이다.

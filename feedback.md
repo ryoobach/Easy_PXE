@@ -727,3 +727,11 @@
 - 진단 로그 파일명 timestamp와 캡처 시각을 KST로 기록한다.
 - 실제 삼성 R60 BIOS 부팅과 ISO 선택 이후 OS 부팅은 CI 빌드만으로 성공 판정하지 않는다. 사용자 실기동 로그로 별도 확인한다.
 - Build result: pending.
+
+
+## Easy PXE 2.10 빌드 실패 및 2.11 재시도
+- Actions run #366 (run ID 48719161094), commit `ca015d93789d484ced804c05b08cd84fc832689a`: iVentoy 공개 소스 checkout은 성공했으나 iPXE 컴파일 단계에서 실패. Windows 앱 빌드 단계는 실행되지 않음.
+- 로그에서 `CPU_TYPE`가 비어 GRUB 헤더의 `#if (CPU_TYPE == ...)`가 실패했고, `config/local/*.h` 생성 대상 디렉터리가 없어 추가 실패했다. 원인은 iVentoy 저장소의 `src/build.sh`가 사용하는 사용자 정의 빌드 변수(`BIOS_MODE`, `TOY_ARCH`, `CPU_TYPE`)와 초기 디렉터리 준비를 누락한 것.
+- 2.11 수정: `config/local`을 미리 생성하고, iVentoy의 build.sh에 적힌 BIOS/UEFI 명령과 동일한 변수 및 정확한 출력 경로를 사용해 각각 빌드한다. 버전 2.10은 실패 시도로 소비하며 다음 시도는 2.11.
+- KST 로그 파일명/캡처 시각 및 2.10의 다른 변경 사항은 유지한다.
+- Build result: pending.
