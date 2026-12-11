@@ -60,7 +60,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE 2.16";
+        Text="Easy PXE 2.18";
         MinimumSize=new Size(760,560);Size=new Size(900,650);
         StartPosition=FormStartPosition.CenterScreen;
         BackColor=Color.FromArgb(244,247,252);
@@ -143,7 +143,7 @@ internal sealed class MainForm : Form
         activity.BorderStyle=BorderStyle.None;activity.BackColor=Color.FromArgb(250,252,255);activity.ForeColor=navy;activity.HorizontalScrollbar=true;
         logCard.Controls.AddRange([activityTitle,lastLogUploadStatus,logsButton,activity]);
         logCard.Resize+=(_,_)=>{activity.Width=logCard.ClientSize.Width-28;activity.Height=Math.Max(55,logCard.ClientSize.Height-48);logsButton.Left=logCard.ClientSize.Width-114;lastLogUploadStatus.Left=Math.Max(320,logsButton.Left-330);lastLogUploadStatus.Width=Math.Max(0,logsButton.Left-lastLogUploadStatus.Left-10);};
-        status.Text="Easy PXE 2.16  ·  Ryoo Jaesang & 최피디";
+        status.Text="Easy PXE 2.18  ·  Ryoo Jaesang & 최피디";
         root.Controls.Add(header,0,0);root.Controls.Add(body,0,1);root.Controls.Add(logCard,0,2);
         Controls.Add(root);
 
@@ -666,7 +666,7 @@ internal sealed class MainForm : Form
             var lines=new System.Collections.Generic.List<string>
             {
                 "Easy PXE diagnostic log",
-                "App version: 2.16",
+                "App version: 2.18",
                 "Captured KST: "+kst.ToString("O"),
                 "OS: "+Environment.OSVersion,
                 "Runtime: "+Environment.Version,
