@@ -742,3 +742,10 @@
 - iVentoy iPXE Makefile에 `NO_WERROR=1` 옵션이 공식 정의되어 있음을 확인. 2.12에서는 BIOS와 UEFI make 명령에 `NO_WERROR=1`을 추가해 최신 GCC 경고를 치명 오류로 취급하지 않도록 한다.
 - 버전 2.11은 실패 시도로 소비했으며 다음 시도는 2.12. 기존 KST 로그 수정은 유지한다.
 - Build result: pending.
+
+
+## Easy PXE 2.12 실패 및 2.13 컴파일러 호환 재시도
+- Actions run #368 (run ID 48719666342), commit `b605632e46f383d22d50f13785e74b21ad60c57d`: iVentoy iPXE 소스의 BIOS 컴파일은 상당 부분 진행됐으나, GCC 최신 버전에서 `drivers/net/3c509-eisa.c`의 함수 포인터 타입 불일치를 오류로 처리해 실패했다. `NO_WERROR=1`은 ISO9660 문자열 초기화 경고를 통과시켰지만 GCC의 기본 오류 정책 변경까지 해결하지 못했다.
+- 2.13에서는 `build-ipxe` 러너를 Ubuntu 22.04로 고정해 GCC 11 계열의 호환 환경에서 빌드한다. 공개 iVentoy 소스와 BIOS/UEFI 설정은 그대로 유지한다.
+- 2.12는 실패 시도로 소비, 다음 버전 2.13.
+- Build result: pending.

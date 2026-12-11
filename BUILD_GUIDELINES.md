@@ -307,3 +307,9 @@
 - 2.11 컴파일은 BIOS 소스의 `ISO9660_ID` 초기화가 최신 GCC에서 `-Werror=unterminated-string-initialization` 경고로 처리되어 중단됨. iVentoy의 소스 코드 자체 오류로 단정하지 않으며, 최신 컴파일러 경고 정책과 기존 소스 호환 문제로 기록한다.
 - iPXE Makefile은 `NO_WERROR=1`을 공식 제공해 `-Werror`를 비활성화할 수 있다. 2.12 BIOS/UEFI 빌드에 이 옵션을 적용해 기존 경고는 표시하되 컴파일을 막지 않도록 한다.
 - 다음 빌드 시도는 사용자 규칙에 따라 2.12.
+
+
+## 2.13 iVentoy iPXE 레거시 소스 호환 컴파일러 고정
+- 2.12는 `NO_WERROR=1`로 ISO9660 경고는 통과했으나, 최신 Ubuntu/GCC에서 오래된 iPXE 드라이버의 함수 포인터 타입 불일치가 기본 컴파일 오류로 처리되어 중단됐다 (`drivers/net/3c509-eisa.c`). 이는 사용자 타깃과 무관한 오래된 EISA 드라이버에서 발생했다.
+- iVentoy가 고정한 구형 iPXE 소스를 최신 컴파일러에 억지로 맞추는 대신, 해당 소스 시대와 호환되는 Ubuntu 22.04/GCC 11 빌드 러너를 사용한다. BIOS 및 UEFI 타깃 설정과 `NO_WERROR=1`은 유지한다.
+- 다음 시도 버전은 2.13.
