@@ -60,7 +60,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE 2.19";
+        Text="Easy PXE 2.20";
         MinimumSize=new Size(760,560);Size=new Size(900,650);
         StartPosition=FormStartPosition.CenterScreen;
         BackColor=Color.FromArgb(244,247,252);
@@ -143,7 +143,7 @@ internal sealed class MainForm : Form
         activity.BorderStyle=BorderStyle.None;activity.BackColor=Color.FromArgb(250,252,255);activity.ForeColor=navy;activity.HorizontalScrollbar=true;
         logCard.Controls.AddRange([activityTitle,lastLogUploadStatus,logsButton,activity]);
         logCard.Resize+=(_,_)=>{activity.Width=logCard.ClientSize.Width-28;activity.Height=Math.Max(55,logCard.ClientSize.Height-48);logsButton.Left=logCard.ClientSize.Width-114;lastLogUploadStatus.Left=Math.Max(320,logsButton.Left-330);lastLogUploadStatus.Width=Math.Max(0,logsButton.Left-lastLogUploadStatus.Left-10);};
-        status.Text="Easy PXE 2.19  ·  Ryoo Jaesang & 최피디";
+        status.Text="Easy PXE 2.20  ·  Ryoo Jaesang & 최피디";
         root.Controls.Add(header,0,0);root.Controls.Add(body,0,1);root.Controls.Add(logCard,0,2);
         Controls.Add(root);
 
@@ -169,7 +169,7 @@ internal sealed class MainForm : Form
         var appIcon=new PictureBox{Location=new Point(28,24),Size=new Size(72,72),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
         if(Icon is not null)appIcon.Image=Icon.ToBitmap();
         var appName=new Label{Text="Easy PXE",Location=new Point(120,28),Size=new Size(270,34),Font=new Font("Malgun Gothic",19,FontStyle.Bold),ForeColor=navy};
-        var version=new Label{Text="버전  2.19",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
+        var version=new Label{Text="버전  2.20",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
         var date=new Label{Text="개발일  2026년 12월 11일",Location=new Point(122,94),Size=new Size(270,22),ForeColor=Color.FromArgb(91,112,143)};
         var line=new Panel{Location=new Point(28,124),Size=new Size(374,1),BackColor=Color.FromArgb(220,230,243)};
         var teamLogo=new PictureBox{Location=new Point(32,148),Size=new Size(104,104),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
@@ -441,7 +441,7 @@ internal sealed class MainForm : Form
             browse.Enabled=false;imagePath.Enabled=false;connect.Enabled=false;
             if(directModeButton is not null)directModeButton.Enabled=false;if(routerModeButton is not null)routerModeButton.Enabled=false;
             var macs=ParseAllowedMacAddresses(ReadMacAddressRows());SaveAllowedMacAddresses(macs);
-            AddActivity("MAC 입력값 "+macs.Length+"개 보존 · iVentoy MAC 필터에는 미연동");
+            AddActivity("MAC 입력값 "+macs.Length+"개 저장 · iVentoy MAC Filter 허용 목록에는 아직 자동 반영되지 않음");
             ShowStage("1/4 · 공식 iVentoy 확인 중","iVentoy Free 1.0.52를 준비합니다.",true);
             Directory.CreateDirectory(IventoyRoot);string? exe=FindIventoyExecutable(IventoyRoot);
             if(exe is null)
@@ -484,11 +484,11 @@ internal sealed class MainForm : Form
             bool ready=false;using(var probe=new HttpClient{Timeout=TimeSpan.FromSeconds(2)})
             {for(int i=0;i<30;i++){try{using var resp=await probe.GetAsync("http://127.0.0.1:26000");ready=true;break;}catch{await Task.Delay(1000);}}}
             if(!ready)throw new TimeoutException("iVentoy 관리 서비스 127.0.0.1:26000가 응답하지 않습니다.");
-            networkId.Text="iVentoy 엔진\\r\\n127.0.0.1:26000";networkId.BackColor=Color.FromArgb(225,246,235);
-            transfer.Style=ProgressBarStyle.Blocks;transfer.Value=100;serverState.Text="엔진 실행 · PXE 설정 대기";serverState.ForeColor=Color.FromArgb(174,112,20);stateDot.BackColor=Color.FromArgb(232,166,48);
-            status.Text="iVentoy 엔진 실행 · 관리 화면에서 서버 IP와 DHCP 풀 설정 필요";connect.Enabled=true;connect.Text="엔진 종료";
-            transferText.Text="ISO 목록 연결 완료 · 관리 화면에서 네트워크와 DHCP 범위를 설정하세요.";flowArrow.Text="iVentoy 엔진  ───────  PXE 클라이언트";
-            AddActivity("iVentoy 관리 서비스 응답 확인 · http://127.0.0.1:26000");AddActivity("PXE 서비스 시작과 실제 클라이언트 부팅은 별도 확인 필요");
+            networkId.Text="관리 설정 대기\\r\\n127.0.0.1:26000";networkId.BackColor=Color.FromArgb(255,246,224);
+            LogIventoyNetworkCandidates();transfer.Style=ProgressBarStyle.Blocks;transfer.Value=100;serverState.Text="관리 설정 대기 · PXE 미시작";serverState.ForeColor=Color.FromArgb(174,112,20);stateDot.BackColor=Color.FromArgb(232,166,48);
+            status.Text="PXE 대기 상태 · 관리 화면에서 서버 IP와 DHCP 풀을 설정하고 PXE 시작을 눌러야 합니다.";connect.Enabled=true;connect.Text="엔진 종료";
+            transferText.Text="ISO 목록 연결 완료 · 아직 PXE 서비스는 시작되지 않았습니다. 관리 화면에서 네트워크/DHCP 설정 후 PXE를 시작하세요.";flowArrow.Text="iVentoy 준비됨  ───────  PXE 시작 대기";
+            AddActivity("iVentoy 관리 서비스 응답 확인 · http://127.0.0.1:26000");AddActivity("중요 · 관리 서비스 응답만 확인됨 · PXE/DHCP 서비스는 아직 시작되지 않음");AddActivity("MAC 허용 목록은 iVentoy 관리 화면의 MAC Filter에서 별도로 적용해야 함");
             Process.Start(new ProcessStartInfo{FileName="http://127.0.0.1:26000",UseShellExecute=true});
         }
         catch(Exception ex)
@@ -500,6 +500,44 @@ internal sealed class MainForm : Form
             status.Text="상태: iVentoy 시작 실패";AddActivity("iVentoy 시작 실패 · "+ex.Message);MessageBox.Show(ex.Message,"Easy PXE - iVentoy 시작 실패",MessageBoxButtons.OK,MessageBoxIcon.Error);
         }
     }
+
+    private void LogIventoyNetworkCandidates()
+    {
+        try
+        {
+            var adapters=NetworkInterface.GetAllNetworkInterfaces()
+                .Where(n=>n.OperationalStatus==OperationalStatus.Up &&
+                    n.NetworkInterfaceType!=NetworkInterfaceType.Loopback &&
+                    n.NetworkInterfaceType!=NetworkInterfaceType.Tunnel)
+                .ToArray();
+            AddActivity("네트워크 어댑터 진단 시작 · 활성 어댑터 "+adapters.Length+"개");
+            foreach(var nic in adapters)
+            {
+                var props=nic.GetIPProperties();
+                var ipv4=props.UnicastAddresses
+                    .Where(a=>a.Address.AddressFamily==AddressFamily.InterNetwork &&
+                        !a.Address.ToString().StartsWith("169.254.",StringComparison.Ordinal))
+                    .ToArray();
+                if(ipv4.Length==0)
+                {
+                    AddActivity("네트워크 후보 · "+nic.Name+" · IPv4 주소 없음 · MAC="+nic.GetPhysicalAddress());
+                    continue;
+                }
+                foreach(var address in ipv4)
+                {
+                    string mask=address.IPv4Mask?.ToString()??"미확인";
+                    string gateways=string.Join(",",props.GatewayAddresses
+                        .Where(g=>g.Address.AddressFamily==AddressFamily.InterNetwork)
+                        .Select(g=>g.Address.ToString()));
+                    AddActivity("네트워크 후보 · "+nic.Name+" · IPv4="+address.Address+" · 마스크="+mask+
+                        " · 게이트웨이="+(string.IsNullOrWhiteSpace(gateways)?"없음":gateways)+
+                        " · MAC="+nic.GetPhysicalAddress());
+                }
+            }
+        }
+        catch(Exception ex){AddActivity("네트워크 어댑터 진단 실패 · "+ex.GetType().Name+": "+ex.Message);}
+    }
+
     private static string? FindIventoyExecutable(string root)
     {
         if(!Directory.Exists(root))return null;
