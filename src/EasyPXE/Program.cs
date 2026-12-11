@@ -265,7 +265,7 @@ internal sealed class MainForm : Form
         row.Controls.Add(add);
         if(macAddressInputs.Count>0)
         {
-            var remove=MakeButton("−",34,30,x+45,3,Color.FromArgb(235,241,249),navy);
+            var remove=MakeButton("−",34,30,x+8,3,Color.FromArgb(235,241,249),navy);
             remove.Font=new Font("Malgun Gothic",12,FontStyle.Bold);
             remove.Click+=(_,_)=>{macAddressRows.Controls.Remove(row);macAddressInputs.Remove(boxes);row.Dispose();};
             row.Controls.Add(remove);
