@@ -1,4 +1,4 @@
-Easy PXE 2.20 — restored Easy PXE interface with official iVentoy Free engine
+Easy PXE 2.21 — restored Easy PXE interface with official iVentoy Free engine
 
 This build restores the original Easy PXE interface, ISO/WIM library search/list, MAC entry rows,
 status panel, diagnostic log panel and branding.
