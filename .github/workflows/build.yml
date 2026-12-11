@@ -1,4 +1,4 @@
-name: Easy PXE x64 Build # 2.13 iVentoy open-source iPXE base
+name: Easy PXE x64 Build # 2.14 iVentoy open-source iPXE base
 on:
   push:
     branches: [main]
@@ -26,8 +26,17 @@ jobs:
           sudo apt-get install -y build-essential liblzma-dev mtools perl
           SRC=vendor/iventoy-pxe/iPXE/ipxe-bd13697/src
           mkdir -p "$SRC/config/local" ipxe-payloads
-          make -C "$SRC" -j2 -e bin-x86_64-pcbios/undionly.kpxe BIOS_MODE=BIOS TOY_ARCH=x86 CPU_TYPE=1 NO_WERROR=1
-          make -C "$SRC" -j2 -e bin-x86_64-efi/ipxe.efi BIOS_MODE=UEFI TOY_ARCH=X64 CPU_TYPE=2 NO_WERROR=1
+          cat > "$GITHUB_WORKSPACE/ipxe-bootstrap.ipxe" <<'IPXE'
+          #!ipxe
+          dhcp || goto retry
+          chain tftp://${next-server}/boot.ipxe || goto retry
+          :retry
+          echo Easy PXE: Could not load the network boot script.
+          sleep 3
+          goto retry
+          IPXE
+          make -C "$SRC" -j2 -e bin-x86_64-pcbios/undionly.kpxe BIOS_MODE=BIOS TOY_ARCH=x86 CPU_TYPE=1 NO_WERROR=1 EMBED="$GITHUB_WORKSPACE/ipxe-bootstrap.ipxe"
+          make -C "$SRC" -j2 -e bin-x86_64-efi/ipxe.efi BIOS_MODE=UEFI TOY_ARCH=X64 CPU_TYPE=2 NO_WERROR=1 EMBED="$GITHUB_WORKSPACE/ipxe-bootstrap.ipxe"
           install -m 0644 "$SRC/bin-x86_64-pcbios/undionly.kpxe" ipxe-payloads/undionly.kpxe
           install -m 0644 "$SRC/bin-x86_64-efi/ipxe.efi" ipxe-payloads/ipxe.efi
           cp vendor/iventoy-pxe/iPXE/ipxe-bd13697/COPYING* ipxe-payloads/
@@ -114,19 +123,19 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path EasyPXE-2.13-x64/BootFiles,EasyPXE-2.13-x64/Resources | Out-Null
-          Copy-Item publish/EasyPXE.exe EasyPXE-2.13-x64/EasyPXE.exe
-          Copy-Item BootFiles/* EasyPXE-2.13-x64/BootFiles/
-          Copy-Item src/EasyPXE/Resources/js_choiPD_icon.png EasyPXE-2.13-x64/Resources/
-          if (!(Test-Path EasyPXE-2.13-x64/EasyPXE.exe)) { throw 'Application executable missing' }
-          if (!(Test-Path EasyPXE-2.13-x64/BootFiles/ipxe.efi)) { throw 'UEFI boot file missing' }
-          if (!(Test-Path EasyPXE-2.13-x64/BootFiles/undionly.kpxe)) { throw 'BIOS boot file missing' }
-          if (!(Test-Path EasyPXE-2.13-x64/BootFiles/wimboot)) { throw 'Windows PE wimboot file missing' }
-          if (!(Test-Path EasyPXE-2.13-x64/BootFiles/WinNFSd.exe)) { throw 'Linux NFS server missing' }
-          Get-ChildItem EasyPXE-2.13-x64 -Recurse -File | ForEach-Object { "{0} {1:N0} bytes" -f $_.FullName,$_.Length } | Out-File package-files.txt
+          New-Item -ItemType Directory -Force -Path EasyPXE-2.14-x64/BootFiles,EasyPXE-2.14-x64/Resources | Out-Null
+          Copy-Item publish/EasyPXE.exe EasyPXE-2.14-x64/EasyPXE.exe
+          Copy-Item BootFiles/* EasyPXE-2.14-x64/BootFiles/
+          Copy-Item src/EasyPXE/Resources/js_choiPD_icon.png EasyPXE-2.14-x64/Resources/
+          if (!(Test-Path EasyPXE-2.14-x64/EasyPXE.exe)) { throw 'Application executable missing' }
+          if (!(Test-Path EasyPXE-2.14-x64/BootFiles/ipxe.efi)) { throw 'UEFI boot file missing' }
+          if (!(Test-Path EasyPXE-2.14-x64/BootFiles/undionly.kpxe)) { throw 'BIOS boot file missing' }
+          if (!(Test-Path EasyPXE-2.14-x64/BootFiles/wimboot)) { throw 'Windows PE wimboot file missing' }
+          if (!(Test-Path EasyPXE-2.14-x64/BootFiles/WinNFSd.exe)) { throw 'Linux NFS server missing' }
+          Get-ChildItem EasyPXE-2.14-x64 -Recurse -File | ForEach-Object { "{0} {1:N0} bytes" -f $_.FullName,$_.Length } | Out-File package-files.txt
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: EasyPXE-2.13-x64
-          path: EasyPXE-2.13-x64/
+          name: EasyPXE-2.14-x64
+          path: EasyPXE-2.14-x64/
           if-no-files-found: error

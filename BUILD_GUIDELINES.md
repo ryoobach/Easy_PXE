@@ -313,3 +313,12 @@
 - 2.12는 `NO_WERROR=1`로 ISO9660 경고는 통과했으나, 최신 Ubuntu/GCC에서 오래된 iPXE 드라이버의 함수 포인터 타입 불일치가 기본 컴파일 오류로 처리되어 중단됐다 (`drivers/net/3c509-eisa.c`). 이는 사용자 타깃과 무관한 오래된 EISA 드라이버에서 발생했다.
 - iVentoy가 고정한 구형 iPXE 소스를 최신 컴파일러에 억지로 맞추는 대신, 해당 소스 시대와 호환되는 Ubuntu 22.04/GCC 11 빌드 러너를 사용한다. BIOS 및 UEFI 타깃 설정과 `NO_WERROR=1`은 유지한다.
 - 다음 시도 버전은 2.13.
+
+
+## 2.14 iPXE 첫 단계에서 TFTP 부팅 스크립트 직접 실행
+- 2.13 사용자 로그 logs/EasyPXE_20261211_143529_531_54d3b3a9.txt 및 logs/EasyPXE_20261211_143721_120_5ac0687e.txt 분석: BIOS 클라이언트 00:13:77:5B:7A:52의 DHCP OFFER/ACK와 undionly.kpxe TFTP 전송 134,036/134,036 bytes는 성공했다. 그러나 후속 boot.ipxe TFTP RRQ 및 HTTP /boot.ipxe 요청이 전혀 없고 DHCP DISCOVER가 반복됐다. 따라서 2.13 로그는 iPXE 이후 부팅 스크립트 진입 이전에 정체된 것을 보여준다.
+- 2.13의 undionly.kpxe/ipxe.efi는 iVentoy 공개 iPXE 소스에서 기본 설정으로 빌드되어, 부팅 스크립트를 바이너리에 내장하지 않았다. DHCP 서버의 iPXE 클라이언트 식별 및 다음 부트파일 재요청 동작에 의존하는 구조를 제거한다.
+- 2.14에서는 BIOS/UEFI iPXE 바이너리 양쪽에 공통 bootstrap 스크립트를 EMBED로 내장한다. 내장 스크립트가 DHCP를 수행한 뒤 DHCP의 next-server 주소에서 TFTP boot.ipxe를 직접 chain-load한다. 기존 앱이 생성하는 TFTP boot.ipxe와 HTTP 동적 Easy PXE 메뉴는 그대로 사용한다.
+- 다음 검증 합격 기준은 실제 클라이언트 로그에 boot.ipxe TFTP RRQ/전송 완료와 HTTP GET /boot.ipxe가 순서대로 나타나는 것이다. 그 후에야 메뉴 표시, ISO 선택 및 HTTP Range 전송을 평가한다. CI 성공만으로 실기기 부팅 성공을 선언하지 않는다.
+- 모든 앱/어셈블리/정보창/진단 로그/workflow/package/artifact 버전을 2.14로 정렬하고 Windows x64만 빌드한다.
+- Build result: pending.

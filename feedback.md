@@ -749,3 +749,12 @@
 - 2.13에서는 `build-ipxe` 러너를 Ubuntu 22.04로 고정해 GCC 11 계열의 호환 환경에서 빌드한다. 공개 iVentoy 소스와 BIOS/UEFI 설정은 그대로 유지한다.
 - 2.12는 실패 시도로 소비, 다음 버전 2.13.
 - Build result: pending.
+
+
+## Easy PXE 2.13 실기동 로그 분석 및 2.14 수정
+- 2026-12-11 KST 사용자 업로드 로그 2건을 확인했다. 14:35:29 캡처에서는 클라이언트 MAC 00:13:77:5B:7A:52가 Legacy BIOS x86으로 감지되고 DHCP OFFER/ACK가 반환됐으며, undionly.kpxe 134,036 bytes가 전송 완료됐다. 같은 캡처의 다른 MAC 64:E5:99:2C:D0:89는 허용 목록에 없어 정상적으로 제외됐다.
+- 14:37:21 캡처에서도 동일 클라이언트에 대해 DHCP와 undionly.kpxe 전체 TFTP 전송이 반복 성공했으나, boot.ipxe TFTP 요청/전송 및 HTTP /boot.ipxe 요청은 한 건도 없었다. 이는 이전 단계인 DHCP/TFTP 부트 파일 전달 이후 iPXE 부팅 스크립트 진입이 되지 않은 상태다. 서버가 중단된 14:35:29 로그와 서버가 계속 실행 중인 14:37:21 로그를 구분한다.
+- 소스 검토 결과, iVentoy 공개 iPXE 소스로 만든 기본 BIOS/UEFI 바이너리에는 bootstrap 스크립트를 내장하지 않았고, 앱의 DHCP 서버는 iPXE vendor/user class 식별 여부에 따라 boot.ipxe를 후속 부트 파일로 지정하는 구조였다. 현재 로그에서는 iPXE 식별/후속 스크립트 요청이 관찰되지 않았다.
+- 2.14 수정: BIOS undionly.kpxe와 UEFI ipxe.efi 모두에 bootstrap 스크립트를 EMBED로 내장한다. 스크립트는 DHCP를 수행하고 DHCP next-server 주소의 TFTP boot.ipxe를 직접 chain-load한다. 이후 기존 HTTP 동적 메뉴 경로를 유지한다.
+- 다음 실기동 로그의 필수 확인점은 boot.ipxe RRQ 및 전송 완료, HTTP /boot.ipxe 요청, 메뉴 선택 후 /iso/{id} HTTP Range 접근이다. 이 단계가 확인되기 전에는 ISO/OS 부팅 성공으로 판단하지 않는다.
+- 2.13은 성공 빌드였지만 실기동 부팅은 미완료로 기록한다. 다음 빌드 시도는 2.14이며, 사용자 규칙에 따라 모든 시도에서 버전을 +0.01 증가시킨다.
