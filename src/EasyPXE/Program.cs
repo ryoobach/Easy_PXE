@@ -60,7 +60,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE 2.18";
+        Text="Easy PXE 2.19";
         MinimumSize=new Size(760,560);Size=new Size(900,650);
         StartPosition=FormStartPosition.CenterScreen;
         BackColor=Color.FromArgb(244,247,252);
@@ -94,17 +94,17 @@ internal sealed class MainForm : Form
         left.RowStyles.Add(new RowStyle(SizeType.Percent,100));
         var sourceCard=new Panel{Dock=DockStyle.Fill,BackColor=Color.White,Padding=new Padding(16),BorderStyle=BorderStyle.FixedSingle};
         var sourceLabel=new Label{Text="이미지 라이브러리 위치",Location=new Point(15,9),AutoSize=true,ForeColor=navy,Font=new Font(Font.FontFamily,9,FontStyle.Bold)};
-        imagePath.SetBounds(16,34,sourceCard.Width-230,32);imagePath.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
+        imagePath.SetBounds(16,34,sourceCard.Width-140,32);imagePath.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
         imagePath.ReadOnly=true;imagePath.BorderStyle=BorderStyle.FixedSingle;imagePath.BackColor=Color.FromArgb(249,251,254);
-        browse=MakeButton("폴더 선택",96,32,sourceCard.Width-204,34,Color.FromArgb(235,241,249),navy);browse.Anchor=AnchorStyles.Top|AnchorStyles.Right;browse.Click+=(_,_)=>ChooseImage();
-        connect.Text="이미지 검색";connect.Size=new Size(104,32);connect.Location=new Point(sourceCard.Width-100,34);connect.Anchor=AnchorStyles.Top|AnchorStyles.Right;connect.BackColor=blue;connect.ForeColor=Color.White;connect.FlatStyle=FlatStyle.Flat;connect.FlatAppearance.BorderSize=0;connect.Font=new Font(Font.FontFamily,9,FontStyle.Bold);connect.Cursor=Cursors.Hand;connect.Enabled=!string.IsNullOrWhiteSpace(imagePath.Text);connect.Click+=async (_,_)=>await HandleMainActionAsync();
-        var macLabel=new Label{Text="클라이언트 MAC 주소 (iVentoy 필터 연동은 미지원 · 입력값 보존)",Location=new Point(16,70),AutoSize=true,ForeColor=navy,Font=new Font(Font.FontFamily,9.5F,FontStyle.Bold)};
-        macAddressRows.SetBounds(16,92,sourceCard.Width-32,52);macAddressRows.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
+        browse=MakeButton("폴더 선택",96,32,sourceCard.Width-116,34,Color.FromArgb(235,241,249),navy);browse.Anchor=AnchorStyles.Top|AnchorStyles.Right;browse.Click+=(_,_)=>ChooseImage();
+        connect.Text="이미지 검색";connect.Size=new Size(104,32);connect.Location=new Point(sourceCard.Width-128,94);connect.Anchor=AnchorStyles.Top|AnchorStyles.Right;connect.BackColor=blue;connect.ForeColor=Color.White;connect.FlatStyle=FlatStyle.Flat;connect.FlatAppearance.BorderSize=0;connect.Font=new Font(Font.FontFamily,9,FontStyle.Bold);connect.Cursor=Cursors.Hand;connect.Enabled=!string.IsNullOrWhiteSpace(imagePath.Text);connect.Click+=async (_,_)=>await HandleMainActionAsync();
+        var macLabel=new Label{Text="클라이언트 MAC 주소",Location=new Point(16,70),AutoSize=true,ForeColor=navy,Font=new Font(Font.FontFamily,9.5F,FontStyle.Bold)};
+        macAddressRows.SetBounds(16,92,sourceCard.Width-152,52);macAddressRows.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
         macAddressRows.FlowDirection=FlowDirection.TopDown;macAddressRows.WrapContents=false;macAddressRows.AutoScroll=true;
         macAddressRows.BackColor=Color.FromArgb(249,251,254);macAddressRows.Padding=new Padding(0,0,0,2);
-        sourceCard.Controls.AddRange([sourceLabel,imagePath,browse,connect,macLabel,macAddressRows]);
+        sourceCard.Controls.AddRange([sourceLabel,imagePath,browse,macLabel,macAddressRows,connect]);
         AddMacAddressRow();
-        sourceCard.Resize+=(_,_)=>{imagePath.Width=Math.Max(120,sourceCard.ClientSize.Width-232);browse.Left=sourceCard.ClientSize.Width-216;connect.Left=sourceCard.ClientSize.Width-112;macAddressRows.Width=sourceCard.ClientSize.Width-32;};
+        sourceCard.Resize+=(_,_)=>{imagePath.Width=Math.Max(120,sourceCard.ClientSize.Width-140);browse.Left=sourceCard.ClientSize.Width-116;connect.Left=sourceCard.ClientSize.Width-128;macAddressRows.Width=Math.Max(350,sourceCard.ClientSize.Width-152);};
 
         var libraryCard=new Panel{Dock=DockStyle.Fill,BackColor=Color.White,BorderStyle=BorderStyle.FixedSingle,Padding=new Padding(16)};
         var libHeading=new Label{Text="부팅 이미지",Location=new Point(16,13),AutoSize=true,Font=new Font(Font.FontFamily,13,FontStyle.Bold),ForeColor=navy};
@@ -143,7 +143,7 @@ internal sealed class MainForm : Form
         activity.BorderStyle=BorderStyle.None;activity.BackColor=Color.FromArgb(250,252,255);activity.ForeColor=navy;activity.HorizontalScrollbar=true;
         logCard.Controls.AddRange([activityTitle,lastLogUploadStatus,logsButton,activity]);
         logCard.Resize+=(_,_)=>{activity.Width=logCard.ClientSize.Width-28;activity.Height=Math.Max(55,logCard.ClientSize.Height-48);logsButton.Left=logCard.ClientSize.Width-114;lastLogUploadStatus.Left=Math.Max(320,logsButton.Left-330);lastLogUploadStatus.Width=Math.Max(0,logsButton.Left-lastLogUploadStatus.Left-10);};
-        status.Text="Easy PXE 2.18  ·  Ryoo Jaesang & 최피디";
+        status.Text="Easy PXE 2.19  ·  Ryoo Jaesang & 최피디";
         root.Controls.Add(header,0,0);root.Controls.Add(body,0,1);root.Controls.Add(logCard,0,2);
         Controls.Add(root);
 
@@ -169,7 +169,7 @@ internal sealed class MainForm : Form
         var appIcon=new PictureBox{Location=new Point(28,24),Size=new Size(72,72),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
         if(Icon is not null)appIcon.Image=Icon.ToBitmap();
         var appName=new Label{Text="Easy PXE",Location=new Point(120,28),Size=new Size(270,34),Font=new Font("Malgun Gothic",19,FontStyle.Bold),ForeColor=navy};
-        var version=new Label{Text="버전  2.16",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
+        var version=new Label{Text="버전  2.19",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
         var date=new Label{Text="개발일  2026년 12월 11일",Location=new Point(122,94),Size=new Size(270,22),ForeColor=Color.FromArgb(91,112,143)};
         var line=new Panel{Location=new Point(28,124),Size=new Size(374,1),BackColor=Color.FromArgb(220,230,243)};
         var teamLogo=new PictureBox{Location=new Point(32,148),Size=new Size(104,104),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
@@ -245,7 +245,7 @@ internal sealed class MainForm : Form
     {
         var row=new Panel{Width=470,Height=42,Margin=new Padding(0,0,0,3)};
         var boxes=new TextBox[6];
-        int x=0;
+        int x=42;
         for(int i=0;i<6;i++)
         {
             var box=new TextBox{Location=new Point(x,2),Size=new Size(48,36),MaxLength=2,TextAlign=HorizontalAlignment.Center,
@@ -259,7 +259,7 @@ internal sealed class MainForm : Form
             if(i<5)x+=8;
             if(address is not null&&address.Length>=12)box.Text=address.Substring(i*2,2);
         }
-        var add=MakeButton("+",34,30,x+7,3,blue,Color.White);
+        var add=MakeButton("+",34,30,0,3,blue,Color.White);
         add.Font=new Font("Malgun Gothic",12,FontStyle.Bold);
         add.Click+=(_,_)=>AddMacAddressRow();
         row.Controls.Add(add);
