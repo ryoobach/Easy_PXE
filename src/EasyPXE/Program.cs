@@ -60,7 +60,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text="Easy PXE 2.24";
+        Text="Easy PXE 2.25";
         MinimumSize=new Size(760,560);Size=new Size(900,650);
         StartPosition=FormStartPosition.CenterScreen;
         BackColor=Color.FromArgb(244,247,252);
@@ -143,7 +143,7 @@ internal sealed class MainForm : Form
         activity.BorderStyle=BorderStyle.None;activity.BackColor=Color.FromArgb(250,252,255);activity.ForeColor=navy;activity.HorizontalScrollbar=true;
         logCard.Controls.AddRange([activityTitle,lastLogUploadStatus,logsButton,activity]);
         logCard.Resize+=(_,_)=>{activity.Width=logCard.ClientSize.Width-28;activity.Height=Math.Max(55,logCard.ClientSize.Height-48);logsButton.Left=logCard.ClientSize.Width-114;lastLogUploadStatus.Left=Math.Max(320,logsButton.Left-330);lastLogUploadStatus.Width=Math.Max(0,logsButton.Left-lastLogUploadStatus.Left-10);};
-        status.Text="Easy PXE 2.24  ·  Ryoo Jaesang & 최피디";
+        status.Text="Easy PXE 2.25  ·  Ryoo Jaesang & 최피디";
         root.Controls.Add(header,0,0);root.Controls.Add(body,0,1);root.Controls.Add(logCard,0,2);
         Controls.Add(root);
 
@@ -169,7 +169,7 @@ internal sealed class MainForm : Form
         var appIcon=new PictureBox{Location=new Point(28,24),Size=new Size(72,72),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
         if(Icon is not null)appIcon.Image=Icon.ToBitmap();
         var appName=new Label{Text="Easy PXE",Location=new Point(120,28),Size=new Size(270,34),Font=new Font("Malgun Gothic",19,FontStyle.Bold),ForeColor=navy};
-        var version=new Label{Text="버전  2.24",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
+        var version=new Label{Text="버전  2.25",Location=new Point(122,68),Size=new Size(250,22),ForeColor=navy};
         var date=new Label{Text="개발일  2026년 12월 11일",Location=new Point(122,94),Size=new Size(270,22),ForeColor=Color.FromArgb(91,112,143)};
         var line=new Panel{Location=new Point(28,124),Size=new Size(374,1),BackColor=Color.FromArgb(220,230,243)};
         var teamLogo=new PictureBox{Location=new Point(32,148),Size=new Size(104,104),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.Transparent};
@@ -507,6 +507,35 @@ internal sealed class MainForm : Form
         }
     }
 
+    private static bool IsIventoyPxeReady()
+    {
+        try
+        {
+            var ip=IPGlobalProperties.GetIPGlobalProperties();
+            bool tftp=ip.GetActiveUdpListeners().Any(x=>x.Port==69);
+            bool http=ip.GetActiveTcpListeners().Any(x=>x.Port==16000);
+            return tftp&&http;
+        }
+        catch{return false;}
+    }
+
+    private void LogIventoyNetworkCandidates()
+    {
+        try
+        {
+            foreach(var nic in NetworkInterface.GetAllNetworkInterfaces())
+            {
+                if(nic.NetworkInterfaceType==NetworkInterfaceType.Loopback)continue;
+                var addresses=nic.GetIPProperties().UnicastAddresses
+                    .Where(a=>a.Address.AddressFamily==AddressFamily.InterNetwork)
+                    .Select(a=>a.Address.ToString()).ToArray();
+                if(addresses.Length==0)continue;
+                AddActivity("네트워크 후보 · "+nic.Name+" · "+string.Join(", ",addresses)+" · MAC="+nic.GetPhysicalAddress());
+            }
+        }
+        catch(Exception ex){AddActivity("네트워크 후보 확인 실패 · "+ex.GetType().Name+": "+ex.Message);}
+    }
+
     private static string? FindIventoyExecutable(string root)
     {
         if(!Directory.Exists(root))return null;
@@ -673,7 +702,7 @@ internal sealed class MainForm : Form
             var lines=new System.Collections.Generic.List<string>
             {
                 "Easy PXE diagnostic log",
-                "App version: 2.24",
+                "App version: 2.25",
                 "Captured KST: "+kst.ToString("O"),
                 "OS: "+Environment.OSVersion,
                 "Runtime: "+Environment.Version,
