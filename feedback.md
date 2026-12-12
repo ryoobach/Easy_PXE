@@ -835,4 +835,4 @@
 - 앱 제목, 상태, 정보창, 진단 로그, assembly/file/informational version, workflow 및 artifact를 2.23으로 정렬한다. Windows x64.
 - MAC 주소 입력 행의 6개 칸 간격 보정(2.22)을 유지한다.
 - 이 빌드는 관리 화면의 앱 내 표시를 개선한다. PXE 서비스 시작, MAC Filter 자동 적용 및 실제 클라이언트 부팅 성공은 별도 검증 대상이며 성공으로 간주하지 않는다.
-- Build attempt 2.23: pending.
+- Build attempt 2.23: CI build and portable artifact succeeded (Actions run #415, artifact EasyPXE-2.23-x64, artifact ID 16606197741). The ZIP contains EasyPXE.exe and Resources/js_choiPD_icon.png at the top level. Embedded WebView2 display is compile/package verified; actual WebView2 Runtime availability and physical PXE client boot remain unverified.
