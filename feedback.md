@@ -836,3 +836,14 @@
 - MAC 주소 입력 행의 6개 칸 간격 보정(2.22)을 유지한다.
 - 이 빌드는 관리 화면의 앱 내 표시를 개선한다. PXE 서비스 시작, MAC Filter 자동 적용 및 실제 클라이언트 부팅 성공은 별도 검증 대상이며 성공으로 간주하지 않는다.
 - Build attempt 2.23: CI build and portable artifact succeeded (Actions run #415, artifact EasyPXE-2.23-x64, artifact ID 16606197741). The ZIP contains EasyPXE.exe and Resources/js_choiPD_icon.png at the top level. Embedded WebView2 display is compile/package verified; actual WebView2 Runtime availability and physical PXE client boot remain unverified.
+
+
+## Easy PXE 2.24 — Easy PXE UI only, hidden iVentoy PXE auto-start
+- Remove Microsoft WebView2 dependency and the iVentoy management page form entirely. No iVentoy web page is embedded or displayed, and no external browser is intentionally launched by Easy PXE.
+- Keep the existing Easy PXE WinForms interface as the only user-facing interface.
+- Start the official iVentoy engine with its documented Windows `-R` option to reuse the previously saved iVentoy network configuration and automatically start PXE service.
+- Do not treat the management HTTP port 26000 as PXE readiness. Require active UDP 69 (TFTP) and TCP 16000 (PXE HTTP) listeners before showing the server as running.
+- If saved iVentoy configuration is unavailable or PXE listeners do not start, fail visibly in Easy PXE rather than opening a browser.
+- Align application, assembly, file, informational, workflow and artifact version to 2.24.
+- Known limitation: first-time network configuration has to have been saved in iVentoy at least once; the official documentation describes `-R` as reusing the last saved configuration. Real client-side boot remains unverified until tested.
+- Build attempt 2.24.
