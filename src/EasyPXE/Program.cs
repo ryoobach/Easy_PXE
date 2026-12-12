@@ -495,7 +495,16 @@ internal sealed class MainForm : Form
             AddActivity("iVentoy 자동 시작 옵션(-R)으로 저장된 설정 적용");
             AddActivity("PXE 서비스 포트 확인 · UDP 69 및 TCP 16000");
         }
-        catch(Exception ex){AddActivity("네트워크 어댑터 진단 실패 · "+ex.GetType().Name+": "+ex.Message);}
+        catch(Exception ex)
+        {
+            try{if(iVentoyProcess is {HasExited:false})iVentoyProcess.Kill(true);}catch{}
+            iVentoyProcess?.Dispose();iVentoyProcess=null;
+            if(directModeButton is not null)directModeButton.Enabled=true;if(routerModeButton is not null)routerModeButton.Enabled=true;
+            connect.Enabled=true;connect.Text="서버 연결";browse.Enabled=true;imagePath.Enabled=true;
+            serverState.Text="PXE 서버 시작 실패";serverState.ForeColor=Color.Firebrick;stateDot.BackColor=Color.Firebrick;
+            status.Text="상태: PXE 서버 시작 실패";AddActivity("iVentoy PXE 시작 실패 · "+ex.Message);
+            MessageBox.Show(ex.Message,"Easy PXE - PXE 서버 시작 실패",MessageBoxButtons.OK,MessageBoxIcon.Error);
+        }
     }
 
     private static string? FindIventoyExecutable(string root)
