@@ -847,3 +847,11 @@
 - Align application, assembly, file, informational, workflow and artifact version to 2.24.
 - Known limitation: first-time network configuration has to have been saved in iVentoy at least once; the official documentation describes `-R` as reusing the last saved configuration. Real client-side boot remains unverified until tested.
 - Build attempt 2.24.
+
+
+## Easy PXE 2.25 — 2.24 compile-path correction and hidden PXE startup
+- Correct the 2.24 refactor by restoring the network-candidate diagnostic method and adding the explicit PXE listener readiness helper.
+- Keep WebView2 removed and do not display or launch the iVentoy WebUI.
+- Continue using the documented Windows iVentoy `-R` startup path and require UDP 69 plus TCP 16000 listeners before reporting PXE service ready.
+- Restore complete failure cleanup and user-visible error reporting in the Easy PXE interface.
+- Align all app and artifact version strings to 2.25. Build attempt 2.25.
