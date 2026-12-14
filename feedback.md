@@ -97,3 +97,15 @@ This file records user requirements, feedback, build outcomes, and unresolved is
 - 업로드 대상: ryoobach/Easy_PXE 저장소의 Logs/ 폴더. 파일명은 KST 기준 밀리초까지 포함한 타임스탬프 사용.
 - 빌드 목표: 0.08. 빌드/실행/실제 GitHub 로그 업로드 검증 결과는 완료 후 기록.
 - 주의: DHCP/TFTP 및 Windows PXE 부팅 엔진은 여전히 미구현이며, 이번 변경은 아이콘 및 로그 전송 복구 범위임.
+
+
+### 0.08 빌드 결과 — 2026-12-15
+- 빌드 대상: 0.08
+- GitHub Actions: 성공 (run 49398581428)
+- 아티팩트: EasyPXE_0.08_win-x64
+- 배포 ZIP 내부 검사: EasyPXE.exe 단일 파일만 포함, 중첩 ZIP 없음.
+- 배포 ZIP 크기: 120,228 bytes. 실행 파일 크기: 225,858 bytes.
+- 구현 확인: 찾기 버튼의 돋보기 벡터 아이콘, 추가 버튼의 '+' 표시, GitHub 로그 전송 인증정보를 Windows 자격 증명 관리자에 보관하는 흐름.
+- 미검증: 사용자 PC에서 최초 토큰 입력 및 실제 Logs/ 업로드, 앱 실행/화면 확인, PXE 부팅.
+- 후속 정리: PXE 엔진 미구현 상태는 그대로임. 서버 실행 안내문 안의 구버전 0.07 표기를 다음 빌드에서 0.09로 바로잡고, 자격 증명 버퍼 정리도 보강.
+- 다음 빌드 목표: 0.09.
