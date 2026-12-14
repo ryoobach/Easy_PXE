@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Runtime.InteropServices;
 
 namespace EasyPXE;
 
@@ -49,7 +50,7 @@ internal sealed class MainForm : Form
         BuildInterface();
         AddMacRow();
         RefreshAdapterStatus();
-        Log("Easy PXE 0.07 시작");
+        Log("Easy PXE 0.08 시작");
         Log("현재 빌드는 인터페이스 및 ISO/WIM 목록 확인 단계입니다.");
     }
 
@@ -298,21 +299,34 @@ internal sealed class MainForm : Form
 
     private async Task SendLogAsync()
     {
-        var now = DateTime.Now;
-        var fileName = $"EasyPXE_{now:yyyyMMdd_HHmmss}.log";
+        var kst = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTimeOffset.UtcNow, "Korea Standard Time");
+        var fileName = $"EasyPXE_{kst:yyyyMMdd_HHmmss_fff}.log";
         var token = Environment.GetEnvironmentVariable("EASYPXE_GITHUB_TOKEN");
         if (string.IsNullOrWhiteSpace(token))
+            token = GitHubCredentialStore.Read();
+
+        if (string.IsNullOrWhiteSpace(token))
         {
-            Log("로그 전송 실패: EASYPXE_GITHUB_TOKEN 인증 정보가 설정되지 않았습니다.");
-            MessageBox.Show(this, "GitHub 업로드용 인증 정보가 아직 설정되지 않았습니다.\n로그 파일명은 한국 서버 시간 기준으로 생성됩니다.\n\n" + fileName, "로그 전송", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            return;
+            using var tokenDialog = new TokenEntryForm();
+            if (tokenDialog.ShowDialog(this) != DialogResult.OK || string.IsNullOrWhiteSpace(tokenDialog.Token))
+            {
+                Log("로그 전송 취소: GitHub 인증정보가 입력되지 않았습니다.");
+                return;
+            }
+            token = tokenDialog.Token;
+            if (!GitHubCredentialStore.Save(token))
+            {
+                Log("로그 전송 실패: Windows 자격 증명 관리자에 인증정보를 저장하지 못했습니다.");
+                MessageBox.Show(this, "인증정보를 안전하게 저장하지 못했습니다. Windows 자격 증명 관리자 상태를 확인하세요.", "로그 전송", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
         }
 
         Log("GitHub 로그 업로드 시작: " + fileName);
         try
         {
             using var client = new HttpClient();
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("EasyPXE/0.07");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("EasyPXE/0.08");
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
             client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
             var payload = new
@@ -332,8 +346,7 @@ internal sealed class MainForm : Form
             }
             else
             {
-                var body = await response.Content.ReadAsStringAsync();
-                Log($"GitHub 로그 업로드 실패: {(int)response.StatusCode} {body}");
+                Log($"GitHub 로그 업로드 실패: HTTP {(int)response.StatusCode}");
                 MessageBox.Show(this, "로그 전송에 실패했습니다. 인증 권한과 네트워크를 확인하세요.", "로그 전송", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
@@ -354,14 +367,21 @@ internal sealed class MainForm : Form
 internal sealed class MacRow
 {
     public Panel Container { get; } = new() { Size = new Size(412, 34), Margin = new Padding(0, 1, 0, 1), BackColor = Color.FromArgb(248, 250, 253) };
-    public Button FindButton { get; } = new() { Text = "🔍", Size = new Size(30, 29), Location = new Point(0, 2), BackColor = Color.FromArgb(43, 126, 235), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI Emoji", 10F, FontStyle.Regular), Cursor = Cursors.Hand };
-    public Button AddButton { get; } = new() { Text = "＋", Size = new Size(30, 29), Location = new Point(34, 2), BackColor = Color.FromArgb(43, 126, 235), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("맑은 고딕", 15F, FontStyle.Bold), Cursor = Cursors.Hand };
+    public Button FindButton { get; } = new() { Text = "", Size = new Size(30, 29), Location = new Point(0, 2), BackColor = Color.FromArgb(43, 126, 235), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand };
+    public Button AddButton { get; } = new() { Text = "+", Size = new Size(30, 29), Location = new Point(34, 2), BackColor = Color.FromArgb(43, 126, 235), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("맑은 고딕", 15F, FontStyle.Bold), Cursor = Cursors.Hand };
     private readonly TextBox[] parts = new TextBox[6];
     public string Mac => string.Concat(parts.Select(p => p.Text.ToUpperInvariant()));
 
     public MacRow()
     {
         FindButton.FlatAppearance.BorderSize = 0;
+        FindButton.Paint += (_, e) =>
+        {
+            using var pen = new Pen(Color.White, 2.4F);
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            e.Graphics.DrawEllipse(pen, 8, 6, 10, 10);
+            e.Graphics.DrawLine(pen, 17, 15, 23, 21);
+        };
         AddButton.FlatAppearance.BorderSize = 0;
         Container.Controls.Add(FindButton);
         Container.Controls.Add(AddButton);
@@ -446,7 +466,7 @@ internal sealed class InfoForm : Form
         BackColor = Color.White;
         if (logo != null) Controls.Add(new PictureBox { Image = logo, Location = new Point(38, 184), Size = new Size(70, 65), SizeMode = PictureBoxSizeMode.Zoom });
         Controls.Add(new Label { Text = "Easy PXE", Font = new Font("맑은 고딕", 18, FontStyle.Bold), Location = new Point(125, 66), AutoSize = true });
-        Controls.Add(new Label { Text = "버전   0.07", ForeColor = Color.FromArgb(73, 106, 151), Location = new Point(125, 106), AutoSize = true });
+        Controls.Add(new Label { Text = "버전   0.08", ForeColor = Color.FromArgb(73, 106, 151), Location = new Point(125, 106), AutoSize = true });
         Controls.Add(new Label { Text = "개발일   " + DateTime.Now.ToString("yyyy년 MM월 dd일"), ForeColor = Color.FromArgb(73, 106, 151), Location = new Point(125, 132), AutoSize = true });
         Controls.Add(new Label { Text = "Ryoo Jaesang & 최피디", Font = new Font("맑은 고딕", 13, FontStyle.Bold), Location = new Point(126, 207), AutoSize = true });
         Controls.Add(new Panel { Location = new Point(24, 164), Size = new Size(360, 1), BackColor = Color.FromArgb(214, 226, 242) });
@@ -454,5 +474,99 @@ internal sealed class InfoForm : Form
         close.FlatAppearance.BorderSize = 0;
         Controls.Add(close);
         AcceptButton = close;
+    }
+}
+
+
+internal static class GitHubCredentialStore
+{
+    private const string Target = "EasyPXE/GitHub/ryoobach/Easy_PXE";
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct NativeCredential
+    {
+        public uint Flags;
+        public uint Type;
+        public IntPtr TargetName;
+        public IntPtr Comment;
+        public long LastWritten;
+        public uint CredentialBlobSize;
+        public IntPtr CredentialBlob;
+        public uint Persist;
+        public uint AttributeCount;
+        public IntPtr Attributes;
+        public IntPtr TargetAlias;
+        public IntPtr UserName;
+    }
+
+    [DllImport("Advapi32.dll", EntryPoint = "CredReadW", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern bool CredRead(string target, uint type, uint flags, out IntPtr credential);
+    [DllImport("Advapi32.dll", EntryPoint = "CredWriteW", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern bool CredWrite(ref NativeCredential credential, uint flags);
+    [DllImport("Advapi32.dll", SetLastError = false)]
+    private static extern void CredFree(IntPtr buffer);
+
+    public static string? Read()
+    {
+        if (!OperatingSystem.IsWindows() || !CredRead(Target, 1, 0, out var pointer)) return null;
+        try
+        {
+            var credential = Marshal.PtrToStructure<NativeCredential>(pointer);
+            if (credential.CredentialBlob == IntPtr.Zero || credential.CredentialBlobSize < 2) return null;
+            return Marshal.PtrToStringUni(credential.CredentialBlob, checked((int)credential.CredentialBlobSize / 2));
+        }
+        finally { CredFree(pointer); }
+    }
+
+    public static bool Save(string token)
+    {
+        if (!OperatingSystem.IsWindows() || string.IsNullOrWhiteSpace(token)) return false;
+        var target = Marshal.StringToCoTaskMemUni(Target);
+        var username = Marshal.StringToCoTaskMemUni("GitHub fine-grained token");
+        var blob = Encoding.Unicode.GetBytes(token);
+        var secret = Marshal.AllocCoTaskMem(blob.Length);
+        Marshal.Copy(blob, 0, secret, blob.Length);
+        try
+        {
+            var credential = new NativeCredential
+            {
+                Type = 1, TargetName = target, UserName = username,
+                CredentialBlob = secret, CredentialBlobSize = (uint)blob.Length, Persist = 2
+            };
+            return CredWrite(ref credential, 0);
+        }
+        finally
+        {
+            Marshal.FreeCoTaskMem(target);
+            Marshal.FreeCoTaskMem(username);
+            Array.Clear(blob);
+            Marshal.FreeCoTaskMem(secret);
+        }
+    }
+}
+
+internal sealed class TokenEntryForm : Form
+{
+    private readonly TextBox tokenBox = new() { Location = new Point(18, 62), Size = new Size(424, 27), UseSystemPasswordChar = true };
+    public string Token => tokenBox.Text.Trim();
+
+    public TokenEntryForm()
+    {
+        Text = "GitHub 로그 전송 인증";
+        StartPosition = FormStartPosition.CenterParent;
+        ClientSize = new Size(460, 164);
+        FormBorderStyle = FormBorderStyle.FixedDialog;
+        MaximizeBox = false;
+        MinimizeBox = false;
+        BackColor = Color.White;
+        Controls.Add(new Label { Text = "GitHub Fine-grained token을 입력하세요.\n저장하면 이 Windows 사용자 계정의 자격 증명 관리자에 보관됩니다.", Location = new Point(18, 16), Size = new Size(424, 40) });
+        Controls.Add(tokenBox);
+        var save = new Button { Text = "안전하게 저장", Location = new Point(330, 112), Size = new Size(112, 32), DialogResult = DialogResult.OK, BackColor = Color.FromArgb(43, 126, 235), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+        save.FlatAppearance.BorderSize = 0;
+        var cancel = new Button { Text = "취소", Location = new Point(242, 112), Size = new Size(78, 32), DialogResult = DialogResult.Cancel };
+        Controls.Add(save);
+        Controls.Add(cancel);
+        AcceptButton = save;
+        CancelButton = cancel;
     }
 }

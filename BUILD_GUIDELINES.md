@@ -53,6 +53,7 @@ This document is the source of truth for every Easy PXE change and build. Read i
 
 - Keep runtime, adapter, image selection, server, client connection/boot, transfer, and error events in the diagnostic log.
 - Provide an in-app “로그 전송” action. The user should not need to copy log text manually.
+- Prefer Windows Credential Manager for the GitHub fine-grained token. Never embed the token in source, settings, or logs. On first use, prompt with a masked field and save it to the current Windows user's credential store.
 - Upload logs to the repository's `Logs/` directory with a unique timestamped filename, for example `EasyPXE_20261214_162530.log`, using Korean local time (KST) for the filename.
 - Never put a real GitHub token in source code, a committed settings file, or a log. Use a secure credential mechanism and minimum required repository permissions.
 - Do not report upload success until GitHub confirms the upload. Show a clear failure message if authentication or upload fails.
