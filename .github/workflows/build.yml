@@ -1,4 +1,4 @@
-name: Easy PXE 0.10 Windows x64 Build
+name: Easy PXE 0.11 Windows x64 Build
 
 on:
   push:
@@ -28,7 +28,7 @@ jobs:
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: EasyPXE_0.10_win-x64
+          name: EasyPXE_0.11_win-x64
           path: publish/EasyPXE.exe
           if-no-files-found: error
           retention-days: 30

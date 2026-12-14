@@ -128,3 +128,11 @@ This file records user requirements, feedback, build outcomes, and unresolved is
 - 프로젝트/앱/workflow 버전을 0.10으로 통일.
 - 검증 조건: Actions 성공 후 아티팩트 내부 파일 목록이 최상위 EasyPXE.exe인지 확인. 확인 전에는 수정 성공으로 단정하지 않음.
 - PXE DHCP/TFTP 부팅 엔진은 여전히 미구현.
+
+
+### 2026-12-15 — 0.11 단일 압축 해제 패키징 확인
+- 사용자 요청: 다운로드한 ZIP을 한 번만 압축 해제하면 최상위에 실행 파일 EasyPXE.exe가 바로 나타나야 함. ZIP 안에 ZIP이 있거나 추가 압축 해제 단계가 있으면 안 됨.
+- 기존 0.10 workflow 확인: publish/EasyPXE.exe 단일 파일을 GitHub Actions artifact로 직접 업로드하는 구조. Actions에서 내려받는 artifact ZIP을 한 번 풀면 실행 파일이 최상위에 위치하도록 구성됨.
+- 0.11 변경: 앱/프로젝트/workflow 버전을 0.11로 통일하고, artifact 이름을 EasyPXE_0.11_win-x64로 변경. 업로드 대상은 publish/EasyPXE.exe 한 개로 유지하여 중첩 ZIP을 만들지 않음.
+- 검증: Actions 성공 및 실제 artifact 내부 파일 목록을 확인하기 전까지 압축 구조가 최종 검증되었다고 단정하지 않음.
+- PXE DHCP/TFTP 네트워크 부팅 엔진은 미구현 상태.
