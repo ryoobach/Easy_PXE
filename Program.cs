@@ -47,7 +47,7 @@ internal sealed class MainForm : Form
         addClientButton.Click += AddClientButtonClick;
         AddClientCard();
         RefreshAdapterStatus();
-        Log("Easy PXE 0.14 시작");
+        Log("Easy PXE 0.15 시작");
         Log("현재 빌드는 인터페이스 및 ISO/WIM 목록 확인 단계입니다.");
     }
 
@@ -155,17 +155,29 @@ internal sealed class MainForm : Form
         };
         clientCards.Add(card);
         clientStack.Controls.Add(card.Container);
-        addClientButton.Text = "+";
+        addClientButton.Text = "";
         addClientButton.Size = new Size(38, 34);
         addClientButton.BackColor = Color.FromArgb(38, 190, 105);
         addClientButton.ForeColor = Color.White;
         addClientButton.FlatStyle = FlatStyle.Flat;
         addClientButton.FlatAppearance.BorderSize = 0;
         addClientButton.Font = new Font("맑은 고딕", 17F, FontStyle.Bold);
+        addClientButton.Paint -= PaintAddClientButton;
+        addClientButton.Paint += PaintAddClientButton;
         addClientButton.Cursor = Cursors.Hand;
         addClientButton.Margin = new Padding(264, 5, 0, 8);
         clientStack.Controls.Add(addClientButton);
         Log($"클라이언트 설정 박스 {clientCards.Count}개");
+    }
+
+    private void PaintAddClientButton(object? sender, PaintEventArgs e)
+    {
+        e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+        using var pen = new Pen(Color.White, 3.2F) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+        float cx = addClientButton.ClientSize.Width / 2f;
+        float cy = addClientButton.ClientSize.Height / 2f;
+        e.Graphics.DrawLine(pen, cx - 7, cy, cx + 7, cy);
+        e.Graphics.DrawLine(pen, cx, cy - 7, cx, cy + 7);
     }
 
     private void AddClientButtonClick(object? sender, EventArgs e)
@@ -220,7 +232,7 @@ internal sealed class MainForm : Form
         }
         Log($"클라이언트 {clientCards.IndexOf(card) + 1} 서버 실행 요청: {card.SelectedImage}");
         MessageBox.Show(this,
-            "현재 0.14는 화면과 이미지 선택 흐름을 확인하는 단계입니다. DHCP/TFTP 및 PXE 부팅 엔진은 아직 연결되지 않았습니다.",
+            "현재 0.15는 화면과 이미지 선택 흐름을 확인하는 단계입니다. DHCP/TFTP 및 PXE 부팅 엔진은 아직 연결되지 않았습니다.",
             "PXE 엔진 준비 중", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
@@ -314,7 +326,7 @@ internal sealed class MainForm : Form
         try
         {
             using var client = new HttpClient();
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("EasyPXE/0.13");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("EasyPXE/0.15");
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
             client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
             var payload = new
@@ -354,7 +366,7 @@ internal sealed class MainForm : Form
 
 internal sealed class ClientCard
 {
-    public const int CompactHeight = 91;
+    public const int CompactHeight = 84;
     public const int ExpandedHeight = 146;
     public Panel Container { get; } = new() { Size = new Size(548, CompactHeight), Margin = new Padding(0, 0, 0, 7), BackColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
     public TextBox Folder { get; } = new() { Location = new Point(108, 10), Size = new Size(292, 24), ReadOnly = true };
@@ -493,7 +505,7 @@ internal sealed class InfoForm : Form
         BackColor = Color.White;
         if (logo != null) Controls.Add(new PictureBox { Image = logo, Location = new Point(38, 184), Size = new Size(70, 65), SizeMode = PictureBoxSizeMode.Zoom });
         Controls.Add(new Label { Text = "Easy PXE", Font = new Font("맑은 고딕", 18, FontStyle.Bold), Location = new Point(125, 66), AutoSize = true });
-        Controls.Add(new Label { Text = "버전   0.13", ForeColor = Color.FromArgb(73, 106, 151), Location = new Point(125, 106), AutoSize = true });
+        Controls.Add(new Label { Text = "버전   0.15", ForeColor = Color.FromArgb(73, 106, 151), Location = new Point(125, 106), AutoSize = true });
         Controls.Add(new Label { Text = "개발일   " + DateTime.Now.ToString("yyyy년 MM월 dd일"), ForeColor = Color.FromArgb(73, 106, 151), Location = new Point(125, 132), AutoSize = true });
         Controls.Add(new Label { Text = "Ryoo Jaesang & 최피디", Font = new Font("맑은 고딕", 13, FontStyle.Bold), Location = new Point(126, 207), AutoSize = true });
         Controls.Add(new Panel { Location = new Point(24, 164), Size = new Size(360, 1), BackColor = Color.FromArgb(214, 226, 242) });
