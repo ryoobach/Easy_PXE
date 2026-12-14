@@ -33,6 +33,8 @@ internal sealed class MainForm : Form
     private readonly Label serverStatus = new();
     private readonly Label adapterStatus = new();
     private readonly Label recentLog = new();
+    private readonly Label selectedClientInfo = new();
+    private ClientCard? selectedCard;
     private string currentLog = "";
 
     public MainForm()
@@ -47,7 +49,7 @@ internal sealed class MainForm : Form
         addClientButton.Click += AddClientButtonClick;
         AddClientCard();
         RefreshAdapterStatus();
-        Log("Easy PXE 0.15 시작");
+        Log("Easy PXE 0.16 시작");
         Log("현재 빌드는 인터페이스 및 ISO/WIM 목록 확인 단계입니다.");
     }
 
@@ -90,12 +92,16 @@ internal sealed class MainForm : Form
         adapterStatus.ForeColor = Navy;
         adapterCard.Controls.Add(adapterStatus);
         server.Controls.Add(adapterCard);
-        server.Controls.Add(new Label { Text = "클라이언트 PXE 접속 대기", ForeColor = Color.FromArgb(111, 139, 180), Location = new Point(20, 158), AutoSize = true });
-        var progress = new ProgressBar { Location = new Point(16, 191), Size = new Size(211, 13), Style = ProgressBarStyle.Continuous };
+        selectedClientInfo.Text = "선택된 클라이언트: 없음\nMAC: -  |  이미지: -\n상태: 대기 중";
+        selectedClientInfo.ForeColor = Color.FromArgb(87, 120, 165);
+        selectedClientInfo.Location = new Point(18, 150);
+        selectedClientInfo.Size = new Size(210, 40);
+        server.Controls.Add(selectedClientInfo);
+        var progress = new ProgressBar { Location = new Point(16, 198), Size = new Size(211, 10), Style = ProgressBarStyle.Continuous };
         server.Controls.Add(progress);
 
         var steps = new Panel { Location = new Point(619, 342), Size = new Size(243, 91), BackColor = Color.FromArgb(231, 239, 250) };
-        steps.Controls.Add(new Label { Text = "사용 순서\n\n1. ISO 폴더 선택\n2. 이미지 검색\n3. 부팅 이미지 선택\n4. 서버 실행",
+        steps.Controls.Add(new Label { Text = "사용 순서\n\n1. 이미지 폴더 선택\n2. 부팅 이미지 선택\n3. 서버 실행\n4. 전송 상태 확인",
             Location = new Point(18, 7), AutoSize = true, ForeColor = Color.FromArgb(51, 84, 128) });
         Controls.Add(steps);
 
@@ -143,18 +149,26 @@ internal sealed class MainForm : Form
         var card = new ClientCard();
         card.BrowseButton.Click += (_, _) => ChooseFolder(card);
         card.FindButton.Click += (_, _) => MacSearchClick(card.MacInput);
-        card.SearchButton.Click += (_, _) => SearchImages(card);
+        card.SearchButton.Click += (_, _) => StartServer(card);
         card.Images.SelectedIndexChanged += (_, _) =>
         {
             if (card.Images.SelectedItem is ImageEntry entry)
             {
                 card.SelectedImage = entry.FullPath;
                 card.SearchButton.Text = "서버 실행";
+                card.SearchButton.Enabled = true;
+                UpdateSelectedClientInfo(card);
                 Log($"클라이언트 {clientCards.IndexOf(card) + 1} 부팅 이미지 선택: {entry.Name}");
             }
         };
         clientCards.Add(card);
+        card.SearchButton.Text = "서버 실행";
+        card.SearchButton.Enabled = false;
+        card.Container.Click += (_, _) => SelectClientCard(card);
+        foreach (Control child in card.Container.Controls)
+            child.Click += (_, _) => SelectClientCard(card);
         clientStack.Controls.Add(card.Container);
+        SelectClientCard(card);
         addClientButton.Text = "";
         addClientButton.Size = new Size(38, 34);
         addClientButton.BackColor = Color.FromArgb(38, 190, 105);
@@ -197,43 +211,59 @@ internal sealed class MainForm : Form
             card.Images.Visible = false;
             card.Container.Height = ClientCard.CompactHeight;
             card.SelectedImage = "";
-            card.SearchButton.Text = "이미지 검색";
-            card.SearchDone = false;
-            Log($"클라이언트 {clientCards.IndexOf(card) + 1} 이미지 폴더 선택: {dialog.SelectedPath}");
-        }
-    }
-
-    private void SearchImages(ClientCard card)
-    {
-        if (!card.SearchDone)
-        {
-            if (string.IsNullOrWhiteSpace(card.Folder.Text) || !Directory.Exists(card.Folder.Text))
-            {
-                MessageBox.Show(this, "먼저 이 클라이언트의 이미지 폴더를 선택하세요.", "Easy PXE", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-            card.Images.Items.Clear();
-            var files = Directory.EnumerateFiles(card.Folder.Text, "*.*", SearchOption.TopDirectoryOnly)
+            card.SearchDone = true;
+            card.SearchButton.Text = "서버 실행";
+            card.SearchButton.Enabled = false;
+            var files = Directory.EnumerateFiles(dialog.SelectedPath, "*.*", SearchOption.TopDirectoryOnly)
                 .Where(p => new[] { ".iso", ".wim" }.Contains(Path.GetExtension(p), StringComparer.OrdinalIgnoreCase))
                 .OrderBy(Path.GetFileName, StringComparer.CurrentCultureIgnoreCase).ToList();
             foreach (var file in files) card.Images.Items.Add(new ImageEntry(file));
             card.Images.Visible = files.Count > 0;
             card.Container.Height = files.Count > 0 ? ClientCard.ExpandedHeight : ClientCard.CompactHeight;
-            card.SearchDone = true;
-            Log($"클라이언트 {clientCards.IndexOf(card) + 1} 이미지 검색 완료: {files.Count}개");
-            if (files.Count == 0)
-                MessageBox.Show(this, "선택한 폴더에서 ISO 또는 WIM 파일을 찾지 못했습니다.", "Easy PXE", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            return;
+            UpdateSelectedClientInfo(card);
+            Log($"클라이언트 {clientCards.IndexOf(card) + 1} 이미지 폴더 선택 및 검색: {files.Count}개 / {dialog.SelectedPath}");
+            if (files.Count == 0) MessageBox.Show(this, "선택한 폴더에서 ISO 또는 WIM 파일을 찾지 못했습니다.", "Easy PXE", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
+    }
+
+    private void StartServer(ClientCard card)
+    {
+        SelectClientCard(card);
         if (string.IsNullOrWhiteSpace(card.SelectedImage))
         {
-            MessageBox.Show(this, "목록에서 이 클라이언트의 부팅 이미지를 먼저 선택하세요.", "Easy PXE", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, "먼저 이미지 폴더를 선택한 뒤 목록에서 부팅 이미지를 선택하세요.", "Easy PXE", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
         Log($"클라이언트 {clientCards.IndexOf(card) + 1} 서버 실행 요청: {card.SelectedImage}");
-        MessageBox.Show(this,
-            "현재 0.15는 화면과 이미지 선택 흐름을 확인하는 단계입니다. DHCP/TFTP 및 PXE 부팅 엔진은 아직 연결되지 않았습니다.",
-            "PXE 엔진 준비 중", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        MessageBox.Show(this, "현재 빌드에는 DHCP/TFTP 및 PXE 전송 엔진이 아직 연결되지 않았습니다. 실제 서버가 실행되기 전에는 '서버 중지' 또는 '전송 완료'로 표시하지 않습니다.", "PXE 엔진 미연결", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        UpdateSelectedClientInfo(card);
+    }
+
+    private void SelectClientCard(ClientCard card)
+    {
+        selectedCard = card;
+        foreach (var item in clientCards)
+            item.Container.BackColor = ReferenceEquals(item, card) ? Color.FromArgb(235, 244, 255) : Color.White;
+        UpdateSelectedClientInfo(card);
+    }
+
+    private void UpdateSelectedClientInfo(ClientCard card)
+    {
+        if (!ReferenceEquals(selectedCard, card)) return;
+        var index = clientCards.IndexOf(card) + 1;
+        var mac = string.IsNullOrWhiteSpace(card.MacInput.Mac) ? "미입력" : FormatMac(card.MacInput.Mac);
+        var image = string.IsNullOrWhiteSpace(card.SelectedImage) ? "미선택" : Path.GetFileName(card.SelectedImage);
+        var state = card.TransferComplete ? "전송 완료" : card.ServerActive ? "서버 실행 중" : "대기 중";
+        selectedClientInfo.Text = $"선택된 클라이언트: {index}\nMAC: {mac}\n이미지: {image}\n상태: {state}";
+    }
+
+    private void SetClientTransferState(ClientCard card, bool serverActive, bool transferComplete)
+    {
+        card.ServerActive = serverActive;
+        card.TransferComplete = transferComplete;
+        card.SearchButton.Text = transferComplete ? "전송 완료" : serverActive ? "서버 중지" : "서버 실행";
+        card.SearchButton.Enabled = !transferComplete || serverActive;
+        UpdateSelectedClientInfo(card);
     }
 
     private void MacSearchClick(MacRow row)
@@ -326,7 +356,7 @@ internal sealed class MainForm : Form
         try
         {
             using var client = new HttpClient();
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("EasyPXE/0.15");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("EasyPXE/0.16");
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
             client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
             var payload = new
@@ -370,19 +400,30 @@ internal sealed class ClientCard
     public const int ExpandedHeight = 146;
     public Panel Container { get; } = new() { Size = new Size(548, CompactHeight), Margin = new Padding(0, 0, 0, 7), BackColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
     public TextBox Folder { get; } = new() { Location = new Point(108, 10), Size = new Size(292, 24), ReadOnly = true };
-    public Button BrowseButton { get; } = new() { Text = "폴더 선택", Location = new Point(410, 8), Size = new Size(104, 29) };
+    public Button BrowseButton { get; } = new() { Text = "", Location = new Point(478, 8), Size = new Size(36, 29), BackColor = Color.FromArgb(43, 126, 235), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand };
     public Button FindButton { get; } = new() { Location = new Point(110, 49), Size = new Size(30, 29), BackColor = Color.FromArgb(43,126,235), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
     public MacRow MacInput { get; } = new();
-    public Button SearchButton { get; } = new() { Text = "이미지 검색", Location = new Point(410, 49), Size = new Size(104, 29), BackColor = Color.FromArgb(43,126,235), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+    public Button SearchButton { get; } = new() { Text = "서버 실행", Location = new Point(410, 49), Size = new Size(104, 29), BackColor = Color.FromArgb(43,126,235), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand };
     public ListBox Images { get; } = new() { Location = new Point(108, 84), Size = new Size(406, 52), Visible = false };
     public string SelectedImage { get; set; } = "";
     public bool SearchDone { get; set; }
+    public bool ServerActive { get; set; }
+    public bool TransferComplete { get; set; }
 
     public ClientCard()
     {
-        Container.Controls.Add(new Label { Text = "이미지 위치", Location = new Point(12, 14), AutoSize = true });
+        Container.Controls.Add(new Label { Text = "이미지 선택", Location = new Point(12, 14), AutoSize = true });
         Container.Controls.Add(Folder);
         BrowseButton.FlatAppearance.BorderSize = 0;
+        BrowseButton.Paint += (_, e) =>
+        {
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            using var pen = new Pen(Color.White, 2F);
+            e.Graphics.DrawRectangle(pen, 8, 12, 19, 12);
+            e.Graphics.DrawLine(pen, 8, 12, 13, 7);
+            e.Graphics.DrawLine(pen, 13, 7, 21, 7);
+            e.Graphics.DrawLine(pen, 21, 7, 25, 12);
+        };
         Container.Controls.Add(BrowseButton);
         Container.Controls.Add(new Label { Text = "클라이언트 MAC", Location = new Point(12, 56), AutoSize = true });
         FindButton.FlatAppearance.BorderSize = 0;
@@ -505,7 +546,7 @@ internal sealed class InfoForm : Form
         BackColor = Color.White;
         if (logo != null) Controls.Add(new PictureBox { Image = logo, Location = new Point(38, 184), Size = new Size(70, 65), SizeMode = PictureBoxSizeMode.Zoom });
         Controls.Add(new Label { Text = "Easy PXE", Font = new Font("맑은 고딕", 18, FontStyle.Bold), Location = new Point(125, 66), AutoSize = true });
-        Controls.Add(new Label { Text = "버전   0.15", ForeColor = Color.FromArgb(73, 106, 151), Location = new Point(125, 106), AutoSize = true });
+        Controls.Add(new Label { Text = "버전   0.16", ForeColor = Color.FromArgb(73, 106, 151), Location = new Point(125, 106), AutoSize = true });
         Controls.Add(new Label { Text = "개발일   " + DateTime.Now.ToString("yyyy년 MM월 dd일"), ForeColor = Color.FromArgb(73, 106, 151), Location = new Point(125, 132), AutoSize = true });
         Controls.Add(new Label { Text = "Ryoo Jaesang & 최피디", Font = new Font("맑은 고딕", 13, FontStyle.Bold), Location = new Point(126, 207), AutoSize = true });
         Controls.Add(new Panel { Location = new Point(24, 164), Size = new Size(360, 1), BackColor = Color.FromArgb(214, 226, 242) });
