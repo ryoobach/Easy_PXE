@@ -59,3 +59,9 @@ This file records user requirements, feedback, build outcomes, and unresolved is
 - Required correction: align ZIP/artifact names and paths, and make the self-contained publish setting consistent.
 - Next build target: 0.03 (version advances by 0.01 after failed attempts, per user rule).
 - Scope of this attempt: correct version metadata and CI packaging path. This is not a PXE engine implementation; DHCP/TFTP and Windows network boot remain unimplemented.
+
+
+## 0.04 크기 개선 빌드
+- 0.03은 자체 포함 .NET 런타임으로 인해 ZIP이 약 62.6MB로 커졌음.
+- 0.04부터 framework-dependent 단일 파일 게시로 변경하여 .NET 8 Windows Desktop Runtime을 별도 요구하는 대신 배포 파일 크기를 줄임.
+- 이번 변경은 패키지 크기 개선이며 PXE DHCP/TFTP 엔진 구현을 의미하지 않음.
