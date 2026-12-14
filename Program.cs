@@ -1,0 +1,464 @@
+using System.Diagnostics;
+using System.Drawing.Drawing2D;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.NetworkInformation;
+using System.Reflection;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+
+namespace EasyPXE;
+
+internal static class Program
+{
+    [STAThread]
+    private static void Main()
+    {
+        ApplicationConfiguration.Initialize();
+        Application.Run(new MainForm());
+    }
+}
+
+internal sealed class MainForm : Form
+{
+    private static readonly Color Navy = Color.FromArgb(22, 43, 67);
+    private static readonly Color Blue = Color.FromArgb(43, 126, 235);
+    private static readonly Color Pale = Color.FromArgb(242, 247, 253);
+    private readonly TextBox folderBox = new();
+    private readonly FlowLayoutPanel macRows = new();
+    private readonly ListBox imageList = new();
+    private readonly TextBox logBox = new();
+    private readonly Label serverStatus = new();
+    private readonly Label adapterStatus = new();
+    private readonly Label recentLog = new();
+    private readonly Button imageAction = new();
+    private readonly System.Windows.Forms.Timer connectionTimer = new() { Interval = 1800 };
+    private readonly List<MacRow> rows = new();
+    private string selectedImage = "";
+    private string currentLog = "";
+    private bool imageSearchDone;
+
+    public MainForm()
+    {
+        Text = "Easy PXE";
+        StartPosition = FormStartPosition.CenterScreen;
+        ClientSize = new Size(870, 635);
+        MinimumSize = new Size(886, 674);
+        BackColor = Color.FromArgb(247, 248, 251);
+        Font = new Font("맑은 고딕", 9F);
+        BuildInterface();
+        AddMacRow();
+        RefreshAdapterStatus();
+        connectionTimer.Tick += (_, _) => CheckMacConnections();
+        connectionTimer.Start();
+        Log("Easy PXE 0.01 시작");
+        Log("현재 빌드는 인터페이스 및 ISO/WIM 목록 확인 단계입니다.");
+    }
+
+    private void BuildInterface()
+    {
+        var header = new Panel { Location = new Point(18, 12), Size = new Size(850, 72), BackColor = Navy };
+        Controls.Add(header);
+        var logo = LoadLogo();
+        if (logo != null)
+            header.Controls.Add(new PictureBox { Image = logo, Location = new Point(24, 17), Size = new Size(44, 40), SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.Transparent });
+        header.Controls.Add(new Label { Text = "Easy PXE", ForeColor = Color.White, Font = new Font("맑은 고딕", 22, FontStyle.Bold), AutoSize = true, Location = new Point(94, 14) });
+        header.Controls.Add(new Label { Text = "NETWORK MULTIBOOT", ForeColor = Color.FromArgb(208, 221, 239), Font = new Font("맑은 고딕", 8, FontStyle.Bold), AutoSize = true, Location = new Point(205, 37) });
+        var info = MakeButton("ⓘ", new Point(800, 22), new Size(48, 34), Color.FromArgb(44, 65, 91));
+        info.Font = new Font("맑은 고딕", 14, FontStyle.Bold);
+        info.Click += (_, _) => ShowInfo();
+        header.Controls.Add(info);
+
+        var setup = MakePanel(new Point(24, 112), new Size(570, 147));
+        Controls.Add(setup);
+        setup.Controls.Add(new Label { Text = "이미지 라이브러리 위치", Location = new Point(18, 8), AutoSize = true, ForeColor = Color.FromArgb(20, 35, 54) });
+        folderBox.Location = new Point(16, 34);
+        folderBox.Size = new Size(427, 25);
+        folderBox.ReadOnly = true;
+        setup.Controls.Add(folderBox);
+        var browse = MakeButton("폴더 선택", new Point(451, 34), new Size(96, 33), Color.FromArgb(232, 240, 250), Navy);
+        browse.Click += (_, _) => ChooseFolder();
+        setup.Controls.Add(browse);
+        setup.Controls.Add(new Label { Text = "클라이언트 MAC 주소", Location = new Point(18, 70), AutoSize = true, ForeColor = Color.FromArgb(20, 35, 54) });
+        macRows.Location = new Point(16, 94);
+        macRows.Size = new Size(420, 42);
+        macRows.AutoScroll = true;
+        macRows.WrapContents = false;
+        macRows.FlowDirection = FlowDirection.TopDown;
+        macRows.BackColor = Color.FromArgb(248, 250, 253);
+        setup.Controls.Add(macRows);
+        imageAction.Text = "이미지 검색";
+        imageAction.Location = new Point(440, 94);
+        imageAction.Size = new Size(112, 34);
+        imageAction.BackColor = Blue;
+        imageAction.ForeColor = Color.White;
+        imageAction.FlatStyle = FlatStyle.Flat;
+        imageAction.FlatAppearance.BorderSize = 0;
+        imageAction.Click += (_, _) => ImageActionClick();
+        setup.Controls.Add(imageAction);
+
+        var images = MakePanel(new Point(24, 266), new Size(570, 167));
+        Controls.Add(images);
+        images.Controls.Add(new Label { Text = "부팅 이미지", Font = new Font("맑은 고딕", 14, FontStyle.Bold), Location = new Point(20, 10), AutoSize = true });
+        images.Controls.Add(new Label { Text = "ISO와 WIM을 담은 폴더를 선택해 검색하세요.", ForeColor = Color.FromArgb(113, 137, 168), Location = new Point(20, 43), AutoSize = true });
+        imageList.Location = new Point(16, 76);
+        imageList.Size = new Size(536, 76);
+        imageList.BorderStyle = BorderStyle.None;
+        imageList.BackColor = Color.FromArgb(248, 250, 253);
+        imageList.SelectedIndexChanged += (_, _) => ImageSelected();
+        images.Controls.Add(imageList);
+
+        var server = MakePanel(new Point(619, 112), new Size(243, 224));
+        Controls.Add(server);
+        server.Controls.Add(new Label { Text = "네트워크 서버", Font = new Font("맑은 고딕", 14, FontStyle.Bold), Location = new Point(20, 14), AutoSize = true });
+        serverStatus.Text = "■  서버 대기 중";
+        serverStatus.ForeColor = Color.FromArgb(87, 120, 165);
+        serverStatus.Location = new Point(18, 52);
+        serverStatus.AutoSize = true;
+        server.Controls.Add(serverStatus);
+        var adapterCard = new Panel { Location = new Point(16, 88), Size = new Size(211, 54), BackColor = Pale };
+        adapterStatus.Text = "네트워크 어댑터\n확인 중";
+        adapterStatus.TextAlign = ContentAlignment.MiddleCenter;
+        adapterStatus.Dock = DockStyle.Fill;
+        adapterStatus.ForeColor = Navy;
+        adapterCard.Controls.Add(adapterStatus);
+        server.Controls.Add(adapterCard);
+        server.Controls.Add(new Label { Text = "클라이언트 PXE 접속 대기", ForeColor = Color.FromArgb(111, 139, 180), Location = new Point(20, 158), AutoSize = true });
+        var progress = new ProgressBar { Location = new Point(16, 191), Size = new Size(211, 13), Style = ProgressBarStyle.Continuous };
+        server.Controls.Add(progress);
+
+        var steps = new Panel { Location = new Point(619, 342), Size = new Size(243, 91), BackColor = Color.FromArgb(231, 239, 250) };
+        steps.Controls.Add(new Label { Text = "사용 순서\n\n1. ISO 폴더 선택\n2. 이미지 검색\n3. 부팅 이미지 선택\n4. 서버 실행", Location = new Point(18, 7), AutoSize = true, ForeColor = Color.FromArgb(51, 84, 128) });
+        Controls.Add(steps);
+
+        var logs = MakePanel(new Point(18, 455), new Size(850, 160));
+        Controls.Add(logs);
+        logs.Controls.Add(new Label { Text = "실시간 진단 로그", Location = new Point(18, 8), AutoSize = true, ForeColor = Navy });
+        recentLog.Text = "최근 로그: 미전송";
+        recentLog.ForeColor = Color.FromArgb(111, 139, 180);
+        recentLog.Location = new Point(630, 11);
+        recentLog.AutoSize = true;
+        logs.Controls.Add(recentLog);
+        var send = MakeButton("로그 전송", new Point(735, 6), new Size(100, 30), Blue);
+        send.Click += async (_, _) => await SendLogAsync();
+        logs.Controls.Add(send);
+        logBox.Location = new Point(14, 40);
+        logBox.Size = new Size(820, 106);
+        logBox.Multiline = true;
+        logBox.ReadOnly = true;
+        logBox.ScrollBars = ScrollBars.Both;
+        logBox.WordWrap = false;
+        logBox.BorderStyle = BorderStyle.None;
+        logBox.BackColor = Color.FromArgb(248, 250, 253);
+        logs.Controls.Add(logBox);
+    }
+
+    private static Panel MakePanel(Point location, Size size) => new() { Location = location, Size = size, BackColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
+    private static Button MakeButton(string text, Point location, Size size, Color back, Color? fore = null)
+    {
+        var b = new Button { Text = text, Location = location, Size = size, BackColor = back, ForeColor = fore ?? Color.White, FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand };
+        b.FlatAppearance.BorderSize = 0;
+        return b;
+    }
+
+    private Image? LoadLogo()
+    {
+        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("EasyPXE.interface.png");
+        if (stream == null) return null;
+        using var original = new Bitmap(stream);
+        return original.Clone(new Rectangle(42, 67, 43, 39), original.PixelFormat);
+    }
+
+    private void ChooseFolder()
+    {
+        using var dialog = new FolderBrowserDialog { Description = "ISO 및 WIM 이미지가 저장된 폴더를 선택하세요." };
+        if (dialog.ShowDialog(this) == DialogResult.OK)
+        {
+            folderBox.Text = dialog.SelectedPath;
+            imageList.Items.Clear();
+            selectedImage = "";
+            imageSearchDone = false;
+            imageAction.Text = "이미지 검색";
+            Log("이미지 폴더 선택: " + dialog.SelectedPath);
+        }
+    }
+
+    private void ImageActionClick()
+    {
+        if (!imageSearchDone)
+        {
+            if (string.IsNullOrWhiteSpace(folderBox.Text) || !Directory.Exists(folderBox.Text))
+            {
+                MessageBox.Show(this, "먼저 ISO/WIM 폴더를 선택하세요.", "Easy PXE", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            imageList.Items.Clear();
+            var files = Directory.EnumerateFiles(folderBox.Text, "*.*", SearchOption.TopDirectoryOnly)
+                .Where(p => new[] { ".iso", ".wim" }.Contains(Path.GetExtension(p), StringComparer.OrdinalIgnoreCase))
+                .OrderBy(Path.GetFileName, StringComparer.CurrentCultureIgnoreCase).ToList();
+            foreach (var file in files) imageList.Items.Add(new ImageEntry(file));
+            imageSearchDone = true;
+            Log($"이미지 검색 완료: ISO/WIM 후보 {files.Count}개");
+            if (files.Count == 0)
+                MessageBox.Show(this, "선택한 폴더에서 ISO 또는 WIM 파일을 찾지 못했습니다.", "Easy PXE", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(selectedImage))
+        {
+            MessageBox.Show(this, "아래 목록에서 부팅 이미지를 먼저 선택하세요.", "Easy PXE", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        Log("서버 실행 요청: " + selectedImage);
+        MessageBox.Show(this,
+            "0.01 빌드는 인터페이스, ISO/WIM 검색, MAC 입력 흐름을 확인하는 첫 단계입니다.\nPXE DHCP/TFTP 및 Windows 네트워크 부팅 엔진은 아직 연결되지 않아 클라이언트 부팅 요청을 수신하지 않습니다.",
+            "PXE 엔진 준비 중", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        Log("PXE 엔진 미연결: 클라이언트 부팅 서비스는 시작되지 않았습니다.");
+    }
+
+    private void ImageSelected()
+    {
+        if (imageList.SelectedItem is ImageEntry entry)
+        {
+            selectedImage = entry.FullPath;
+            imageAction.Text = "서버 실행...";
+            Log("부팅 이미지 선택: " + entry.Name);
+        }
+    }
+
+    private void AddMacRow()
+    {
+        var row = new MacRow();
+        row.Button.Click += (_, _) => MacButtonClick(row);
+        rows.Add(row);
+        macRows.Controls.Add(row.Container);
+        if (rows.Count > 1) macRows.Height = Math.Min(132, rows.Count * 38);
+    }
+
+    private void MacButtonClick(MacRow row)
+    {
+        if (row.Button.Text == "추가")
+        {
+            row.Button.Text = "완료";
+            row.Button.Enabled = false;
+            AddMacRow();
+            Log("새 클라이언트 MAC 입력 행 추가");
+            return;
+        }
+
+        var candidates = ReadArpEntries();
+        if (candidates.Count == 0)
+        {
+            MessageBox.Show(this, "현재 ARP 테이블에서 유선 클라이언트를 찾지 못했습니다. 클라이언트가 네트워크에 연결되어 통신한 뒤 다시 검색하거나 MAC 주소를 직접 입력하세요.", "클라이언트 검색", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        using var picker = new MacPickerForm(candidates);
+        if (picker.ShowDialog(this) == DialogResult.OK && picker.SelectedEntry != null)
+        {
+            row.SetMac(picker.SelectedEntry.Mac);
+            row.Button.Text = "찾기";
+            Log($"클라이언트 검색 결과 선택: {picker.SelectedEntry.Ip} / {picker.SelectedEntry.Mac}");
+            CheckMacConnections();
+        }
+    }
+
+    private void CheckMacConnections()
+    {
+        var connected = ReadArpEntries().Select(x => x.Mac).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var row in rows)
+        {
+            var mac = row.Mac;
+            if (mac.Length == 12 && connected.Contains(FormatMac(mac)))
+            {
+                if (row.Button.Text == "찾기")
+                {
+                    row.Button.Text = "추가";
+                    Log("클라이언트 연결 확인: " + FormatMac(mac));
+                }
+            }
+        }
+    }
+
+    private static string FormatMac(string value) => string.Join("-", Enumerable.Range(0, 6).Select(i => value.Substring(i * 2, 2))).ToUpperInvariant();
+
+    private static List<ArpEntry> ReadArpEntries()
+    {
+        var list = new List<ArpEntry>();
+        try
+        {
+            var psi = new ProcessStartInfo("arp", "-a") { UseShellExecute = false, RedirectStandardOutput = true, CreateNoWindow = true };
+            using var process = Process.Start(psi);
+            if (process == null) return list;
+            var output = process.StandardOutput.ReadToEnd();
+            process.WaitForExit(1500);
+            foreach (Match m in Regex.Matches(output, @"(?<ip>\d{1,3}(?:\.\d{1,3}){3})\s+(?<mac>(?:[0-9a-fA-F]{2}[-:]){5}[0-9a-fA-F]{2})"))
+            {
+                var ip = m.Groups["ip"].Value;
+                var mac = m.Groups["mac"].Value.Replace(':', '-').ToUpperInvariant();
+                if (mac != "FF-FF-FF-FF-FF-FF" && !mac.StartsWith("01-00-5E", StringComparison.OrdinalIgnoreCase))
+                    list.Add(new ArpEntry(ip, mac));
+            }
+        }
+        catch { }
+        return list.GroupBy(x => x.Mac, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
+    }
+
+    private void RefreshAdapterStatus()
+    {
+        var adapters = NetworkInterface.GetAllNetworkInterfaces()
+            .Where(n => n.NetworkInterfaceType == NetworkInterfaceType.Ethernet && n.OperationalStatus == OperationalStatus.Up)
+            .Select(n => n.Name).ToList();
+        adapterStatus.Text = adapters.Count == 0 ? "유선 네트워크 어댑터\n연결 전" : string.Join("\n", adapters.Take(2));
+        Log(adapters.Count == 0 ? "활성 유선 어댑터 없음" : "활성 유선 어댑터: " + string.Join(", ", adapters));
+    }
+
+    private void Log(string message)
+    {
+        var line = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}";
+        if (logBox.IsHandleCreated)
+        {
+            if (InvokeRequired) { BeginInvoke(() => Log(message)); return; }
+            logBox.AppendText(line + Environment.NewLine);
+        }
+        currentLog += line + Environment.NewLine;
+    }
+
+    private async Task SendLogAsync()
+    {
+        var now = DateTime.Now;
+        var fileName = $"EasyPXE_{now:yyyyMMdd_HHmmss}.log";
+        var token = Environment.GetEnvironmentVariable("EASYPXE_GITHUB_TOKEN");
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            Log("로그 전송 실패: EASYPXE_GITHUB_TOKEN 인증 정보가 설정되지 않았습니다.");
+            MessageBox.Show(this, "GitHub 업로드용 인증 정보가 아직 설정되지 않았습니다.\n로그 파일명은 한국 서버 시간 기준으로 생성됩니다.\n\n" + fileName, "로그 전송", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        Log("GitHub 로그 업로드 시작: " + fileName);
+        try
+        {
+            using var client = new HttpClient();
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("EasyPXE/0.01");
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
+            var payload = new
+            {
+                message = "Add Easy PXE diagnostic log " + fileName,
+                content = Convert.ToBase64String(Encoding.UTF8.GetBytes(currentLog)),
+                branch = "main"
+            };
+            var json = JsonSerializer.Serialize(payload);
+            using var response = await client.PutAsync("https://api.github.com/repos/ryoobach/Easy_PXE/contents/Logs/" + fileName,
+                new StringContent(json, Encoding.UTF8, "application/json"));
+            if (response.IsSuccessStatusCode)
+            {
+                recentLog.Text = "최근 로그: 전송 완료";
+                Log("GitHub 로그 업로드 완료: " + fileName);
+                MessageBox.Show(this, "로그 전송이 완료되었습니다.\n" + fileName, "로그 전송", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            else
+            {
+                var body = await response.Content.ReadAsStringAsync();
+                Log($"GitHub 로그 업로드 실패: {(int)response.StatusCode} {body}");
+                MessageBox.Show(this, "로그 전송에 실패했습니다. 인증 권한과 네트워크를 확인하세요.", "로그 전송", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+        catch (Exception ex)
+        {
+            Log("로그 업로드 예외: " + ex.Message);
+            MessageBox.Show(this, "로그 전송 중 오류가 발생했습니다.\n" + ex.Message, "로그 전송", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private void ShowInfo()
+    {
+        using var dialog = new InfoForm(LoadLogo());
+        dialog.ShowDialog(this);
+    }
+}
+
+internal sealed class MacRow
+{
+    public Panel Container { get; } = new() { Size = new Size(412, 34), Margin = new Padding(0, 1, 0, 1), BackColor = Color.FromArgb(248, 250, 253) };
+    public Button Button { get; } = new() { Text = "찾기", Size = new Size(34, 29), Location = new Point(0, 2), BackColor = Color.FromArgb(43, 126, 235), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+    private readonly TextBox[] parts = new TextBox[6];
+    public string Mac => string.Concat(parts.Select(p => p.Text.ToUpperInvariant()));
+
+    public MacRow()
+    {
+        Button.FlatAppearance.BorderSize = 0;
+        Container.Controls.Add(Button);
+        for (int i = 0; i < 6; i++)
+        {
+            var box = new TextBox { Location = new Point(42 + i * 44, 3), Size = new Size(38, 25), MaxLength = 2, TextAlign = HorizontalAlignment.Center, CharacterCasing = CharacterCasing.Upper, BorderStyle = BorderStyle.FixedSingle };
+            box.KeyPress += (_, e) => { if (!Uri.IsHexDigit(e.KeyChar) && !char.IsControl(e.KeyChar)) e.Handled = true; };
+            parts[i] = box;
+            Container.Controls.Add(box);
+        }
+    }
+
+    public void SetMac(string mac)
+    {
+        var clean = Regex.Replace(mac, "[^0-9A-Fa-f]", "").ToUpperInvariant();
+        if (clean.Length != 12) return;
+        for (int i = 0; i < 6; i++) parts[i].Text = clean.Substring(i * 2, 2);
+    }
+}
+
+internal sealed record ImageEntry(string FullPath)
+{
+    public string Name => Path.GetFileName(FullPath);
+    public override string ToString() => Name;
+}
+
+internal sealed record ArpEntry(string Ip, string Mac)
+{
+    public override string ToString() => Ip + "     " + Mac;
+}
+
+internal sealed class MacPickerForm : Form
+{
+    private readonly ListBox list = new() { Dock = DockStyle.Fill };
+    public ArpEntry? SelectedEntry => list.SelectedItem as ArpEntry;
+
+    public MacPickerForm(List<ArpEntry> entries)
+    {
+        Text = "유선 클라이언트 검색";
+        StartPosition = FormStartPosition.CenterParent;
+        ClientSize = new Size(360, 280);
+        list.Items.AddRange(entries.Cast<object>().ToArray());
+        if (list.Items.Count > 0) list.SelectedIndex = 0;
+        var choose = new Button { Text = "선택", Dock = DockStyle.Bottom, Height = 38, DialogResult = DialogResult.OK };
+        Controls.Add(list);
+        Controls.Add(choose);
+        AcceptButton = choose;
+    }
+}
+
+internal sealed class InfoForm : Form
+{
+    public InfoForm(Image? logo)
+    {
+        Text = "Easy PXE 정보";
+        StartPosition = FormStartPosition.CenterParent;
+        ClientSize = new Size(410, 300);
+        FormBorderStyle = FormBorderStyle.FixedDialog;
+        MaximizeBox = false;
+        MinimizeBox = false;
+        BackColor = Color.White;
+        if (logo != null) Controls.Add(new PictureBox { Image = logo, Location = new Point(38, 184), Size = new Size(70, 65), SizeMode = PictureBoxSizeMode.Zoom });
+        Controls.Add(new Label { Text = "Easy PXE", Font = new Font("맑은 고딕", 18, FontStyle.Bold), Location = new Point(125, 66), AutoSize = true });
+        Controls.Add(new Label { Text = "버전   0.01", ForeColor = Color.FromArgb(73, 106, 151), Location = new Point(125, 106), AutoSize = true });
+        Controls.Add(new Label { Text = "개발일   " + DateTime.Now.ToString("yyyy년 MM월 dd일"), ForeColor = Color.FromArgb(73, 106, 151), Location = new Point(125, 132), AutoSize = true });
+        Controls.Add(new Label { Text = "Ryoo Jaesang & ChoiPD", Font = new Font("맑은 고딕", 13, FontStyle.Bold), Location = new Point(126, 207), AutoSize = true });
+        Controls.Add(new Panel { Location = new Point(24, 164), Size = new Size(360, 1), BackColor = Color.FromArgb(214, 226, 242) });
+        var close = new Button { Text = "닫기", Location = new Point(308, 266), Size = new Size(78, 29), BackColor = Color.FromArgb(43, 126, 235), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, DialogResult = DialogResult.OK };
+        close.FlatAppearance.BorderSize = 0;
+        Controls.Add(close);
+        AcceptButton = close;
+    }
+}
