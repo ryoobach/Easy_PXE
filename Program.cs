@@ -63,7 +63,7 @@ internal sealed class MainForm : Form
         if (logo != null)
             header.Controls.Add(new PictureBox { Image = logo, Location = new Point(24, 17), Size = new Size(44, 40), SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.Transparent });
         header.Controls.Add(new Label { Text = "Easy PXE", ForeColor = Color.White, Font = new Font("맑은 고딕", 22, FontStyle.Bold), AutoSize = true, Location = new Point(101, 14) });
-        header.Controls.Add(new Label { Text = "NETWORK MULTIBOOT", ForeColor = Color.FromArgb(208, 221, 239), Font = new Font("맑은 고딕", 8, FontStyle.Bold), AutoSize = true, Location = new Point(205, 37) });
+        header.Controls.Add(new Label { Text = "NETWORK MULTIBOOT", ForeColor = Color.FromArgb(208, 221, 239), Font = new Font("맑은 고딕", 8, FontStyle.Bold), AutoSize = true, Location = new Point(270, 37) });
         var info = MakeButton("ⓘ", new Point(800, 22), new Size(48, 34), Color.FromArgb(44, 65, 91));
         info.Font = new Font("맑은 고딕", 14, FontStyle.Bold);
         info.Click += (_, _) => ShowInfo();
