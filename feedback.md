@@ -109,3 +109,13 @@ This file records user requirements, feedback, build outcomes, and unresolved is
 - 미검증: 사용자 PC에서 최초 토큰 입력 및 실제 Logs/ 업로드, 앱 실행/화면 확인, PXE 부팅.
 - 후속 정리: PXE 엔진 미구현 상태는 그대로임. 서버 실행 안내문 안의 구버전 0.07 표기를 다음 빌드에서 0.09로 바로잡고, 자격 증명 버퍼 정리도 보강.
 - 다음 빌드 목표: 0.09.
+
+
+### 2026-12-15 — 0.09 기준 정리 및 빌드
+- 사용자 목적 확인: Easy PXE는 기존 배포 PE로 부팅한 뒤 PE 안의 Acronis True Image를 사용해 로컬 D: 또는 네트워크 백업 이미지로 C:를 복구하는 작업 흐름을 우선 고려한다. Ghost 호환도 배제하지 않는다.
+- 사용자는 홍차의 꿈 PE를 이용해 이미 여러 차례 백업과 복구를 수행했으며, 별도 PE 제작보다 기존 PE ISO를 그대로 사용하는 방식을 원한다.
+- 0.09 변경: 시작/정보/로그 전송 버전을 0.09로 통일하고, 서버 실행 안내문에 PXE DHCP/TFTP 엔진이 아직 미연결임을 명확히 표시. 기존 PE ISO는 실제 PXE 엔진 구현 및 호환성 검증 후 지원 대상으로 확인하도록 안내.
+- 범위 제한: 이번 0.09는 버전/상태 안내 정리 빌드이며 DHCP/TFTP/HTTP 부팅 엔진 구현이 아니다. 실제 클라이언트 PXE 부팅 성공으로 표현하지 않는다.
+- 패키지: Windows x64 단일 ZIP, 한 번 압축 해제 후 최상위 EasyPXE.exe 실행. workflow 및 artifact 버전 0.09로 통일.
+- 빌드 결과: Actions 결과 및 아티팩트 검증 대기.
+- 다음 작업: 실제 PXE 서버 엔진 연결, 기존 WinPE ISO의 BIOS/UEFI 부팅 및 True Image 네트워크/로컬 이미지 접근 검증.
