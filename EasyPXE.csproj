@@ -8,10 +8,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>EasyPXE</AssemblyName>
     <RootNamespace>EasyPXE</RootNamespace>
-    <Version>0.05</Version>
-    <AssemblyVersion>0.05.0.0</AssemblyVersion>
-    <FileVersion>0.05.0.0</FileVersion>
-    <InformationalVersion>0.05</InformationalVersion>
+    <Version>0.06</Version>
+    <AssemblyVersion>0.06.0.0</AssemblyVersion>
+    <FileVersion>0.06.0.0</FileVersion>
+    <InformationalVersion>0.06</InformationalVersion>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="interface.png" LogicalName="EasyPXE.interface.png" />
