@@ -1,8 +1,12 @@
-name: Easy PXE 0.02 Windows x64 Build
+name: Easy PXE 0.03 Windows x64 Build
 
 on:
   push:
     branches: [ main ]
+    paths:
+      - '**.cs'
+      - '**.csproj'
+      - '.github/workflows/**'
   workflow_dispatch:
 
 permissions:
@@ -20,14 +24,14 @@ jobs:
           dotnet-version: 8.0.x
       - name: Publish single-file x64 application
         shell: pwsh
-        run: dotnet publish EasyPXE.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:SelfContained=false -p:EnableCompressionInSingleFile=true -o publish
+        run: dotnet publish EasyPXE.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:SelfContained=true -p:EnableCompressionInSingleFile=true -o publish
       - name: Create one-level ZIP
         shell: pwsh
-        run: Compress-Archive -Path publish/EasyPXE.exe -DestinationPath EasyPXE_0.02_win-x64.zip -Force
+        run: Compress-Archive -Path publish/EasyPXE.exe -DestinationPath EasyPXE_0.03_win-x64.zip -Force
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: EasyPXE_0.02_win-x64
-          path: EasyPXE_0.01_win-x64.zip
+          name: EasyPXE_0.03_win-x64
+          path: EasyPXE_0.03_win-x64.zip
           if-no-files-found: error
           retention-days: 30
