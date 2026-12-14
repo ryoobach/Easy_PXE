@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>EasyPXE</AssemblyName>
+    <RootNamespace>EasyPXE</RootNamespace>
+    <Version>0.01</Version>
+    <AssemblyVersion>0.01.0.0</AssemblyVersion>
+    <FileVersion>0.01.0.0</FileVersion>
+    <InformationalVersion>0.01</InformationalVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="interface.png" LogicalName="EasyPXE.interface.png" />
+    <EmbeddedResource Include="info.png" LogicalName="EasyPXE.info.png" />
+  </ItemGroup>
+</Project>
