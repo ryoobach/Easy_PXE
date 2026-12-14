@@ -320,7 +320,7 @@ internal sealed class MainForm : Form
         var line = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}";
         if (logBox.IsHandleCreated)
         {
-            if (InvokeRequired) { BeginInvoke(() => Log(message)); return; }
+            if (InvokeRequired) { BeginInvoke(new Action(() => Log(message))); return; }
             logBox.AppendText(line + Environment.NewLine);
         }
         currentLog += line + Environment.NewLine;
