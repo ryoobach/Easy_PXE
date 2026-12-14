@@ -254,7 +254,6 @@ internal sealed class MainForm : Form
     {
         var row = new MacRow();
         row.FindButton.Click += (_, _) => MacSearchClick(row);
-        row.AddButton.Click += (_, _) => { AddMacRow(); Log("새 클라이언트 MAC 입력 행 추가"); };
         rows.Add(row);
         macRows.Controls.Add(row.Container);
         if (rows.Count > 1) macRows.Height = Math.Min(132, rows.Count * 38);
@@ -390,7 +389,7 @@ internal sealed class MainForm : Form
 
 internal sealed class MacRow
 {
-    public Panel Container { get; } = new() { Size = new Size(412, 34), Margin = new Padding(0, 1, 0, 1), BackColor = Color.FromArgb(248, 250, 253) };
+    public Panel Container { get; } = new() { Size = new Size(330, 34), Margin = new Padding(0, 1, 0, 1), BackColor = Color.FromArgb(248, 250, 253) };
     public Button FindButton { get; } = new() { Text = "", Size = new Size(30, 29), Location = new Point(0, 2), BackColor = Color.FromArgb(43, 126, 235), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand };
     public Button AddButton { get; } = new() { Text = "+", Size = new Size(30, 29), Location = new Point(34, 2), BackColor = Color.FromArgb(43, 126, 235), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("맑은 고딕", 15F, FontStyle.Bold), Cursor = Cursors.Hand };
     private readonly TextBox[] parts = new TextBox[6];
@@ -408,10 +407,9 @@ internal sealed class MacRow
         };
         AddButton.FlatAppearance.BorderSize = 0;
         Container.Controls.Add(FindButton);
-        Container.Controls.Add(AddButton);
         for (int i = 0; i < 6; i++)
         {
-            var box = new TextBox { Location = new Point(70 + i * 44, 3), Size = new Size(38, 25), MaxLength = 2, TextAlign = HorizontalAlignment.Center, CharacterCasing = CharacterCasing.Upper, BorderStyle = BorderStyle.FixedSingle };
+            var box = new TextBox { Location = new Point(40 + i * 44, 3), Size = new Size(38, 25), MaxLength = 2, TextAlign = HorizontalAlignment.Center, CharacterCasing = CharacterCasing.Upper, BorderStyle = BorderStyle.FixedSingle };
             box.KeyPress += (_, e) => { if (!Uri.IsHexDigit(e.KeyChar) && !char.IsControl(e.KeyChar)) e.Handled = true; };
             var index = i;
             box.TextChanged += (_, _) =>
