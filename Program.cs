@@ -52,7 +52,7 @@ internal sealed class MainForm : Form
         RefreshAdapterStatus();
         connectionTimer.Tick += (_, _) => CheckMacConnections();
         connectionTimer.Start();
-        Log("Easy PXE 0.05 시작");
+        Log("Easy PXE 0.06 시작");
         Log("현재 빌드는 인터페이스 및 ISO/WIM 목록 확인 단계입니다.");
     }
 
@@ -213,7 +213,7 @@ internal sealed class MainForm : Form
 
         Log("서버 실행 요청: " + selectedImage);
         MessageBox.Show(this,
-            "0.05 빌드는 인터페이스, ISO/WIM 검색, MAC 입력 흐름을 확인하는 첫 단계입니다.\nPXE DHCP/TFTP 및 Windows 네트워크 부팅 엔진은 아직 연결되지 않아 클라이언트 부팅 요청을 수신하지 않습니다.",
+            "0.06 빌드는 인터페이스, ISO/WIM 검색, MAC 입력 흐름을 확인하는 첫 단계입니다.\nPXE DHCP/TFTP 및 Windows 네트워크 부팅 엔진은 아직 연결되지 않아 클라이언트 부팅 요청을 수신하지 않습니다.",
             "PXE 엔진 준비 중", MessageBoxButtons.OK, MessageBoxIcon.Information);
         Log("PXE 엔진 미연결: 클라이언트 부팅 서비스는 시작되지 않았습니다.");
     }
@@ -239,9 +239,9 @@ internal sealed class MainForm : Form
 
     private void MacButtonClick(MacRow row)
     {
-        if (row.Button.Text == "추가")
+        if (row.Button.Text == "＋")
         {
-            row.Button.Text = "완료";
+            row.Button.Text = "✓";
             row.Button.Enabled = false;
             AddMacRow();
             Log("새 클라이언트 MAC 입력 행 추가");
@@ -259,7 +259,7 @@ internal sealed class MainForm : Form
         if (picker.ShowDialog(this) == DialogResult.OK && picker.SelectedEntry != null)
         {
             row.SetMac(picker.SelectedEntry.Mac);
-            row.Button.Text = "찾기";
+            row.Button.Text = "🔍";
             Log($"클라이언트 검색 결과 선택: {picker.SelectedEntry.Ip} / {picker.SelectedEntry.Mac}");
             CheckMacConnections();
         }
@@ -275,7 +275,7 @@ internal sealed class MainForm : Form
             {
                 if (row.Button.Text == "찾기")
                 {
-                    row.Button.Text = "추가";
+                    row.Button.Text = "＋";
                     Log("클라이언트 연결 확인: " + FormatMac(mac));
                 }
             }
@@ -342,7 +342,7 @@ internal sealed class MainForm : Form
         try
         {
             using var client = new HttpClient();
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("EasyPXE/0.05");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("EasyPXE/0.06");
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
             client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
             var payload = new
@@ -384,7 +384,7 @@ internal sealed class MainForm : Form
 internal sealed class MacRow
 {
     public Panel Container { get; } = new() { Size = new Size(412, 34), Margin = new Padding(0, 1, 0, 1), BackColor = Color.FromArgb(248, 250, 253) };
-    public Button Button { get; } = new() { Text = "찾기", Size = new Size(34, 29), Location = new Point(0, 2), BackColor = Color.FromArgb(43, 126, 235), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+    public Button Button { get; } = new() { Text = "🔍", Size = new Size(34, 29), Location = new Point(0, 2), BackColor = Color.FromArgb(43, 126, 235), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI Emoji", 10F, FontStyle.Regular), Cursor = Cursors.Hand };
     private readonly TextBox[] parts = new TextBox[6];
     public string Mac => string.Concat(parts.Select(p => p.Text.ToUpperInvariant()));
 
@@ -396,6 +396,27 @@ internal sealed class MacRow
         {
             var box = new TextBox { Location = new Point(42 + i * 44, 3), Size = new Size(38, 25), MaxLength = 2, TextAlign = HorizontalAlignment.Center, CharacterCasing = CharacterCasing.Upper, BorderStyle = BorderStyle.FixedSingle };
             box.KeyPress += (_, e) => { if (!Uri.IsHexDigit(e.KeyChar) && !char.IsControl(e.KeyChar)) e.Handled = true; };
+            var index = i;
+            box.TextChanged += (_, _) =>
+            {
+                if (box.Focused && box.TextLength == 2 && index < parts.Length - 1)
+                {
+                    BeginInvoke(new Action(() =>
+                    {
+                        parts[index + 1].Focus();
+                        parts[index + 1].SelectAll();
+                    }));
+                }
+            };
+            box.KeyDown += (_, e) =>
+            {
+                if (e.KeyCode == Keys.Back && box.SelectionLength == 0 && box.SelectionStart == 0 && index > 0 && box.TextLength == 0)
+                {
+                    parts[index - 1].Focus();
+                    parts[index - 1].SelectionStart = parts[index - 1].TextLength;
+                    e.SuppressKeyPress = true;
+                }
+            };
             parts[i] = box;
             Container.Controls.Add(box);
         }
@@ -452,7 +473,7 @@ internal sealed class InfoForm : Form
         BackColor = Color.White;
         if (logo != null) Controls.Add(new PictureBox { Image = logo, Location = new Point(38, 184), Size = new Size(70, 65), SizeMode = PictureBoxSizeMode.Zoom });
         Controls.Add(new Label { Text = "Easy PXE", Font = new Font("맑은 고딕", 18, FontStyle.Bold), Location = new Point(125, 66), AutoSize = true });
-        Controls.Add(new Label { Text = "버전   0.05", ForeColor = Color.FromArgb(73, 106, 151), Location = new Point(125, 106), AutoSize = true });
+        Controls.Add(new Label { Text = "버전   0.06", ForeColor = Color.FromArgb(73, 106, 151), Location = new Point(125, 106), AutoSize = true });
         Controls.Add(new Label { Text = "개발일   " + DateTime.Now.ToString("yyyy년 MM월 dd일"), ForeColor = Color.FromArgb(73, 106, 151), Location = new Point(125, 132), AutoSize = true });
         Controls.Add(new Label { Text = "Ryoo Jaesang & 최피디", Font = new Font("맑은 고딕", 13, FontStyle.Bold), Location = new Point(126, 207), AutoSize = true });
         Controls.Add(new Panel { Location = new Point(24, 164), Size = new Size(360, 1), BackColor = Color.FromArgb(214, 226, 242) });
