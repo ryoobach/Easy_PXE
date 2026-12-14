@@ -95,7 +95,7 @@ internal sealed class MainForm : Form
         selectedClientInfo.Text = "선택된 클라이언트: 없음\nMAC: -  |  이미지: -\n상태: 대기 중";
         selectedClientInfo.ForeColor = Color.FromArgb(87, 120, 165);
         selectedClientInfo.Location = new Point(18, 150);
-        selectedClientInfo.Size = new Size(210, 40);
+        selectedClientInfo.Size = new Size(210, 45);
         server.Controls.Add(selectedClientInfo);
         var progress = new ProgressBar { Location = new Point(16, 198), Size = new Size(211, 10), Style = ProgressBarStyle.Continuous };
         server.Controls.Add(progress);
@@ -165,8 +165,7 @@ internal sealed class MainForm : Form
         card.SearchButton.Text = "서버 실행";
         card.SearchButton.Enabled = false;
         card.Container.Click += (_, _) => SelectClientCard(card);
-        foreach (Control child in card.Container.Controls)
-            child.Click += (_, _) => SelectClientCard(card);
+        AttachCardSelectionHandlers(card.Container, card);
         clientStack.Controls.Add(card.Container);
         SelectClientCard(card);
         addClientButton.Text = "";
@@ -237,6 +236,15 @@ internal sealed class MainForm : Form
         Log($"클라이언트 {clientCards.IndexOf(card) + 1} 서버 실행 요청: {card.SelectedImage}");
         MessageBox.Show(this, "현재 빌드에는 DHCP/TFTP 및 PXE 전송 엔진이 아직 연결되지 않았습니다. 실제 서버가 실행되기 전에는 '서버 중지' 또는 '전송 완료'로 표시하지 않습니다.", "PXE 엔진 미연결", MessageBoxButtons.OK, MessageBoxIcon.Information);
         UpdateSelectedClientInfo(card);
+    }
+
+    private void AttachCardSelectionHandlers(Control parent, ClientCard card)
+    {
+        foreach (Control child in parent.Controls)
+        {
+            child.Click += (_, _) => SelectClientCard(card);
+            if (child.HasChildren) AttachCardSelectionHandlers(child, card);
+        }
     }
 
     private void SelectClientCard(ClientCard card)
@@ -399,7 +407,7 @@ internal sealed class ClientCard
     public const int CompactHeight = 84;
     public const int ExpandedHeight = 146;
     public Panel Container { get; } = new() { Size = new Size(548, CompactHeight), Margin = new Padding(0, 0, 0, 7), BackColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
-    public TextBox Folder { get; } = new() { Location = new Point(108, 10), Size = new Size(292, 24), ReadOnly = true };
+    public TextBox Folder { get; } = new() { Location = new Point(108, 10), Size = new Size(360, 24), ReadOnly = true };
     public Button BrowseButton { get; } = new() { Text = "", Location = new Point(478, 8), Size = new Size(36, 29), BackColor = Color.FromArgb(43, 126, 235), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand };
     public Button FindButton { get; } = new() { Location = new Point(110, 49), Size = new Size(30, 29), BackColor = Color.FromArgb(43,126,235), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
     public MacRow MacInput { get; } = new();
