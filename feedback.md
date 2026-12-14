@@ -119,3 +119,12 @@ This file records user requirements, feedback, build outcomes, and unresolved is
 - 패키지: Windows x64 단일 ZIP, 한 번 압축 해제 후 최상위 EasyPXE.exe 실행. workflow 및 artifact 버전 0.09로 통일.
 - 빌드 결과: Actions 결과 및 아티팩트 검증 대기.
 - 다음 작업: 실제 PXE 서버 엔진 연결, 기존 WinPE ISO의 BIOS/UEFI 부팅 및 True Image 네트워크/로컬 이미지 접근 검증.
+
+
+### 2026-12-15 — 0.09 패키징 오류 및 0.10 수정
+- 사용자 확인: 다운로드한 아티팩트 ZIP을 한 번 풀면 내부에 별도 ZIP이 다시 나타남.
+- 원인 확인: workflow에서 이미 ZIP 파일을 만든 뒤 upload-artifact가 그 ZIP을 다시 아티팩트 ZIP으로 포장하고 있었음.
+- 수정: 0.10부터 중첩 ZIP 생성 단계를 제거하고 publish/EasyPXE.exe를 아티팩트로 직접 업로드. GitHub Actions 다운로드 ZIP을 한 번 풀면 EasyPXE.exe가 바로 나오도록 변경.
+- 프로젝트/앱/workflow 버전을 0.10으로 통일.
+- 검증 조건: Actions 성공 후 아티팩트 내부 파일 목록이 최상위 EasyPXE.exe인지 확인. 확인 전에는 수정 성공으로 단정하지 않음.
+- PXE DHCP/TFTP 부팅 엔진은 여전히 미구현.
