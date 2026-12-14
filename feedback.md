@@ -72,3 +72,10 @@ This file records user requirements, feedback, build outcomes, and unresolved is
 - 수정: framework-dependent 게시 명령에서 EnableCompressionInSingleFile 옵션 제거.
 - 버전: 프로젝트, 앱 표시 문자열, ZIP 및 아티팩트 이름을 0.05로 통일.
 - 0.05 목표: 우선 실행 파일 게시 및 패키징 성공 여부 확인. PXE DHCP/TFTP 엔진은 아직 미구현이며, pxesrv 소스 통합도 별도 작업으로 남아 있음.
+
+
+### 2026-12-14 — 0.06 MAC 입력 UI 수정
+- 사용자 피드백: MAC 주소 두 글자 입력 후 다음 칸 자동 이동이 되지 않음. 찾기/추가 버튼을 아이콘으로 표시 요청. 서버 실행을 눌러도 준비 중 안내 후 동작이 멈춤.
+- 수정: MAC 각 칸에 두 글자가 입력되면 다음 칸으로 자동 포커스 이동. 빈 칸에서 Backspace를 누르면 이전 칸으로 이동. 찾기는 돋보기(🔍), 다음 MAC 행 추가는 플러스(＋) 아이콘으로 표시.
+- 주의: 현재 앱에는 DHCP/TFTP/HTTP PXE 서비스 엔진이 아직 연결되지 않아 실제 클라이언트 부팅은 동작하지 않음. UI 수정만으로 PXE 서비스가 구현된 것으로 표시하지 않음.
+- 빌드 목표: 0.06.
