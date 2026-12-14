@@ -44,6 +44,7 @@ internal sealed class MainForm : Form
         BackColor = Color.FromArgb(247, 248, 251);
         Font = new Font("맑은 고딕", 9F);
         BuildInterface();
+        addClientButton.Click += AddClientButtonClick;
         AddClientCard();
         RefreshAdapterStatus();
         Log("Easy PXE 0.13 시작");
@@ -163,7 +164,6 @@ internal sealed class MainForm : Form
         addClientButton.Font = new Font("맑은 고딕", 17F, FontStyle.Bold);
         addClientButton.Cursor = Cursors.Hand;
         addClientButton.Margin = new Padding(264, 5, 0, 8);
-        addClientButton.Click += AddClientButtonClick;
         clientStack.Controls.Add(addClientButton);
         Log($"클라이언트 설정 박스 {clientCards.Count}개");
     }
@@ -312,7 +312,7 @@ internal sealed class MainForm : Form
         try
         {
             using var client = new HttpClient();
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("EasyPXE/0.12");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("EasyPXE/0.13");
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
             client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
             var payload = new
@@ -379,7 +379,7 @@ internal sealed class ClientCard
         };
         Container.Controls.Add(FindButton);
         MacInput.Container.Location = new Point(145, 47);
-        MacInput.Container.Size = new Size(258, 34);
+        MacInput.Container.Size = new Size(260, 34);
         MacInput.FindButton.Visible = false;
         Container.Controls.Add(MacInput.Container);
         SearchButton.FlatAppearance.BorderSize = 0;
@@ -410,7 +410,7 @@ internal sealed class MacRow
         Container.Controls.Add(FindButton);
         for (int i = 0; i < 6; i++)
         {
-            var box = new TextBox { Location = new Point(40 + i * 44, 3), Size = new Size(38, 25), MaxLength = 2, TextAlign = HorizontalAlignment.Center, CharacterCasing = CharacterCasing.Upper, BorderStyle = BorderStyle.FixedSingle };
+            var box = new TextBox { Location = new Point(4 + i * 39, 3), Size = new Size(34, 25), MaxLength = 2, TextAlign = HorizontalAlignment.Center, CharacterCasing = CharacterCasing.Upper, BorderStyle = BorderStyle.FixedSingle };
             box.KeyPress += (_, e) => { if (!Uri.IsHexDigit(e.KeyChar) && !char.IsControl(e.KeyChar)) e.Handled = true; };
             var index = i;
             box.TextChanged += (_, _) =>
@@ -489,7 +489,7 @@ internal sealed class InfoForm : Form
         BackColor = Color.White;
         if (logo != null) Controls.Add(new PictureBox { Image = logo, Location = new Point(38, 184), Size = new Size(70, 65), SizeMode = PictureBoxSizeMode.Zoom });
         Controls.Add(new Label { Text = "Easy PXE", Font = new Font("맑은 고딕", 18, FontStyle.Bold), Location = new Point(125, 66), AutoSize = true });
-        Controls.Add(new Label { Text = "버전   0.12", ForeColor = Color.FromArgb(73, 106, 151), Location = new Point(125, 106), AutoSize = true });
+        Controls.Add(new Label { Text = "버전   0.13", ForeColor = Color.FromArgb(73, 106, 151), Location = new Point(125, 106), AutoSize = true });
         Controls.Add(new Label { Text = "개발일   " + DateTime.Now.ToString("yyyy년 MM월 dd일"), ForeColor = Color.FromArgb(73, 106, 151), Location = new Point(125, 132), AutoSize = true });
         Controls.Add(new Label { Text = "Ryoo Jaesang & 최피디", Font = new Font("맑은 고딕", 13, FontStyle.Bold), Location = new Point(126, 207), AutoSize = true });
         Controls.Add(new Panel { Location = new Point(24, 164), Size = new Size(360, 1), BackColor = Color.FromArgb(214, 226, 242) });
