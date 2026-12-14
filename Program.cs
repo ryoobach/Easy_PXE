@@ -49,7 +49,7 @@ internal sealed class MainForm : Form
         addClientButton.Click += AddClientButtonClick;
         AddClientCard();
         RefreshAdapterStatus();
-        Log("Easy PXE 0.16 시작");
+        Log("Easy PXE 0.17 시작");
         Log("현재 빌드는 인터페이스 및 ISO/WIM 목록 확인 단계입니다.");
     }
 
@@ -364,7 +364,7 @@ internal sealed class MainForm : Form
         try
         {
             using var client = new HttpClient();
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("EasyPXE/0.16");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("EasyPXE/0.17");
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
             client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
             var payload = new
@@ -554,7 +554,7 @@ internal sealed class InfoForm : Form
         BackColor = Color.White;
         if (logo != null) Controls.Add(new PictureBox { Image = logo, Location = new Point(38, 184), Size = new Size(70, 65), SizeMode = PictureBoxSizeMode.Zoom });
         Controls.Add(new Label { Text = "Easy PXE", Font = new Font("맑은 고딕", 18, FontStyle.Bold), Location = new Point(125, 66), AutoSize = true });
-        Controls.Add(new Label { Text = "버전   0.16", ForeColor = Color.FromArgb(73, 106, 151), Location = new Point(125, 106), AutoSize = true });
+        Controls.Add(new Label { Text = "버전   0.17", ForeColor = Color.FromArgb(73, 106, 151), Location = new Point(125, 106), AutoSize = true });
         Controls.Add(new Label { Text = "개발일   " + DateTime.Now.ToString("yyyy년 MM월 dd일"), ForeColor = Color.FromArgb(73, 106, 151), Location = new Point(125, 132), AutoSize = true });
         Controls.Add(new Label { Text = "Ryoo Jaesang & 최피디", Font = new Font("맑은 고딕", 13, FontStyle.Bold), Location = new Point(126, 207), AutoSize = true });
         Controls.Add(new Panel { Location = new Point(24, 164), Size = new Size(360, 1), BackColor = Color.FromArgb(214, 226, 242) });
