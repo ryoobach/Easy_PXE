@@ -1,0 +1,33 @@
+name: Easy PXE 0.01 Windows x64 Build
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Publish single-file x64 application
+        shell: pwsh
+        run: dotnet publish EasyPXE.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish
+      - name: Create one-level ZIP
+        shell: pwsh
+        run: Compress-Archive -Path publish/EasyPXE.exe -DestinationPath EasyPXE_0.01_win-x64.zip -Force
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EasyPXE_0.01_win-x64
+          path: EasyPXE_0.01_win-x64.zip
+          if-no-files-found: error
+          retention-days: 30
