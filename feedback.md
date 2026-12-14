@@ -51,3 +51,11 @@ This file records user requirements, feedback, build outcomes, and unresolved is
 - Build result:
 - Verification:
 - Remaining issues:
+
+
+### 2026-12-14 — 0.02 build failure and 0.03 attempt
+- Build target: 0.02
+- Build result: GitHub Actions runs triggered by the documentation commits failed. The workflow's artifact step referenced a 0.01 ZIP although the ZIP creation step produced a 0.02 ZIP.
+- Required correction: align ZIP/artifact names and paths, and make the self-contained publish setting consistent.
+- Next build target: 0.03 (version advances by 0.01 after failed attempts, per user rule).
+- Scope of this attempt: correct version metadata and CI packaging path. This is not a PXE engine implementation; DHCP/TFTP and Windows network boot remain unimplemented.
