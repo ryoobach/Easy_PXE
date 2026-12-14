@@ -65,3 +65,10 @@ This file records user requirements, feedback, build outcomes, and unresolved is
 - 0.03은 자체 포함 .NET 런타임으로 인해 ZIP이 약 62.6MB로 커졌음.
 - 0.04부터 framework-dependent 단일 파일 게시로 변경하여 .NET 8 Windows Desktop Runtime을 별도 요구하는 대신 배포 파일 크기를 줄임.
 - 이번 변경은 패키지 크기 개선이며 PXE DHCP/TFTP 엔진 구현을 의미하지 않음.
+
+
+### 2026-12-14 — 0.04 실패 및 0.05 재시도
+- 0.04 빌드 결과: 실패. 단일 파일 압축 옵션이 framework-dependent 게시와 호환되지 않아 게시 단계에서 중단됨.
+- 수정: framework-dependent 게시 명령에서 EnableCompressionInSingleFile 옵션 제거.
+- 버전: 프로젝트, 앱 표시 문자열, ZIP 및 아티팩트 이름을 0.05로 통일.
+- 0.05 목표: 우선 실행 파일 게시 및 패키징 성공 여부 확인. PXE DHCP/TFTP 엔진은 아직 미구현이며, pxesrv 소스 통합도 별도 작업으로 남아 있음.
