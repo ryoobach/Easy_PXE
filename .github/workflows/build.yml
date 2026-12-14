@@ -1,4 +1,4 @@
-name: Easy PXE 0.05 Windows x64 Build
+name: Easy PXE 0.06 Windows x64 Build
 
 on:
   push:
@@ -27,11 +27,11 @@ jobs:
         run: dotnet publish EasyPXE.csproj -c Release -r win-x64 --no-self-contained -p:PublishSingleFile=true -p:SelfContained=false -o publish
       - name: Create one-level ZIP
         shell: pwsh
-        run: Compress-Archive -Path publish/EasyPXE.exe -DestinationPath EasyPXE_0.05_win-x64.zip -Force
+        run: Compress-Archive -Path publish/EasyPXE.exe -DestinationPath EasyPXE_0.06_win-x64.zip -Force
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: EasyPXE_0.05_win-x64
-          path: EasyPXE_0.05_win-x64.zip
+          name: EasyPXE_0.06_win-x64
+          path: EasyPXE_0.06_win-x64.zip
           if-no-files-found: error
           retention-days: 30
