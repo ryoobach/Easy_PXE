@@ -79,3 +79,11 @@ This file records user requirements, feedback, build outcomes, and unresolved is
 - 수정: MAC 각 칸에 두 글자가 입력되면 다음 칸으로 자동 포커스 이동. 빈 칸에서 Backspace를 누르면 이전 칸으로 이동. 찾기는 돋보기(🔍), 다음 MAC 행 추가는 플러스(＋) 아이콘으로 표시.
 - 주의: 현재 앱에는 DHCP/TFTP/HTTP PXE 서비스 엔진이 아직 연결되지 않아 실제 클라이언트 부팅은 동작하지 않음. UI 수정만으로 PXE 서비스가 구현된 것으로 표시하지 않음.
 - 빌드 목표: 0.06.
+
+
+### 2026-12-14 — 0.06 빌드 실패 및 0.07 수정
+- 0.06 빌드 결과: MAC 자동 이동 코드에서 Form이 아닌 MacRow 클래스에 정의되지 않은 BeginInvoke를 호출해 컴파일 실패.
+- 0.07 수정: TextBox.BeginInvoke로 포커스 이동 호출을 바로잡음.
+- 찾기와 추가 버튼을 각각 독립된 버튼으로 분리. 찾기는 돋보기 아이콘, 추가는 + 아이콘이며 어느 MAC 행에서든 새 행 추가 가능.
+- MAC 각 칸에 두 글자를 입력하면 다음 칸으로 자동 이동하고, 빈 칸에서 Backspace를 누르면 이전 칸으로 이동.
+- PXE 서비스 엔진은 아직 미연결 상태이며 실제 DHCP/TFTP/HTTP 부팅 기능 구현은 남아 있음.
