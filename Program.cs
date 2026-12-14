@@ -47,7 +47,7 @@ internal sealed class MainForm : Form
         addClientButton.Click += AddClientButtonClick;
         AddClientCard();
         RefreshAdapterStatus();
-        Log("Easy PXE 0.13 시작");
+        Log("Easy PXE 0.14 시작");
         Log("현재 빌드는 인터페이스 및 ISO/WIM 목록 확인 단계입니다.");
     }
 
@@ -183,6 +183,7 @@ internal sealed class MainForm : Form
             card.Folder.Text = dialog.SelectedPath;
             card.Images.Items.Clear();
             card.Images.Visible = false;
+            card.Container.Height = ClientCard.CompactHeight;
             card.SelectedImage = "";
             card.SearchButton.Text = "이미지 검색";
             card.SearchDone = false;
@@ -205,6 +206,7 @@ internal sealed class MainForm : Form
                 .OrderBy(Path.GetFileName, StringComparer.CurrentCultureIgnoreCase).ToList();
             foreach (var file in files) card.Images.Items.Add(new ImageEntry(file));
             card.Images.Visible = files.Count > 0;
+            card.Container.Height = files.Count > 0 ? ClientCard.ExpandedHeight : ClientCard.CompactHeight;
             card.SearchDone = true;
             Log($"클라이언트 {clientCards.IndexOf(card) + 1} 이미지 검색 완료: {files.Count}개");
             if (files.Count == 0)
@@ -218,7 +220,7 @@ internal sealed class MainForm : Form
         }
         Log($"클라이언트 {clientCards.IndexOf(card) + 1} 서버 실행 요청: {card.SelectedImage}");
         MessageBox.Show(this,
-            "현재 0.13은 화면과 이미지 선택 흐름을 확인하는 단계입니다. DHCP/TFTP 및 PXE 부팅 엔진은 아직 연결되지 않았습니다.",
+            "현재 0.14는 화면과 이미지 선택 흐름을 확인하는 단계입니다. DHCP/TFTP 및 PXE 부팅 엔진은 아직 연결되지 않았습니다.",
             "PXE 엔진 준비 중", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
@@ -352,7 +354,9 @@ internal sealed class MainForm : Form
 
 internal sealed class ClientCard
 {
-    public Panel Container { get; } = new() { Size = new Size(548, 146), Margin = new Padding(0, 0, 0, 7), BackColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
+    public const int CompactHeight = 91;
+    public const int ExpandedHeight = 146;
+    public Panel Container { get; } = new() { Size = new Size(548, CompactHeight), Margin = new Padding(0, 0, 0, 7), BackColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
     public TextBox Folder { get; } = new() { Location = new Point(108, 10), Size = new Size(292, 24), ReadOnly = true };
     public Button BrowseButton { get; } = new() { Text = "폴더 선택", Location = new Point(410, 8), Size = new Size(104, 29) };
     public Button FindButton { get; } = new() { Location = new Point(110, 49), Size = new Size(30, 29), BackColor = Color.FromArgb(43,126,235), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
