@@ -113,8 +113,13 @@ internal sealed class MainForm : Form
         logs.Controls.Add(new Label { Text = "실시간 진단 로그", Location = new Point(18, 8), AutoSize = true, ForeColor = Navy });
         recentLog.Text = "최근 로그: 미전송";
         recentLog.ForeColor = Color.FromArgb(111, 139, 180);
-        recentLog.Location = new Point(630, 11);
-        recentLog.AutoSize = true;
+        // Filename stays in a fixed right-aligned area ending before the send button.
+        recentLog.Location = new Point(430, 6);
+        recentLog.Size = new Size(290, 30);
+        recentLog.AutoSize = false;
+        recentLog.AutoEllipsis = true;
+        recentLog.TextAlign = ContentAlignment.MiddleRight;
+        recentLog.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         logs.Controls.Add(recentLog);
         var send = MakeButton("로그 전송", new Point(735, 6), new Size(100, 30), Blue);
         send.Click += async (_, _) => await SendLogAsync();
