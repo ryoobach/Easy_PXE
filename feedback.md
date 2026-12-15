@@ -192,3 +192,11 @@ This file records user requirements, feedback, build outcomes, and unresolved is
 - 패키징: EasyPXE.exe를 ZIP 최상위에 넣어 한 번 압축 해제하는 단일 실행 파일 패키지로 업로드.
 - 주의: 이번 빌드 소스에는 아직 DHCP/TFTP/iPXE 기반 PXE 부팅 엔진이 구현되지 않았다. 따라서 0.17 빌드 성공은 실제 클라이언트 부팅 성공을 의미하지 않는다.
 - 검증: GitHub Actions 실행 및 아티팩트 생성 결과 확인 후 기록.
+
+
+## 2026-12-15 — 0.18 build attempt
+- Changed image selection from folder browsing to selecting one ISO/WIM file directly with a file picker, matching the user's explicit workflow.
+- Added Windows ISO mount and structural inspection for `sources/boot.wim`, BCD, and `boot/boot.sdi`. The inspection reports file presence only and does not claim PXE boot readiness.
+- Preserved the existing interface layout and branding; updated app, assembly, file, informational, workflow, ZIP, artifact, About, and log User-Agent versions to 0.18.
+- Important limitation: DHCP/TFTP/iPXE/HTTP PXE serving is still not connected in this build. Do not present 0.18 as a working PXE server; the existing StartServer placeholder remains. This build is a tangible ISO-selection/inspection milestone, not the promised end-to-end boot engine.
+- Build outcome: pending GitHub Actions.

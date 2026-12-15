@@ -49,7 +49,7 @@ internal sealed class MainForm : Form
         addClientButton.Click += AddClientButtonClick;
         AddClientCard();
         RefreshAdapterStatus();
-        Log("Easy PXE 0.17 시작");
+        Log("Easy PXE 0.18 시작");
         Log("현재 빌드는 인터페이스 및 ISO/WIM 목록 확인 단계입니다.");
     }
 
@@ -147,7 +147,7 @@ internal sealed class MainForm : Form
     private void AddClientCard()
     {
         var card = new ClientCard();
-        card.BrowseButton.Click += (_, _) => ChooseFolder(card);
+        card.BrowseButton.Click += (_, _) => ChooseImageFile(card);
         card.FindButton.Click += (_, _) => MacSearchClick(card.MacInput);
         card.SearchButton.Click += (_, _) => StartServer(card);
         card.Images.SelectedIndexChanged += (_, _) =>
@@ -200,28 +200,75 @@ internal sealed class MainForm : Form
         clientStack.ScrollControlIntoView(clientCards[^1].Container);
     }
 
-    private void ChooseFolder(ClientCard card)
+    private void ChooseImageFile(ClientCard card)
     {
-        using var dialog = new FolderBrowserDialog { Description = "이 클라이언트에 사용할 ISO 및 WIM 이미지 폴더를 선택하세요." };
-        if (dialog.ShowDialog(this) == DialogResult.OK)
+        using var dialog = new OpenFileDialog
         {
-            card.Folder.Text = dialog.SelectedPath;
-            card.Images.Items.Clear();
-            card.Images.Visible = false;
-            card.Container.Height = ClientCard.CompactHeight;
-            card.SelectedImage = "";
-            card.SearchDone = true;
-            card.SearchButton.Text = "서버 실행";
-            card.SearchButton.Enabled = false;
-            var files = Directory.EnumerateFiles(dialog.SelectedPath, "*.*", SearchOption.TopDirectoryOnly)
-                .Where(p => new[] { ".iso", ".wim" }.Contains(Path.GetExtension(p), StringComparer.OrdinalIgnoreCase))
-                .OrderBy(Path.GetFileName, StringComparer.CurrentCultureIgnoreCase).ToList();
-            foreach (var file in files) card.Images.Items.Add(new ImageEntry(file));
-            card.Images.Visible = files.Count > 0;
-            card.Container.Height = files.Count > 0 ? ClientCard.ExpandedHeight : ClientCard.CompactHeight;
-            UpdateSelectedClientInfo(card);
-            Log($"클라이언트 {clientCards.IndexOf(card) + 1} 이미지 폴더 선택 및 검색: {files.Count}개 / {dialog.SelectedPath}");
-            if (files.Count == 0) MessageBox.Show(this, "선택한 폴더에서 ISO 또는 WIM 파일을 찾지 못했습니다.", "Easy PXE", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            Title = "부팅에 사용할 ISO 또는 WIM 파일 선택",
+            Filter = "부팅 이미지 (*.iso;*.wim)|*.iso;*.wim|ISO 파일 (*.iso)|*.iso|WIM 파일 (*.wim)|*.wim|모든 파일 (*.*)|*.*",
+            CheckFileExists = true,
+            Multiselect = false
+        };
+        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+        card.Folder.Text = dialog.FileName;
+        card.Images.Items.Clear();
+        card.Images.Items.Add(new ImageEntry(dialog.FileName));
+        card.Images.SelectedIndex = 0;
+        card.Images.Visible = true;
+        card.Container.Height = ClientCard.ExpandedHeight;
+        card.SearchDone = true;
+        card.SelectedImage = dialog.FileName;
+        card.SearchButton.Text = "서버 실행";
+        card.SearchButton.Enabled = true;
+        UpdateSelectedClientInfo(card);
+        Log($"클라이언트 {clientCards.IndexOf(card) + 1} 부팅 이미지 파일 선택: {dialog.FileName}");
+
+        var extension = Path.GetExtension(dialog.FileName);
+        if (extension.Equals(".iso", StringComparison.OrdinalIgnoreCase))
+            InspectWindowsIso(dialog.FileName);
+        else
+            Log("WIM 파일은 단독 PXE 부팅 구성이 아닌, Windows 부팅 구성(BCD/boot.sdi 등)과 함께 제공되어야 합니다.");
+    }
+
+    private void InspectWindowsIso(string isoPath)
+    {
+        try
+        {
+            var escaped = isoPath.Replace("'", "''");
+            var script = "$img=Mount-DiskImage -ImagePath '" + escaped + "' -PassThru; " +
+                         "$vol=$img | Get-Volume | Where-Object DriveLetter | Select-Object -First 1; " +
+                         "if($vol){$vol.DriveLetter + ':'}";
+            var encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
+            var psi = new ProcessStartInfo("powershell.exe", "-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand " + encoded)
+            {
+                UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true
+            };
+            using var process = Process.Start(psi);
+            if (process == null) throw new InvalidOperationException("ISO 마운트 프로세스를 시작하지 못했습니다.");
+            var output = process.StandardOutput.ReadToEnd().Trim();
+            var error = process.StandardError.ReadToEnd().Trim();
+            if (!process.WaitForExit(30000)) { process.Kill(true); throw new TimeoutException("ISO 마운트 확인 시간이 초과되었습니다."); }
+            if (process.ExitCode != 0 || !Regex.IsMatch(output, @"^[A-Z]:$", RegexOptions.IgnoreCase))
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(error) ? "Windows에서 ISO 드라이브를 확인하지 못했습니다." : error);
+            var root = output + Path.DirectorySeparatorChar;
+            var bootWim = Path.Combine(root, "sources", "boot.wim");
+            var bcdBios = Path.Combine(root, "boot", "bcd");
+            var bcdUefi = Path.Combine(root, "efi", "microsoft", "boot", "bcd");
+            var bootSdi = Path.Combine(root, "boot", "boot.sdi");
+            var hasBootWim = File.Exists(bootWim);
+            var hasBcd = File.Exists(bcdBios) || File.Exists(bcdUefi);
+            var hasSdi = File.Exists(bootSdi);
+            Log($"Windows ISO 구조 검사: 드라이브 {output}, sources\\boot.wim={(hasBootWim ? "있음" : "없음")}, BCD={(hasBcd ? "있음" : "없음")}, boot.sdi={(hasSdi ? "있음" : "없음")}");
+            MessageBox.Show(this,
+                $"ISO 파일을 열어 Windows 부팅 구조를 확인했습니다.\n\nboot.wim: {(hasBootWim ? "확인" : "없음")}\nBCD: {(hasBcd ? "확인" : "없음")}\nboot.sdi: {(hasSdi ? "확인" : "없음")}\n\n이 검사는 파일 구조 확인이며 PXE 부팅 가능 판정이나 서버 연결을 의미하지 않습니다.",
+                "ISO 구조 검사", MessageBoxButtons.OK, hasBootWim && hasBcd && hasSdi ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+        }
+        catch (Exception ex)
+        {
+            Log("ISO 구조 검사 실패: " + ex.Message);
+            MessageBox.Show(this, "ISO 파일은 선택했지만 내부 부팅 구조를 검사하지 못했습니다.\n" + ex.Message,
+                "ISO 구조 검사", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 
@@ -230,7 +277,7 @@ internal sealed class MainForm : Form
         SelectClientCard(card);
         if (string.IsNullOrWhiteSpace(card.SelectedImage))
         {
-            MessageBox.Show(this, "먼저 이미지 폴더를 선택한 뒤 목록에서 부팅 이미지를 선택하세요.", "Easy PXE", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, "먼저 부팅 이미지 파일을 선택하세요.", "Easy PXE", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
         Log($"클라이언트 {clientCards.IndexOf(card) + 1} 서버 실행 요청: {card.SelectedImage}");
@@ -364,7 +411,7 @@ internal sealed class MainForm : Form
         try
         {
             using var client = new HttpClient();
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("EasyPXE/0.17");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("EasyPXE/0.18");
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
             client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
             var payload = new
@@ -420,7 +467,7 @@ internal sealed class ClientCard
 
     public ClientCard()
     {
-        Container.Controls.Add(new Label { Text = "이미지 선택", Location = new Point(12, 14), AutoSize = true });
+        Container.Controls.Add(new Label { Text = "부팅 이미지", Location = new Point(12, 14), AutoSize = true });
         Container.Controls.Add(Folder);
         BrowseButton.FlatAppearance.BorderSize = 0;
         BrowseButton.Paint += (_, e) =>
@@ -554,7 +601,7 @@ internal sealed class InfoForm : Form
         BackColor = Color.White;
         if (logo != null) Controls.Add(new PictureBox { Image = logo, Location = new Point(38, 184), Size = new Size(70, 65), SizeMode = PictureBoxSizeMode.Zoom });
         Controls.Add(new Label { Text = "Easy PXE", Font = new Font("맑은 고딕", 18, FontStyle.Bold), Location = new Point(125, 66), AutoSize = true });
-        Controls.Add(new Label { Text = "버전   0.17", ForeColor = Color.FromArgb(73, 106, 151), Location = new Point(125, 106), AutoSize = true });
+        Controls.Add(new Label { Text = "버전   0.18", ForeColor = Color.FromArgb(73, 106, 151), Location = new Point(125, 106), AutoSize = true });
         Controls.Add(new Label { Text = "개발일   " + DateTime.Now.ToString("yyyy년 MM월 dd일"), ForeColor = Color.FromArgb(73, 106, 151), Location = new Point(125, 132), AutoSize = true });
         Controls.Add(new Label { Text = "Ryoo Jaesang & 최피디", Font = new Font("맑은 고딕", 13, FontStyle.Bold), Location = new Point(126, 207), AutoSize = true });
         Controls.Add(new Panel { Location = new Point(24, 164), Size = new Size(360, 1), BackColor = Color.FromArgb(214, 226, 242) });
