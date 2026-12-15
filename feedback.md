@@ -200,3 +200,12 @@ This file records user requirements, feedback, build outcomes, and unresolved is
 - Preserved the existing interface layout and branding; updated app, assembly, file, informational, workflow, ZIP, artifact, About, and log User-Agent versions to 0.18.
 - Important limitation: DHCP/TFTP/iPXE/HTTP PXE serving is still not connected in this build. Do not present 0.18 as a working PXE server; the existing StartServer placeholder remains. This build is a tangible ISO-selection/inspection milestone, not the promised end-to-end boot engine.
 - Build outcome: pending GitHub Actions.
+
+
+## 2026-12-15 — 0.19 작업 기록
+- 사용자 요구: 다이렉트 연결에서 매번 MAC 주소를 다시 입력하지 않도록 이전 MAC 주소를 저장하고 목록으로 다시 선택할 수 있어야 함.
+- 구현: Windows 사용자별 LocalAppData 설정 파일에 최근 MAC 주소 최대 30개와 선택한 이미지 경로 최대 30개를 저장하는 저장소 추가. MAC 주소가 완성되면 저장하고, 앱 재실행 시 가장 최근 MAC을 첫 카드에 복원. MAC 찾기 목록에 저장된 MAC을 우선 표시.
+- 로그 업로드 성공 표시: 버튼 옆 상태 텍스트에 전송 완료라는 고정 문구 대신 실제 업로드 파일명을 표시하고, 클릭하면 전체 파일명을 확인하도록 수정.
+- 빌드 목표: 0.19.
+- 제한: 이 변경은 MAC/이미지 이력 저장과 로그 파일명 표시이며 DHCP/TFTP/iPXE/HTTP PXE 부팅 엔진 구현이 아님. PXE 엔진은 다음 핵심 작업으로 계속 구현해야 함.
+- 빌드 및 실행 검증: GitHub Actions 결과 확인 전.

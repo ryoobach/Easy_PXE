@@ -48,8 +48,10 @@ internal sealed class MainForm : Form
         BuildInterface();
         addClientButton.Click += AddClientButtonClick;
         AddClientCard();
+        if (UserSettings.Load().RecentMacs.FirstOrDefault() is string savedMac && !string.IsNullOrWhiteSpace(savedMac))
+            clientCards[0].MacInput.SetMac(savedMac);
         RefreshAdapterStatus();
-        Log("Easy PXE 0.18 시작");
+        Log("Easy PXE 0.19 시작");
         Log("현재 빌드는 인터페이스 및 ISO/WIM 목록 확인 단계입니다.");
     }
 
@@ -149,6 +151,7 @@ internal sealed class MainForm : Form
         var card = new ClientCard();
         card.BrowseButton.Click += (_, _) => ChooseImageFile(card);
         card.FindButton.Click += (_, _) => MacSearchClick(card.MacInput);
+        card.MacInput.MacChanged += mac => { if (mac.Length == 12) UserSettings.AddMac(mac); };
         card.SearchButton.Click += (_, _) => StartServer(card);
         card.Images.SelectedIndexChanged += (_, _) =>
         {
@@ -219,6 +222,7 @@ internal sealed class MainForm : Form
         card.Container.Height = ClientCard.ExpandedHeight;
         card.SearchDone = true;
         card.SelectedImage = dialog.FileName;
+        UserSettings.AddImage(dialog.FileName);
         card.SearchButton.Text = "서버 실행";
         card.SearchButton.Enabled = true;
         UpdateSelectedClientInfo(card);
@@ -323,7 +327,8 @@ internal sealed class MainForm : Form
 
     private void MacSearchClick(MacRow row)
     {
-        var candidates = ReadArpEntries();
+        var saved = UserSettings.Load().RecentMacs.Select(mac => new ArpEntry("저장된 MAC", FormatMac(mac)));
+        var candidates = saved.Concat(ReadArpEntries()).GroupBy(x => x.Mac, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
         if (candidates.Count == 0)
         {
             MessageBox.Show(this, "현재 ARP 테이블에서 유선 클라이언트를 찾지 못했습니다. 클라이언트가 네트워크에 연결되어 통신한 뒤 다시 검색하거나 MAC 주소를 직접 입력하세요.", "클라이언트 검색", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -411,7 +416,7 @@ internal sealed class MainForm : Form
         try
         {
             using var client = new HttpClient();
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("EasyPXE/0.18");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("EasyPXE/0.19");
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
             client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
             var payload = new
@@ -425,7 +430,11 @@ internal sealed class MainForm : Form
                 new StringContent(json, Encoding.UTF8, "application/json"));
             if (response.IsSuccessStatusCode)
             {
-                recentLog.Text = "최근 로그: 전송 완료";
+                recentLog.Text = fileName;
+                recentLog.AutoEllipsis = true;
+                recentLog.Tag = fileName;
+                recentLog.Click -= RecentLogClick;
+                recentLog.Click += RecentLogClick;
                 Log("GitHub 로그 업로드 완료: " + fileName);
                 MessageBox.Show(this, "로그 전송이 완료되었습니다.\n" + fileName, "로그 전송", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
@@ -440,6 +449,11 @@ internal sealed class MainForm : Form
             Log("로그 업로드 예외: " + ex.Message);
             MessageBox.Show(this, "로그 전송 중 오류가 발생했습니다.\n" + ex.Message, "로그 전송", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
+    }
+
+    private void RecentLogClick(object? sender, EventArgs e)
+    {
+        if (recentLog.Tag is string name) MessageBox.Show(this, name, "전송한 로그 파일명", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
     private void ShowInfo()
@@ -507,6 +521,7 @@ internal sealed class MacRow
     public Button AddButton { get; } = new() { Text = "+", Size = new Size(30, 29), Location = new Point(34, 2), BackColor = Color.FromArgb(43, 126, 235), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("맑은 고딕", 15F, FontStyle.Bold), Cursor = Cursors.Hand };
     private readonly TextBox[] parts = new TextBox[6];
     public string Mac => string.Concat(parts.Select(p => p.Text.ToUpperInvariant()));
+    public event Action<string>? MacChanged;
 
     public MacRow()
     {
@@ -527,6 +542,7 @@ internal sealed class MacRow
             var index = i;
             box.TextChanged += (_, _) =>
             {
+                MacChanged?.Invoke(Mac);
                 if (box.Focused && box.TextLength == 2 && index < parts.Length - 1)
                 {
                     box.BeginInvoke(new Action(() =>
@@ -601,7 +617,7 @@ internal sealed class InfoForm : Form
         BackColor = Color.White;
         if (logo != null) Controls.Add(new PictureBox { Image = logo, Location = new Point(38, 184), Size = new Size(70, 65), SizeMode = PictureBoxSizeMode.Zoom });
         Controls.Add(new Label { Text = "Easy PXE", Font = new Font("맑은 고딕", 18, FontStyle.Bold), Location = new Point(125, 66), AutoSize = true });
-        Controls.Add(new Label { Text = "버전   0.18", ForeColor = Color.FromArgb(73, 106, 151), Location = new Point(125, 106), AutoSize = true });
+        Controls.Add(new Label { Text = "버전   0.19", ForeColor = Color.FromArgb(73, 106, 151), Location = new Point(125, 106), AutoSize = true });
         Controls.Add(new Label { Text = "개발일   " + DateTime.Now.ToString("yyyy년 MM월 dd일"), ForeColor = Color.FromArgb(73, 106, 151), Location = new Point(125, 132), AutoSize = true });
         Controls.Add(new Label { Text = "Ryoo Jaesang & 최피디", Font = new Font("맑은 고딕", 13, FontStyle.Bold), Location = new Point(126, 207), AutoSize = true });
         Controls.Add(new Panel { Location = new Point(24, 164), Size = new Size(360, 1), BackColor = Color.FromArgb(214, 226, 242) });
@@ -703,5 +719,62 @@ internal sealed class TokenEntryForm : Form
         Controls.Add(cancel);
         AcceptButton = save;
         CancelButton = cancel;
+    }
+}
+
+
+internal sealed class EasyPxeUserSettings
+{
+    public List<string> RecentMacs { get; set; } = new();
+    public List<string> RecentImages { get; set; } = new();
+}
+
+internal static class UserSettings
+{
+    private static readonly string FilePath = Path.Combine(Application.LocalUserAppDataPath, "settings.json");
+    private static readonly object Gate = new();
+    public static EasyPxeUserSettings Load()
+    {
+        lock (Gate)
+        {
+            try
+            {
+                if (!File.Exists(FilePath)) return new EasyPxeUserSettings();
+                return JsonSerializer.Deserialize<EasyPxeUserSettings>(File.ReadAllText(FilePath)) ?? new EasyPxeUserSettings();
+            }
+            catch { return new EasyPxeUserSettings(); }
+        }
+    }
+    public static void AddMac(string mac)
+    {
+        var clean = Regex.Replace(mac, "[^0-9A-Fa-f]", "").ToUpperInvariant();
+        if (clean.Length != 12) return;
+        var data = Load();
+        data.RecentMacs.RemoveAll(x => string.Equals(x, clean, StringComparison.OrdinalIgnoreCase));
+        data.RecentMacs.Insert(0, clean);
+        data.RecentMacs = data.RecentMacs.Take(30).ToList();
+        Save(data);
+    }
+    public static void AddImage(string path)
+    {
+        var data = Load();
+        data.RecentImages.RemoveAll(x => string.Equals(x, path, StringComparison.OrdinalIgnoreCase));
+        data.RecentImages.Insert(0, path);
+        data.RecentImages = data.RecentImages.Take(30).ToList();
+        Save(data);
+    }
+    private static void Save(EasyPxeUserSettings data)
+    {
+        lock (Gate)
+        {
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+                var temp = FilePath + ".tmp";
+                File.WriteAllText(temp, JsonSerializer.Serialize(data, new JsonSerializerOptions { WriteIndented = true }));
+                File.Move(temp, FilePath, true);
+            }
+            catch { }
+        }
     }
 }
